@@ -6,8 +6,8 @@ https://docs.godotengine.org/en/stable/community/asset_store/submitting_to_asset
 ## Files
 
 Upload `godot-wingman-addon.zip` from the newest GitHub release. The release workflow builds it
-in the layout the store wants: `addons/godot_wingman/` and `LICENSE` (with a copyright line)
-at the root of the zip.
+in the layout the store wants: `addons/godot_wingman/` at the root of the zip. The LICENSE with the
+copyright line lives inside `addons/godot_wingman/`; the reviewers asked for none at the zip root.
 
 ## Settings
 
@@ -60,15 +60,15 @@ Everything runs on your computer. There are no accounts and no telemetry. The ad
 
 Works with Godot 4.5 and newer, with GDScript and C#. Godot Wingman is free and open source (AGPL-3.0). It is a community project, not made by, affiliated with or endorsed by the Godot Foundation.
 
-**AI usage disclosure** (mandatory; check that it is still true before submitting):
+**AI usage disclosure** (mandatory; the store field holds at most 256 characters, this text is 234; check that it is still true before submitting):
 
-Godot Wingman was built with AI assistance: its code, tests and documentation were written with Claude Code, an AI coding assistant, under the author's direction. The screenshots are real captures of the editor and of a demo game made through Godot Wingman, which uses Kenney's free (CC0) art.
+Built with AI assistance: the code, tests and docs were written with Claude Code under the author's direction. The screenshots are real captures of the editor and of a demo game made through Godot Wingman, using Kenney's free CC0 art.
 
 ## Media
 
 The store wants images of at least 1280x720.
 
-- Thumbnail (1920x1080): `docs/asset-store/thumbnail.png`, made from `docs/asset-store/source/thumbnail.html` and a real capture of the editor.
+- Thumbnail (1920x1080): `docs/asset-store/thumbnail.webp` (the store prefers .webp, max 600 KB; `thumbnail.png` is the same image), made from `docs/asset-store/source/thumbnail.html` and a real capture of the editor.
 - Screenshots: `docs/images/editor.png` (Chat tab), `docs/asset-store/changes.png` (Changes tab), `docs/asset-store/connect-ai-apps.png` (the real dialog over the editor), `docs/images/game-coins.png`, `docs/images/game-double-jump.png`
 
 ## Versions

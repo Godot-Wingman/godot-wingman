@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.4.7] - 2026-11-28
+
+### Changed
+
+- The addon zip no longer has a LICENSE at its root (the Godot Asset Store reviewers asked for this); the license with the copyright line stays inside `addons/godot_wingman/`.
+
 ## [0.4.6] - 2026-11-27
 
 ### Changed
