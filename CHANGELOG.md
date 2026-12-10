@@ -4,6 +4,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.4.7] - 2026-12-11
+
 ### Added
 
 - An **Images** checkbox on every AI card in the Godot Wingman panel. Turn it off for an AI whose model cannot see pictures: its screenshots and the pictures you attach in the chat come back as text, and it is told to read the scene with the text tools. The choice is kept per AI app in the project. `--images off` does the same for the whole server, and wins over the panel.
