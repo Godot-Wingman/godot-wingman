@@ -26,6 +26,7 @@ import { readEditorRegistrations } from "./godot/editor-registry.ts";
 import { describeExecutable, findGodotExecutables } from "./godot/find-godot-executable.ts";
 import { getInstallationKind, getServerLaunchCommand, recordInstallation } from "./installation.ts";
 import { createMcpServer } from "./mcp/create-mcp-server.ts";
+import { parseImagesOption } from "./mcp/images-option.ts";
 import { PERMISSION_MODES, parsePermissionMode } from "./mcp/permission-mode.ts";
 import { getProductHomeDirectory } from "./paths.ts";
 import { PRODUCT_DISPLAY_NAME, PRODUCT_NAME, PRODUCT_VERSION } from "./product.ts";
@@ -156,21 +157,6 @@ async function runServer(options: {
   process.on("SIGTERM", shutDown);
   // The client closing our stdin means it is gone.
   process.stdin.on("end", shutDown);
-}
-
-/** "off" (or "false", "no", "0") -> no pictures; anything else, or nothing -> pictures. */
-function parseImagesOption(value: string | undefined): boolean {
-  if (value === undefined) {
-    return true;
-  }
-  const normalizedValue = value.trim().toLowerCase();
-  if (["on", "true", "yes", "1"].includes(normalizedValue)) {
-    return true;
-  }
-  if (["off", "false", "no", "0"].includes(normalizedValue)) {
-    return false;
-  }
-  throw new Error(`Unknown --images value '${value}'. Use on or off.`);
 }
 
 /** "animation,ui" -> those toolsets; "play" -> that profile's toolsets; empty -> defaults. */

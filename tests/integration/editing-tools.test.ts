@@ -233,3 +233,44 @@ describe("project, resources and files", () => {
     expect(outcome.text).toContain("NO_DISPLAY");
   });
 });
+
+describe("input forms that replaced anyOf", () => {
+  test("attach_script with an empty script_path removes the script, and a path puts it back", async () => {
+    if (!editor) return;
+    const removed = await editor.callTool("attach_script", { node_path: "Player", script_path: "" });
+    expect(removed.isError).toBe(false);
+    const withoutScript = parseJson<{ tree: string }>(await editor.callTool("get_scene_tree"));
+    expect(withoutScript.tree).toContain("Player (CharacterBody2D)");
+    expect(withoutScript.tree).not.toContain("Player (CharacterBody2D) script=");
+
+    const restored = await editor.callTool("attach_script", {
+      node_path: "Player",
+      script_path: "res://player.gd",
+    });
+    expect(restored.isError).toBe(false);
+    const withScript = parseJson<{ tree: string }>(await editor.callTool("get_scene_tree"));
+    expect(withScript.tree).toContain("Player (CharacterBody2D) script=res://player.gd");
+  });
+
+  test("paint_terrain takes the terrain as a name or as a number written as text", async () => {
+    if (!editor) return;
+    expect((await editor.callTool("add_node", { type: "TileMapLayer", name: "Ground" })).isError).toBe(false);
+    for (const terrain of ["grass", "0"]) {
+      const outcome = await editor.callTool("paint_terrain", {
+        node_path: "Ground",
+        terrain,
+        cells: [[0, 0]],
+      });
+      // The layer has no TileSet, so nothing is painted; what matters is that both
+      // input forms pass the schema and reach the editor, which explains what is missing.
+      expect(outcome.isError).toBe(true);
+      expect(outcome.text).toContain("NO_TILESET");
+    }
+  });
+
+  test("add_mesh takes the size as [x, y, z]", async () => {
+    if (!editor) return;
+    const outcome = await editor.callTool("add_mesh", { shape: "box", name: "SizedBox", size: [2, 3, 4] });
+    expect(outcome.isError).toBe(false);
+  });
+});

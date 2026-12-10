@@ -130,4 +130,12 @@ describe("core toolset", () => {
     expect(outcome.text).toContain("Always enabled, not changed: core");
     expect(await testEditor.listToolNames()).toContain("get_status");
   });
+
+  test("toggle_toolsets tells what to do when the AI app does not update its tool list", async () => {
+    const testEditor = requireEditor();
+    if (!testEditor) return;
+    const outcome = await testEditor.callTool("toggle_toolsets", { enable: ["scene"] });
+    expect(outcome.text).toContain("does not update the list while it runs");
+    expect(outcome.text).toContain("--toolsets");
+  });
 });
