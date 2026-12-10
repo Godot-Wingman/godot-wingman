@@ -10,6 +10,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - `--images off` (or `GODOT_WINGMAN_IMAGES=off`) for AIs whose model cannot see pictures: screenshots and chat pictures are replaced by a short text that points to the text tools.
 - `godot-wingman setup` and the Connect AI apps window now also set up Antigravity, Kimi Code and Qwen Code. Their settings files were checked against each app's documentation (linked in `docs/INSTALL.md`). OpenCode, Cline, Roo Code and Kilo Code are explained in `docs/INSTALL.md` only: their documentation could not be checked well enough to write their files automatically.
 
+### Removed
+
+- Gemini CLI is no longer set up by `godot-wingman setup` or listed in the Connect AI apps window, because Google has stopped developing it. Its section in `docs/INSTALL.md` is gone too. An entry that setup already wrote into `~/.gemini/settings.json` stays and keeps working as long as the app does.
+
 ### Changed
 
 - The `toggle_toolsets` answer now says what to do when the AI app does not update its tool list while it runs (start with `--toolsets`).

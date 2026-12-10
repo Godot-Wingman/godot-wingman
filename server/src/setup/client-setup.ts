@@ -37,7 +37,6 @@ export const AI_CLIENTS = [
   { id: "codex", name: "Codex" },
   { id: "claude-desktop", name: "Claude Desktop" },
   { id: "cursor", name: "Cursor" },
-  { id: "gemini-cli", name: "Gemini CLI" },
   { id: "windsurf", name: "Windsurf" },
   { id: "antigravity", name: "Antigravity" },
   { id: "kimi-code", name: "Kimi Code" },
@@ -115,7 +114,6 @@ export async function setUpAiClients(options: SetupOptions): Promise<SetupStep[]
       : (findMicrosoftStoreClaudeFolder(options.localApplicationDataDirectory ?? process.env.LOCALAPPDATA) ??
         join(applicationData, "Claude"));
   const cursorConfigFile = join(home, ".cursor", "mcp.json");
-  const geminiConfigFile = join(home, ".gemini", "settings.json");
   const windsurfConfigFile = join(home, ".codeium", "windsurf", "mcp_config.json");
   // https://antigravity.google/docs/mcp (global file; "agy" is its command)
   const antigravityConfigFile = join(home, ".gemini", "config", "mcp_config.json");
@@ -143,15 +141,6 @@ export async function setUpAiClients(options: SetupOptions): Promise<SetupStep[]
       serversKey: "mcpServers",
     },
     {
-      id: "gemini-cli",
-      name: "Gemini CLI",
-      // Gemini CLI writes settings.json when it is first set up.
-      installedMarkers: [geminiConfigFile],
-      commandName: "gemini",
-      configFile: geminiConfigFile,
-      serversKey: "mcpServers",
-    },
-    {
       id: "windsurf",
       name: "Windsurf",
       installedMarkers: [windsurfConfigFile, ...findProgramFolders("Windsurf")],
@@ -162,7 +151,7 @@ export async function setUpAiClients(options: SetupOptions): Promise<SetupStep[]
     {
       id: "antigravity",
       name: "Antigravity",
-      // Only its own file counts: ~/.gemini also belongs to Gemini CLI.
+      // Only its own file counts: the ~/.gemini folder can be left behind by other apps.
       installedMarkers: [antigravityConfigFile],
       commandName: "agy",
       configFile: antigravityConfigFile,
@@ -204,7 +193,6 @@ export async function setUpAiClients(options: SetupOptions): Promise<SetupStep[]
     codex: () => setUpCodex(join(home, ".codex"), launchEntry, checkOnly),
     "claude-desktop": () => setUpWhenInstalled(findJsonClient("claude-desktop")),
     cursor: () => setUpWhenInstalled(findJsonClient("cursor")),
-    "gemini-cli": () => setUpWhenInstalled(findJsonClient("gemini-cli")),
     windsurf: () => setUpWhenInstalled(findJsonClient("windsurf")),
     antigravity: () => setUpWhenInstalled(findJsonClient("antigravity")),
     "kimi-code": () => setUpWhenInstalled(findJsonClient("kimi-code")),

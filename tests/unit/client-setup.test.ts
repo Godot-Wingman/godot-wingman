@@ -62,15 +62,15 @@ test("folders left by other apps or by a removed app do not count as installed",
   await mkdir(join(home, ".codeium", "windsurf"), { recursive: true });
   await mkdir(join(home, ".cursor"));
   const steps = await runSetup();
-  expect(outcomeOf(steps, "Gemini CLI")).toBe("skipped");
+  expect(outcomeOf(steps, "Antigravity")).toBe("skipped");
   expect(outcomeOf(steps, "Windsurf")).toBe("skipped");
   expect(outcomeOf(steps, "Cursor")).toBe("skipped");
 });
 
 test("an app whose command is on the PATH is set up even before its first run", async () => {
-  commandsOnPath.set("gemini", "C:\\Tools\\gemini.cmd");
-  expect(outcomeOf(await runSetup(), "Gemini CLI")).toBe("added");
-  const config = JSON.parse(await readFile(join(home, ".gemini", "settings.json"), "utf8"));
+  commandsOnPath.set("windsurf", "C:\\Tools\\windsurf.cmd");
+  expect(outcomeOf(await runSetup(), "Windsurf")).toBe("added");
+  const config = JSON.parse(await readFile(join(home, ".codeium", "windsurf", "mcp_config.json"), "utf8"));
   expect(config.mcpServers["godot-wingman"]).toEqual({ command: "C:/Tools/godot-wingman.exe" });
 });
 
@@ -106,11 +106,11 @@ test("JSON apps keep their other servers", async () => {
 });
 
 test("a config file with comments is not touched", async () => {
-  await mkdir(join(home, ".gemini"));
+  await mkdir(join(home, ".qwen"));
   const original = '{\n  // my settings\n  "theme": "dark"\n}\n';
-  await writeFile(join(home, ".gemini", "settings.json"), original);
-  expect(outcomeOf(await runSetup(), "Gemini CLI")).toBe("failed");
-  expect(await readFile(join(home, ".gemini", "settings.json"), "utf8")).toBe(original);
+  await writeFile(join(home, ".qwen", "settings.json"), original);
+  expect(outcomeOf(await runSetup(), "Qwen Code")).toBe("failed");
+  expect(await readFile(join(home, ".qwen", "settings.json"), "utf8")).toBe(original);
 });
 
 test("Claude Code replaces an existing entry with its own commands", async () => {
@@ -211,7 +211,6 @@ test("checkOnly reports what would change and writes nothing", async () => {
     "codex",
     "claude-desktop",
     "cursor",
-    "gemini-cli",
     "windsurf",
     "antigravity",
     "kimi-code",
