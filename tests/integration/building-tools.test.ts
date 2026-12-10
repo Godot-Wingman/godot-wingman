@@ -182,6 +182,70 @@ describe("tilemap", () => {
     expect(missingTile.isError).toBe(true);
     expect(missingTile.text).toContain("TILE_NOT_FOUND");
   });
+
+  test("paint_terrain really paints: Godot picks edge and corner tiles from the neighbours", async () => {
+    if (!editor) return;
+    // A TileSet with one "sides" terrain called grass and all 16 combinations of
+    // "which of my four sides touch grass". The tile at atlas (x, y) has the mask x + 4 * y,
+    // where bit 0 is the right side, bit 1 the bottom, bit 2 the left and bit 3 the top.
+    await callAndExpectSuccess("execute_editor_script", {
+      code: [
+        "var image := Image.create(64, 64, false, Image.FORMAT_RGBA8)",
+        "image.fill(Color.GREEN)",
+        'ResourceSaver.save(ImageTexture.create_from_image(image), "res://terrain_tiles.res")',
+        "var tile_set := TileSet.new()",
+        "tile_set.tile_size = Vector2i(16, 16)",
+        "tile_set.add_terrain_set()",
+        "tile_set.set_terrain_set_mode(0, TileSet.TERRAIN_MODE_MATCH_SIDES)",
+        "tile_set.add_terrain(0)",
+        'tile_set.set_terrain_name(0, 0, "grass")',
+        "var atlas := TileSetAtlasSource.new()",
+        'atlas.texture = load("res://terrain_tiles.res")',
+        "atlas.texture_region_size = Vector2i(16, 16)",
+        "tile_set.add_source(atlas, 0)",
+        "var sides := [TileSet.CELL_NEIGHBOR_RIGHT_SIDE, TileSet.CELL_NEIGHBOR_BOTTOM_SIDE, TileSet.CELL_NEIGHBOR_LEFT_SIDE, TileSet.CELL_NEIGHBOR_TOP_SIDE]",
+        "for mask in 16:",
+        "\tvar coordinates := Vector2i(mask & 3, mask >> 2)",
+        "\tatlas.create_tile(coordinates)",
+        "\tvar tile_data := atlas.get_tile_data(coordinates, 0)",
+        "\ttile_data.terrain_set = 0",
+        "\ttile_data.terrain = 0",
+        "\tfor side_index in 4:",
+        "\t\tif mask & (1 << side_index) != 0:",
+        "\t\t\ttile_data.set_terrain_peering_bit(sides[side_index], 0)",
+        'ResourceSaver.save(tile_set, "res://tiles/terrain.tres")',
+      ].join("\n"),
+    });
+    await callAndExpectSuccess("add_node", { type: "TileMapLayer", name: "Hills" });
+    await callAndExpectSuccess("set_properties", {
+      node_path: "Hills",
+      properties: { tile_set: "res://tiles/terrain.tres" },
+    });
+    const information = JSON.parse(await callAndExpectSuccess("get_tilemap_info", { node_path: "Hills" }));
+    expect(information.terrain_sets[0].terrains).toEqual(["0: grass"]);
+
+    const painted = JSON.parse(
+      await callAndExpectSuccess("paint_terrain", {
+        node_path: "Hills",
+        terrain: "grass",
+        rectangle: { from: [0, 0], to: [2, 2] },
+      }),
+    );
+    expect(painted.painted).toBe(9);
+    expect(painted.used_cells).toBe(9);
+
+    const tiles = JSON.parse(await callAndExpectSuccess("get_tiles", { node_path: "Hills" }));
+    const legend = tiles.legend as Record<string, string>;
+    const rows = (tiles.grid as string).split("\n");
+    const atlasAt = (row: number, column: number) => legend[rows[row][column]];
+    // Nine different tiles: every cell of a 3x3 block has a different set of grass neighbours.
+    expect(Object.keys(legend).length).toBe(9);
+    expect(atlasAt(0, 0)).toBe("source 0 atlas 3,0"); // right and bottom
+    expect(atlasAt(0, 2)).toBe("source 0 atlas 2,1"); // bottom and left
+    expect(atlasAt(2, 0)).toBe("source 0 atlas 1,2"); // right and top
+    expect(atlasAt(2, 2)).toBe("source 0 atlas 0,3"); // left and top
+    expect(atlasAt(1, 1)).toBe("source 0 atlas 3,3"); // all four sides
+  });
 });
 
 describe("ui", () => {
