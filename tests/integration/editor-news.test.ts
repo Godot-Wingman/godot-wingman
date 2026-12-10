@@ -138,6 +138,40 @@ describe("messages between AIs", () => {
     });
   });
 
+  test("the Images checkbox is per AI, reaches the server and is told to the AI", async () => {
+    if (!editor) return;
+    const textOnlyAi = await editor.connectOtherAi("text-only-ai");
+    await textOnlyAi.callTool("get_editor_state");
+    type Connection = { connection_id: number; name: string; send_images: boolean };
+    const readConnections = async () =>
+      (await editor?.requestEditor<{ connections: Connection[] }>("get_session_state"))?.connections ?? [];
+    const textOnly = (await readConnections()).find((connection) => connection.name === "text-only-ai");
+    expect(textOnly?.send_images).toBe(true);
+
+    await editor.requestEditor("set_editor_send_images", {
+      connection_id: textOnly?.connection_id,
+      send_images: false,
+    });
+    const updated = await readConnections();
+    expect(updated.find((connection) => connection.name === "text-only-ai")?.send_images).toBe(false);
+    // Only this AI is changed; the main test AI still gets pictures.
+    expect(
+      updated
+        .filter((connection) => connection.name !== "text-only-ai")
+        .every((connection) => connection.send_images),
+    ).toBe(true);
+    const told = await textOnlyAi.callTool("get_editor_state");
+    expect(newsOf(told.texts)).toContain("turned pictures off");
+    // The server asks this before it sends a picture; it answers for the asking connection.
+    const answerForMainAi = await editor.requestEditor<{ send_images: boolean }>("get_connection_settings");
+    expect(answerForMainAi.send_images).toBe(true);
+    const answerForTextOnlyAi = await textOnlyAi.requestEditor<{ send_images: boolean }>(
+      "get_connection_settings",
+    );
+    expect(answerForTextOnlyAi.send_images).toBe(false);
+    await textOnlyAi.close();
+  });
+
   test("each AI has its own permission mode and can be renamed", async () => {
     if (!editor) return;
     const plannerAi = await editor.connectOtherAi("planner-ai");

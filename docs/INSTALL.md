@@ -201,7 +201,7 @@ Add options as arguments (`"args": [...]` in JSON configs, after `--` for Claude
 | `--mode confirm` | Before every change, Godot shows a dialog with everything the AI wants to do (GDScript code in full). Choose Allow, Allow this tool for the session, or Deny. |
 | `--mode read-only` | Tools that change anything are hidden. The AI can only look. |
 | `--toolsets edit` | Toolsets enabled at start: a profile (`minimal`, `default`, `edit`, `2d`, `3d`, `play`, `all`) or names like `core,scene,animation`. The AI can still switch toolsets later. |
-| `--images off` | For AIs whose model cannot see pictures: screenshots and pictures attached in the chat are not sent. The tool answers with a short text that points to the text tools (`get_scene_tree`, `get_game_tree`...). Also `GODOT_WINGMAN_IMAGES=off`. Default: `on`. |
+| `--images off` | For AIs whose model cannot see pictures: screenshots and pictures attached in the chat are not sent. The tool answers with a short text that points to the text tools (`get_scene_tree`, `get_game_tree`...). Also `GODOT_WINGMAN_IMAGES=off`. Default: `on`. You can also turn pictures off for one AI with the **Images** checkbox on its card in the panel. |
 | `--project /path` | Which editor to use when several projects are open. |
 | `--no-update-check` | Do not look for new versions on GitHub (see Updating). |
 

@@ -195,7 +195,29 @@ export class ToolsetController {
     const context = this.getContext();
     const result = await this.runToolWithPermission(tool, input, context);
     const resultWithNotices = addNotices(result, context.editors.takeNotices());
-    return this.options.sendImages === false ? replaceImagesWithText(resultWithNotices) : resultWithNotices;
+    if (!resultWithNotices.content.some((item) => item.type === "image")) {
+      return resultWithNotices;
+    }
+    return (await this.arePicturesWanted(context))
+      ? resultWithNotices
+      : replaceImagesWithText(resultWithNotices);
+  }
+
+  /** The --images flag wins; otherwise the "Images" checkbox of this AI in the editor panel. */
+  private async arePicturesWanted(context: ToolContext): Promise<boolean> {
+    if (this.options.sendImages === false) {
+      return false;
+    }
+    try {
+      const settings = await context.editors.request<{ send_images: boolean }>(
+        "get_connection_settings",
+        {},
+        5000,
+      );
+      return settings.send_images !== false;
+    } catch {
+      return true;
+    }
   }
 
   private async runToolWithPermission(
@@ -357,7 +379,7 @@ export function replaceImagesWithText(result: CallToolResult): CallToolResult {
   const remainingContent = result.content.filter((item) => item.type !== "image");
   remainingContent.push({
     type: "text",
-    text: `${imageCount} image(s) left out: image sending is off for this AI (--images off). Read the state as text instead: get_scene_tree and get_properties in the editor, get_game_tree and get_game_properties while the game runs.`,
+    text: `${imageCount} image(s) left out: image sending is off for this AI (--images off or the Images checkbox in the Godot Wingman panel). Read the state as text instead: get_scene_tree and get_properties in the editor, get_game_tree and get_game_properties while the game runs.`,
   });
   return { ...result, content: remainingContent };
 }

@@ -31,6 +31,8 @@ export interface ToolCallOutcome {
 /** Another AI application connected to the same editor through its own MCP server. */
 export interface OtherAi {
   callTool(name: string, toolArguments?: Record<string, unknown>): Promise<ToolCallOutcome>;
+  /** A request to the editor over this AI's own connection. */
+  requestEditor<Result = unknown>(method: string, params?: object): Promise<Result>;
   close(): Promise<void>;
 }
 
@@ -125,6 +127,9 @@ run/main_run_args="--headless"
       const otherClient = await connectAiClient(clientName, serverOptions);
       const otherAi: OtherAi = {
         callTool: otherClient.callTool,
+        requestEditor(method, params = {}) {
+          return otherClient.editors.request(method, params);
+        },
         async close() {
           otherClient.editors.closeAll();
           await otherClient.client.close();

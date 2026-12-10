@@ -6,6 +6,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- An **Images** checkbox on every AI card in the Godot Wingman panel. Turn it off for an AI whose model cannot see pictures: its screenshots and the pictures you attach in the chat come back as text, and it is told to read the scene with the text tools. The choice is kept per AI app in the project. `--images off` does the same for the whole server, and wins over the panel.
 - `--images off` (or `GODOT_WINGMAN_IMAGES=off`) for AIs whose model cannot see pictures: screenshots and chat pictures are replaced by a short text that points to the text tools.
 - `godot-wingman setup` and the Connect AI apps window now also set up Antigravity, Kimi Code and Qwen Code. Their settings files were checked against each app's documentation (linked in `docs/INSTALL.md`). OpenCode, Cline, Roo Code and Kilo Code are explained in `docs/INSTALL.md` only: their documentation could not be checked well enough to write their files automatically.
 
