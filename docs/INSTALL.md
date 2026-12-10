@@ -16,7 +16,7 @@ irm https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/i
 curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.sh | sh
 ```
 
-The script uses Bun when it is installed (version 1.3 or newer) and installs it with Bun's own installer when it is missing; then it downloads the small `godot-wingman.js`. If Bun cannot be used, it downloads the single executable instead. To always use the executable and never install Bun, set `GODOT_WINGMAN_USE_EXECUTABLE=1` first. It checks the download's SHA-256 checksum, installs it (Windows: `%LOCALAPPDATA%\Programs\godot-wingman`, added to your PATH; macOS and Linux: `~/.local/bin`) and runs `godot-wingman setup`. That adds Godot Wingman to the AI apps it finds: Codex, Claude Desktop, Claude Code, Cursor, Gemini CLI and Windsurf. A copy of every settings file it changes is kept next to it (`.before-godot-wingman`). Restart those apps afterwards.
+The script uses Bun when it is installed (version 1.3 or newer) and installs it with Bun's own installer when it is missing; then it downloads the small `godot-wingman.js`. If Bun cannot be used, it downloads the single executable instead. To always use the executable and never install Bun, set `GODOT_WINGMAN_USE_EXECUTABLE=1` first. It checks the download's SHA-256 checksum, installs it (Windows: `%LOCALAPPDATA%\Programs\godot-wingman`, added to your PATH; macOS and Linux: `~/.local/bin`) and runs `godot-wingman setup`. That adds Godot Wingman to the AI apps it finds: Codex, Claude Desktop, Claude Code, Cursor, Gemini CLI, Windsurf, Antigravity, Kimi Code and Qwen Code. A copy of every settings file it changes is kept next to it (`.before-godot-wingman`). Restart those apps afterwards.
 
 Files downloaded by these scripts are not marked as coming from the internet, so Windows SmartScreen and macOS Gatekeeper do not warn about them. Read the scripts first if you like: [install.ps1](../install/install.ps1), [install.sh](../install/install.sh).
 
@@ -49,7 +49,7 @@ Check it works: `godot-wingman doctor` lists the Godot versions it found.
 `godot-wingman setup` does this for every AI app it finds. You can also do it one app at a time:
 
 - In Godot, open the **Godot Wingman** panel at the bottom and click **Connect AI apps**. It lists the AI apps, shows which ones are connected, has a **Connect** button for apps that are installed but not set up yet, and a download link for the others. For VS Code it writes `.vscode/mcp.json` in the open project.
-- In a terminal: `godot-wingman setup --status` shows the state of every app without changing anything, and `godot-wingman setup --client cursor` sets up one app (`codex`, `claude-desktop`, `cursor`, `gemini-cli`, `windsurf`, `claude-code`, or `vscode` with `--project <Godot project folder>`).
+- In a terminal: `godot-wingman setup --status` shows the state of every app without changing anything, and `godot-wingman setup --client cursor` sets up one app (`codex`, `claude-desktop`, `cursor`, `gemini-cli`, `windsurf`, `antigravity`, `kimi-code`, `qwen-code`, `claude-code`, or `vscode` with `--project <Godot project folder>`).
 
 To do it by hand:
 
@@ -135,6 +135,51 @@ tool_timeout_sec = 300
   }
 }
 ```
+
+#### Antigravity
+
+`~/.gemini/config/mcp_config.json` ([source](https://antigravity.google/docs/mcp)):
+
+```json
+{
+  "mcpServers": {
+    "godot-wingman": { "command": "/path/to/godot-wingman" }
+  }
+}
+```
+
+#### Kimi Code
+
+`~/.kimi-code/mcp.json`, or `$KIMI_CODE_HOME/mcp.json` when that variable is set ([source](https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp)):
+
+```json
+{
+  "mcpServers": {
+    "godot-wingman": { "command": "/path/to/godot-wingman" }
+  }
+}
+```
+
+#### Qwen Code
+
+`~/.qwen/settings.json` (user scope, the default; [source](https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/)). Keep the other settings in the file and add:
+
+```json
+{
+  "mcpServers": {
+    "godot-wingman": { "command": "/path/to/godot-wingman" }
+  }
+}
+```
+
+#### OpenCode, Cline, Roo Code and Kilo Code
+
+`godot-wingman setup` does not set these up yet: their settings files are in different places and formats depending on the version, and we only add an app automatically after checking its documentation. Add Godot Wingman with the app's own MCP settings, using the command `/path/to/godot-wingman` with no arguments:
+
+- **OpenCode:** [MCP servers](https://opencode.ai/docs/mcp-servers). Its `opencode mcp add` command differs between versions, so read `opencode mcp add --help` first.
+- **Cline:** the **Configure MCP Servers** button opens the settings file. A local server is an entry under `mcpServers` with `command` and `args` ([source](https://docs.cline.bot/mcp/mcp-overview)).
+- **Roo Code:** the **Edit Global MCP** button opens `mcp_settings.json`. The format is the same `mcpServers` entry ([source](https://roocodeinc.github.io/Roo-Code/features/mcp/using-mcp-in-roo)).
+- **Kilo Code:** uses a top-level `mcp` key, with `"type": "local"` and `"command"` as one array ([source](https://kilo.ai/docs/automate/mcp/using-in-kilo-code)).
 
 #### Any other MCP client
 

@@ -4,6 +4,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- `godot-wingman setup` and the Connect AI apps window now also set up Antigravity, Kimi Code and Qwen Code. Their settings files were checked against each app's documentation (linked in `docs/INSTALL.md`). OpenCode, Cline, Roo Code and Kilo Code are explained in `docs/INSTALL.md` only: their documentation could not be checked well enough to write their files automatically.
+
 ### Changed
 
 - The addon zip no longer has a LICENSE at its root (the Godot Asset Store reviewers asked for this); the license with the copyright line stays inside `addons/godot_wingman/`.
