@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <a href="https://godot-wingman.pages.dev"><b>Website</b></a> ·
+  <a href="https://wingman.albis.dev"><b>Website</b></a> ·
   <a href="#quick-start"><b>Quick start</b></a> ·
   <a href="docs/INSTALL.md"><b>Installation guide</b></a> ·
   <a href="CHANGELOG.md"><b>Changelog</b></a>
