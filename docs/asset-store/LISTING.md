@@ -18,14 +18,14 @@ copyright line lives inside `addons/godot_wingman/`; the reviewers asked for non
 | Asset type | Addon |
 | License | AGPL-3.0 (the same as the repository) |
 | Source code | https://github.com/Godot-Wingman/godot-wingman |
-| Tags | ai, llm, mcp, claude, codex, editor |
+| Tags | AI, LLM, MCP, ChatGPT, Tool, Cloud, Editor, Harness, Gemini |
 | Donation link | none |
 
 **Summary** (limit 500 characters, this text is 368):
 
 Use the AI app you already have (Claude, Codex, Cursor, Windsurf, GitHub Copilot) inside your open Godot editor. It builds scenes, writes and checks scripts, plays your game with real key presses and fixes the bugs it finds, while you watch every change in a panel, chat with it and undo any step. Free, open source, no account, no telemetry, nothing extra to pay for.
 
-**Tags:** ai, llm, mcp, claude, codex, editor (the store allows a few; add "llm", it is the tag the other AI add-ons use)
+**Tags:** AI, LLM, MCP, ChatGPT, Tool, Cloud, Editor, Harness, Gemini (chosen by the author in the store form)
 
 **Description** (limit 20,000 characters; Markdown headings are fine):
 
@@ -70,8 +70,6 @@ For example: "Add a double jump to the player", "Make a main menu with Play and 
 **Does it cost anything?** No. Godot Wingman is free and open source (AGPL-3.0). Your AI app has its own price, which you already know.
 
 **Does my project leave my computer?** Godot Wingman itself sends nothing anywhere. Your AI app sends what it needs to its model provider, as it always does; check that provider's policy.
-
-**Is it like the AI chat add-ons that bring their own assistant?** Those ship one built-in assistant. Godot Wingman instead lets the AI app of your choice drive the editor, so you keep your model, your subscription and your habits.
 
 **Which Godot versions?** Godot 4.5 and newer, with GDScript and C#.
 
