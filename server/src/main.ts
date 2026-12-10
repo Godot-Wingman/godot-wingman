@@ -51,6 +51,8 @@ Server options:
   --mode <${PERMISSION_MODES.join("|")}>   What the AI may do without asking (default: full)
   --toolsets <names or profile>        Toolsets enabled at start, comma-separated,
                                        or one of: ${Object.keys(TOOLSET_PROFILES).join(", ")}
+  --images <on|off>                    "off" for AIs that cannot see pictures: screenshots come back
+                                       as text hints (GODOT_WINGMAN_IMAGES=off does the same)
   --project <path>                     Editor to use when several are running
   --no-update-check                    Do not look for new versions on GitHub
 
@@ -63,6 +65,7 @@ async function main(): Promise<void> {
     options: {
       mode: { type: "string" },
       toolsets: { type: "string" },
+      images: { type: "string" },
       project: { type: "string" },
       "no-update-check": { type: "boolean" },
       client: { type: "string" },
@@ -117,6 +120,7 @@ async function main(): Promise<void> {
   await runServer({
     mode: options.mode ?? process.env.GODOT_WINGMAN_MODE,
     toolsets: options.toolsets ?? process.env.GODOT_WINGMAN_TOOLSETS,
+    sendImages: parseImagesOption(options.images ?? process.env.GODOT_WINGMAN_IMAGES),
     project: options.project ?? process.env.GODOT_WINGMAN_PROJECT,
     checkForUpdates: options["no-update-check"] !== true && !isUpdateCheckDisabled(),
   });
@@ -125,6 +129,7 @@ async function main(): Promise<void> {
 async function runServer(options: {
   mode?: string;
   toolsets?: string;
+  sendImages: boolean;
   project?: string;
   checkForUpdates: boolean;
 }): Promise<void> {
@@ -135,6 +140,7 @@ async function runServer(options: {
     initialToolsets: resolveToolsetSelection(options.toolsets),
     preselectedProjectPath: options.project ? resolve(options.project) : undefined,
     checkForUpdates: options.checkForUpdates,
+    sendImages: options.sendImages,
   });
 
   const transport = new StdioServerTransport();
@@ -150,6 +156,21 @@ async function runServer(options: {
   process.on("SIGTERM", shutDown);
   // The client closing our stdin means it is gone.
   process.stdin.on("end", shutDown);
+}
+
+/** "off" (or "false", "no", "0") -> no pictures; anything else, or nothing -> pictures. */
+function parseImagesOption(value: string | undefined): boolean {
+  if (value === undefined) {
+    return true;
+  }
+  const normalizedValue = value.trim().toLowerCase();
+  if (["on", "true", "yes", "1"].includes(normalizedValue)) {
+    return true;
+  }
+  if (["off", "false", "no", "0"].includes(normalizedValue)) {
+    return false;
+  }
+  throw new Error(`Unknown --images value '${value}'. Use on or off.`);
 }
 
 /** "animation,ui" -> those toolsets; "play" -> that profile's toolsets; empty -> defaults. */

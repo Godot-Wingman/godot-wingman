@@ -43,6 +43,8 @@ export interface ToolsetControllerOptions {
   confirmationTimeoutSeconds?: number;
   /** Name of the AI application, shown in the editor next to each change. */
   getAiClientName?: () => string;
+  /** False for AIs that cannot see pictures: image results are replaced by a short text. */
+  sendImages?: boolean;
 }
 
 /** The editor's answer to authorize_tool_call (addon/godot_wingman/session/wingman_session.gd). */
@@ -192,7 +194,8 @@ export class ToolsetController {
   private async runTool(tool: WingmanTool, input: Record<string, unknown>): Promise<CallToolResult> {
     const context = this.getContext();
     const result = await this.runToolWithPermission(tool, input, context);
-    return addNotices(result, context.editors.takeNotices());
+    const resultWithNotices = addNotices(result, context.editors.takeNotices());
+    return this.options.sendImages === false ? replaceImagesWithText(resultWithNotices) : resultWithNotices;
   }
 
   private async runToolWithPermission(
@@ -345,6 +348,20 @@ ${JSON.stringify(input, null, 2)}`,
  * AI is sure to read it. Pictures the person attached to a chat message are added as
  * images, so the AI sees them.
  */
+/** For AIs that cannot see pictures (`--images off`): tells them what to use instead. */
+export function replaceImagesWithText(result: CallToolResult): CallToolResult {
+  const imageCount = result.content.filter((item) => item.type === "image").length;
+  if (imageCount === 0) {
+    return result;
+  }
+  const remainingContent = result.content.filter((item) => item.type !== "image");
+  remainingContent.push({
+    type: "text",
+    text: `${imageCount} image(s) left out: image sending is off for this AI (--images off). Read the state as text instead: get_scene_tree and get_properties in the editor, get_game_tree and get_game_properties while the game runs.`,
+  });
+  return { ...result, content: remainingContent };
+}
+
 export function addNotices(result: CallToolResult, notices: EditorNotice[]): CallToolResult {
   if (notices.length === 0) {
     return result;

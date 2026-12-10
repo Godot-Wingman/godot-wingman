@@ -31,6 +31,8 @@ export interface CreateServerOptions {
   confirmationTimeoutSeconds?: number;
   /** Look for a newer release on GitHub and tell the AI (see updates/updates.ts). */
   checkForUpdates?: boolean;
+  /** False: screenshots and attached pictures are not sent, for AIs that cannot see them. Default: true. */
+  sendImages?: boolean;
 }
 
 export interface CreatedServer {
@@ -70,7 +72,11 @@ export function createMcpServer(options: CreateServerOptions): CreatedServer {
       toolContext ??= { editors, docs, toolsets, permissionMode: options.permissionMode };
       return toolContext;
     },
-    { confirmationTimeoutSeconds: options.confirmationTimeoutSeconds, getAiClientName },
+    {
+      confirmationTimeoutSeconds: options.confirmationTimeoutSeconds,
+      getAiClientName,
+      sendImages: options.sendImages,
+    },
   );
   toolsets.registerAll(options.initialToolsets);
 
