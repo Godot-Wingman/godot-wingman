@@ -41,6 +41,7 @@ function runSetup(
     runClaudeCommand: async () => claudeExitCode,
     findCommand: (commandName) => commandsOnPath.get(commandName) ?? null,
     findProgramFolders: () => [],
+    environment: {},
   });
 }
 
@@ -199,6 +200,7 @@ test("checkOnly reports what would change and writes nothing", async () => {
     runClaudeCommand: async () => 1,
     findCommand: (commandName) => commandsOnPath.get(commandName) ?? null,
     findProgramFolders: () => [],
+    environment: {},
     checkOnly: true,
   });
   expect(outcomeOf(steps, "Codex")).toBe("would add");
@@ -211,6 +213,9 @@ test("checkOnly reports what would change and writes nothing", async () => {
     "cursor",
     "gemini-cli",
     "windsurf",
+    "antigravity",
+    "kimi-code",
+    "qwen-code",
     "claude-code",
     "vscode",
   ]);
@@ -290,4 +295,48 @@ test("Claude Desktop from the Microsoft Store gets its settings in its package f
   const config = JSON.parse(await readFile(join(storeFolder, "claude_desktop_config.json"), "utf8"));
   expect(config.mcpServers["godot-wingman"]).toEqual({ command: "C:/Tools/godot-wingman.exe" });
   expect(await Bun.file(join(applicationData, "Claude", "claude_desktop_config.json")).exists()).toBe(false);
+});
+
+test("Antigravity, Kimi Code and Qwen Code get their own settings files", async () => {
+  commandsOnPath.set("agy", "/tools/agy");
+  commandsOnPath.set("kimi", "/tools/kimi");
+  commandsOnPath.set("qwen", "/tools/qwen");
+  const steps = await runSetup();
+  expect(outcomeOf(steps, "Antigravity")).toBe("added");
+  expect(outcomeOf(steps, "Kimi Code")).toBe("added");
+  expect(outcomeOf(steps, "Qwen Code")).toBe("added");
+  for (const configPath of [
+    join(home, ".gemini", "config", "mcp_config.json"),
+    join(home, ".kimi-code", "mcp.json"),
+    join(home, ".qwen", "settings.json"),
+  ]) {
+    const configuration = JSON.parse(await readFile(configPath, "utf8"));
+    expect(configuration.mcpServers["godot-wingman"].command).toBe("C:/Tools/godot-wingman.exe");
+  }
+  const again = await runSetup();
+  expect(outcomeOf(again, "Kimi Code")).toBe("already set up");
+});
+
+test("Kimi Code follows KIMI_CODE_HOME, and Qwen Code keeps its other settings", async () => {
+  const kimiHome = join(home, "elsewhere");
+  await mkdir(kimiHome, { recursive: true });
+  await writeFile(join(kimiHome, "mcp.json"), JSON.stringify({ mcpServers: { other: { command: "x" } } }));
+  await mkdir(join(home, ".qwen"), { recursive: true });
+  await writeFile(join(home, ".qwen", "settings.json"), JSON.stringify({ theme: "dark" }));
+  const steps = await setUpAiClients({
+    launch: EXECUTABLE_LAUNCH,
+    homeDirectory: home,
+    applicationDataDirectory: applicationData,
+    localApplicationDataDirectory: join(home, "LocalAppData"),
+    runClaudeCommand: async () => null,
+    findCommand: () => null,
+    findProgramFolders: () => [],
+    environment: { KIMI_CODE_HOME: kimiHome },
+  });
+  expect(outcomeOf(steps, "Kimi Code")).toBe("added");
+  const kimi = JSON.parse(await readFile(join(kimiHome, "mcp.json"), "utf8"));
+  expect(Object.keys(kimi.mcpServers).sort()).toEqual(["godot-wingman", "other"]);
+  const qwen = JSON.parse(await readFile(join(home, ".qwen", "settings.json"), "utf8"));
+  expect(qwen.theme).toBe("dark");
+  expect(qwen.mcpServers["godot-wingman"]).toBeDefined();
 });

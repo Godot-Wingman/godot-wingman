@@ -39,6 +39,9 @@ export const AI_CLIENTS = [
   { id: "cursor", name: "Cursor" },
   { id: "gemini-cli", name: "Gemini CLI" },
   { id: "windsurf", name: "Windsurf" },
+  { id: "antigravity", name: "Antigravity" },
+  { id: "kimi-code", name: "Kimi Code" },
+  { id: "qwen-code", name: "Qwen Code" },
   { id: "claude-code", name: "Claude Code" },
   { id: "vscode", name: "VS Code (Copilot)" },
 ] as const;
@@ -81,6 +84,8 @@ export interface SetupOptions {
   findCommand?: (commandName: string) => string | null;
   /** The folders an app named like this is installed to. Replaced in tests. */
   findProgramFolders?: (applicationName: string) => string[];
+  /** Environment variables (KIMI_CODE_HOME). Replaced in tests. */
+  environment?: Record<string, string | undefined>;
   /** Set up only this app. */
   onlyClientId?: AiClientId;
   /** Report what would change, without changing anything. */
@@ -112,6 +117,15 @@ export async function setUpAiClients(options: SetupOptions): Promise<SetupStep[]
   const cursorConfigFile = join(home, ".cursor", "mcp.json");
   const geminiConfigFile = join(home, ".gemini", "settings.json");
   const windsurfConfigFile = join(home, ".codeium", "windsurf", "mcp_config.json");
+  // https://antigravity.google/docs/mcp (global file; "agy" is its command)
+  const antigravityConfigFile = join(home, ".gemini", "config", "mcp_config.json");
+  // https://www.kimi.com/code/docs/en/kimi-code-cli/customization/mcp (KIMI_CODE_HOME moves the folder)
+  const kimiConfigFile = join(
+    (options.environment ?? process.env).KIMI_CODE_HOME ?? join(home, ".kimi-code"),
+    "mcp.json",
+  );
+  // https://qwenlm.github.io/qwen-code-docs/en/users/features/mcp/ (user scope is the default)
+  const qwenConfigFile = join(home, ".qwen", "settings.json");
   const jsonClients: JsonClient[] = [
     {
       id: "claude-desktop",
@@ -145,7 +159,39 @@ export async function setUpAiClients(options: SetupOptions): Promise<SetupStep[]
       configFile: windsurfConfigFile,
       serversKey: "mcpServers",
     },
+    {
+      id: "antigravity",
+      name: "Antigravity",
+      // Only its own file counts: ~/.gemini also belongs to Gemini CLI.
+      installedMarkers: [antigravityConfigFile],
+      commandName: "agy",
+      configFile: antigravityConfigFile,
+      serversKey: "mcpServers",
+    },
+    {
+      id: "kimi-code",
+      name: "Kimi Code",
+      installedMarkers: [kimiConfigFile],
+      commandName: "kimi",
+      configFile: kimiConfigFile,
+      serversKey: "mcpServers",
+    },
+    {
+      id: "qwen-code",
+      name: "Qwen Code",
+      installedMarkers: [qwenConfigFile],
+      commandName: "qwen",
+      configFile: qwenConfigFile,
+      serversKey: "mcpServers",
+    },
   ];
+  const findJsonClient = (clientId: AiClientId): JsonClient => {
+    const client = jsonClients.find((candidate) => candidate.id === clientId);
+    if (client === undefined) {
+      throw new Error(`No JSON settings file is known for ${clientId}`);
+    }
+    return client;
+  };
   const isInstalled = (client: JsonClient) =>
     client.installedMarkers.some((marker) => existsSync(marker)) ||
     (client.commandName !== undefined && findCommand(client.commandName) !== null);
@@ -156,10 +202,13 @@ export async function setUpAiClients(options: SetupOptions): Promise<SetupStep[]
 
   const setUpClient: Record<AiClientId, () => Promise<SetupStep>> = {
     codex: () => setUpCodex(join(home, ".codex"), launchEntry, checkOnly),
-    "claude-desktop": () => setUpWhenInstalled(jsonClients[0] as JsonClient),
-    cursor: () => setUpWhenInstalled(jsonClients[1] as JsonClient),
-    "gemini-cli": () => setUpWhenInstalled(jsonClients[2] as JsonClient),
-    windsurf: () => setUpWhenInstalled(jsonClients[3] as JsonClient),
+    "claude-desktop": () => setUpWhenInstalled(findJsonClient("claude-desktop")),
+    cursor: () => setUpWhenInstalled(findJsonClient("cursor")),
+    "gemini-cli": () => setUpWhenInstalled(findJsonClient("gemini-cli")),
+    windsurf: () => setUpWhenInstalled(findJsonClient("windsurf")),
+    antigravity: () => setUpWhenInstalled(findJsonClient("antigravity")),
+    "kimi-code": () => setUpWhenInstalled(findJsonClient("kimi-code")),
+    "qwen-code": () => setUpWhenInstalled(findJsonClient("qwen-code")),
     "claude-code": () => setUpClaudeCode(options),
     vscode: async () => {
       const projectPath = options.projectPath;
