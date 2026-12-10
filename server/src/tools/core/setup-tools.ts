@@ -336,6 +336,9 @@ export const toggleToolsetsTool = defineTool({
       .filter((toolset) => toolset.enabled)
       .map((toolset) => toolset.name);
     messages.push(`Enabled now: ${enabledNames.join(", ")}.`);
+    messages.push(
+      "If the new tools do not appear in your tool list, this app does not update the list while it runs. Ask the person to start Godot Wingman with --toolsets <names or profile> and restart the app.",
+    );
     return textResult(messages.join("\n"));
   },
 });

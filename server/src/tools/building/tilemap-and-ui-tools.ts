@@ -85,10 +85,7 @@ export const paintTerrainTool = defineEditorTool({
     cells: z.array(cellField).optional(),
     rectangle: rectangleShape.optional(),
     terrain_set: z.number().int().min(0).optional().describe("Default 0."),
-    terrain: z
-      .union([z.number().int().min(0), z.string()])
-      .optional()
-      .describe("Index or name. Default 0."),
+    terrain: z.string().optional().describe('Name, or the index as text like "1". Default "0".'),
     mode: z.enum(["connect", "path"]).optional(),
   },
   access: "write",

@@ -117,8 +117,11 @@ export const attachScriptTool = defineEditorTool({
   name: "attach_script",
   title: "Attach script to node",
   description:
-    "Attaches a script file to a node (undoable). Pass script_path null to remove the node's script.",
-  inputShape: { node_path: nodePathField, script_path: resourcePathField.nullable() },
+    'Attaches a script file to a node (undoable). Pass an empty script_path ("") to remove the node\'s script.',
+  inputShape: {
+    node_path: nodePathField,
+    script_path: resourcePathField.describe("Script file, or an empty string to remove the script."),
+  },
   access: "write",
   editorMethod: "attach_script",
 });

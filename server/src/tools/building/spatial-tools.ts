@@ -18,10 +18,7 @@ export const addMeshTool = defineEditorTool({
     parent_path: nodePathField.optional().describe("Default: the scene root."),
     shape: z.enum(["box", "sphere", "capsule", "cylinder", "plane", "prism", "torus", "quad"]).optional(),
     name: z.string().optional(),
-    size: z
-      .union([vector3Field, z.number().positive()])
-      .optional()
-      .describe("Default [1, 1, 1]. A number makes all sides equal."),
+    size: vector3Field.optional().describe("[width, height, depth]. Default [1, 1, 1]."),
     color: z
       .string()
       .optional()
