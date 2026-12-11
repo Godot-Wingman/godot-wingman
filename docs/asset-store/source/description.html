@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--ground:#08090d;--surface:#0f1218;--raised:#151a22;--line:#1f2632;--line-strong:#2c3544;--text:#e8edf4;--muted:#8b95a6;--faint:#5d6778;--blue:#478cbf;--blue-light:#7db8e6}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--ground);color:var(--text);font-family:Inter,system-ui,sans-serif;width:1000px;overflow:hidden}
+.card{display:none;width:1000px;position:relative;overflow:hidden;padding:48px 40px}
+.card.on{display:block}
+canvas.bg{position:absolute;inset:0;z-index:0}
+.card>*:not(canvas){position:relative;z-index:1}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue-light);display:flex;align-items:center;gap:14px}
+.eyebrow svg{width:64px;height:33px}
+h1{font-family:Unbounded,sans-serif;font-weight:600;font-size:54px;line-height:1.12;letter-spacing:-.02em;margin-top:26px}
+h1 span,h2 span{color:var(--muted)}
+h2{font-family:Unbounded,sans-serif;font-weight:600;font-size:38px;line-height:1.15;letter-spacing:-.015em;margin-top:16px}
+p.lead{font-size:21px;line-height:1.55;color:var(--muted);margin-top:18px;max-width:820px}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.chip{font-size:17px;font-weight:500;padding:10px 18px;border:1px solid var(--line-strong);border-radius:999px;background:rgba(15,18,24,.8);color:var(--text)}
+.chip b{color:var(--blue-light);font-weight:600}
+.shot{margin-top:30px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--surface)}
+.shot img{display:block;width:100%}
+.num{font-family:"JetBrains Mono",monospace;color:var(--faint);font-size:16px}
+.cta{display:flex;align-items:center;gap:30px;padding:34px 40px;border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(160deg,#1b2230,#111620)}
+.cta .stars{font-size:34px;letter-spacing:6px;color:#f2c14e;font-family:system-ui}
+.cta h3{font-family:Unbounded,sans-serif;font-weight:600;font-size:28px}
+.cta p{font-size:19px;color:var(--muted);margin-top:8px}
+.cta .arrow{margin-left:auto;width:56px;height:56px;border-radius:12px;border:1px solid var(--line-strong);display:grid;place-items:center;font-size:28px;color:var(--blue-light)}
+.links{display:flex;gap:14px;margin-top:0}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="mark" viewBox="-125 -2 762 390">
+<g fill="#7db8e6"><path transform="translate(128 200) rotate(12) scale(0.56) translate(-440 -300)" d="M22.472 28.76c107.552 68.108 207.02 121.53 322.01 133.68 40.707 4.3 47.814 34.94 31.675 70.102-26.52 57.774 16.43 143.547 112.342 195.465-5.983 27.987-46.316 51.545-71.16 43.272-20.682-43.168-52.9-88.738-87.806-76.376-71.394 25.286-144.915 30.663-194.836 3.448 66.227-8.987 129.273-26.595 184.8-54.342C219.18 359.013 100.407 359.4 55.4 309.038c91.057 3.638 164.862-5.6 247.26-26.224C192.912 272.707 72.247 252.64 38.277 185.35c80.977 25.247 189.57 34.646 263.032 35.158C186.86 191.675 32.936 112.722 22.47 28.76z"/><path transform="translate(384 200) rotate(-12) scale(-0.56 0.56) translate(-440 -300)" d="M22.472 28.76c107.552 68.108 207.02 121.53 322.01 133.68 40.707 4.3 47.814 34.94 31.675 70.102-26.52 57.774 16.43 143.547 112.342 195.465-5.983 27.987-46.316 51.545-71.16 43.272-20.682-43.168-52.9-88.738-87.806-76.376-71.394 25.286-144.915 30.663-194.836 3.448 66.227-8.987 129.273-26.595 184.8-54.342C219.18 359.013 100.407 359.4 55.4 309.038c91.057 3.638 164.862-5.6 247.26-26.224C192.912 272.707 72.247 252.64 38.277 185.35c80.977 25.247 189.57 34.646 263.032 35.158C186.86 191.675 32.936 112.722 22.47 28.76z"/></g>
+<path fill="#e8edf4" d="M106 170h62l36 128 34-106h36l34 106 36-128h62l-68 214h-54l-30-96-30 96h-54z"/></symbol></defs></svg>
+
+<section class="card" id="hero"><canvas class="bg"></canvas>
+<div class="eyebrow"><svg><use href="#mark"/></svg>Godot Wingman</div>
+<h1>Let your AI use the Godot editor. <span>It builds, plays and fixes your game.</span></h1>
+<p class="lead">Claude, Codex, Cursor, Windsurf or GitHub Copilot works in your open editor, in front of you. You watch every change and can undo any step.</p>
+<div class="chips"><span class="chip"><b>Free</b> and open source</span><span class="chip">Runs on <b>your computer</b></span><span class="chip">No account, <b>no telemetry</b></span><span class="chip">Godot <b>4.5+</b></span></div>
+</section>
+
+<section class="card" id="chat"><canvas class="bg"></canvas>
+<div class="num">01</div><h2>Talk to your AI <span>without leaving Godot.</span></h2>
+<p class="lead">Write to one AI or to all of them. Drag in files, nodes or a screenshot of the editor.</p>
+<div class="shot"><img src="crop_chat.png"></div></section>
+
+<section class="card" id="changes"><canvas class="bg"></canvas>
+<div class="num">02</div><h2>Every change in one list. <span>Ctrl+Z still works.</span></h2>
+<p class="lead">See what each AI changed and take the project back to any step with one click. Choose per AI: do everything, ask first, or only look.</p>
+<div class="shot"><img src="crop_changes.png"></div></section>
+
+<section class="card" id="connect"><canvas class="bg"></canvas>
+<div class="num">03</div><h2>Connect your AI app <span>with one click.</span></h2>
+<p class="lead">The panel sets up the apps it knows for you. Any other app that speaks MCP can be added by hand.</p>
+<div class="shot"><img src="C:/code/Godot-MCP/docs/asset-store/connect-ai-apps.png"></div></section>
+
+<section class="card" id="review" style="padding:30px 60px"><div class="cta">
+<div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+<div><h3>Using Godot Wingman?</h3><p>A short review helps other Godot developers find it.</p></div>
+<div class="arrow">&#8595;</div></div></section>
+
+<script>
+const id=location.hash.slice(1)||'hero';document.getElementById(id).classList.add('on');
+// The landing page's contour backdrop, drawn faintly.
+function createNoise(seed){const p=[];let s=seed;for(let i=0;i<256;i++){s=(s*16807)%2147483647;p.push(s/2147483647)}const v=(x,y)=>p[((x*57+y*131)%256+256)%256];const f=t=>t*t*(3-2*t);return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=f(x-xi),yf=f(y-yi);const a=v(xi,yi),b=v(xi+1,yi),c=v(xi,yi+1),d=v(xi+1,yi+1);return a+(b-a)*xf+(c-a)*yf+(a-b-c+d)*xf*yf}}
+document.querySelectorAll('.card.on canvas.bg').forEach(canvas=>{const card=canvas.parentElement;const w=card.offsetWidth,h=card.offsetHeight;const scale=2;canvas.width=w*scale;canvas.height=h*scale;canvas.style.width=w+'px';canvas.style.height=h+'px';const g=canvas.getContext('2d');g.scale(scale,scale);const noise=createNoise(11);const height=(x,y)=>noise(x/150,y/150)*0.7+noise(x/60+9,y/60+4)*0.3;const step=6;let index=0;for(let level=0.2;level<0.85;level+=0.045,index++){g.strokeStyle=index%5===0?'rgba(125,184,230,0.13)':'rgba(125,184,230,0.06)';g.lineWidth=1;g.beginPath();for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){const a=height(x,y),b=height(x+step,y),c=height(x+step,y+step),d=height(x,y+step);const pts=[];const edge=(v1,v2,x1,y1,x2,y2)=>{if((v1<level)!==(v2<level)){const t=(level-v1)/(v2-v1);pts.push([x1+(x2-x1)*t,y1+(y2-y1)*t])}};edge(a,b,x,y,x+step,y);edge(b,c,x+step,y,x+step,y+step);edge(c,d,x+step,y+step,x,y+step);edge(d,a,x,y+step,x,y);for(let i=0;i+1<pts.length;i+=2){g.moveTo(pts[i][0],pts[i][1]);g.lineTo(pts[i+1][0],pts[i+1][1])}}g.stroke()}});
+document.title=String(document.getElementById(id).offsetHeight);
+</script></body></html>
