@@ -10,7 +10,7 @@ Let your AI use the Godot editor. Claude, Codex, Cursor, Windsurf, GitHub Copilo
 
 ![Godot Wingman: let your AI use the Godot editor](https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/docs/asset-store/description/hero.png)
 
-**[Website](https://wingman.albis.dev)** · **[Quick start](https://github.com/Godot-Wingman/godot-wingman#quick-start)** · **[GitHub](https://github.com/Godot-Wingman/godot-wingman)** · **[Report a bug](https://github.com/Godot-Wingman/godot-wingman/issues)** · Contact: wingman@albis.dev
+**[Website](https://wingman.albis.dev)** · **[Quick start](https://github.com/Godot-Wingman/godot-wingman#quick-start)** · **[GitHub](https://github.com/Godot-Wingman/godot-wingman)** · **[Report a bug](https://github.com/Godot-Wingman/godot-wingman/issues)** · Contact: [wingman@albis.dev](https://wingman.albis.dev/#contact)
 
 Godot Wingman connects the AI app you already use to your open Godot editor. Ask in plain words, *"add a double jump to the player"* or *"the game crashes when I pick up a coin, find out why"*, and watch the AI do it in front of you: it builds the scene, writes the script, runs the game, plays it and reads the errors.
 
@@ -59,7 +59,7 @@ The AI can run your game, press real keys and click the mouse, take screenshots 
 - **Privacy:** Godot Wingman sends nothing anywhere. Your AI app talks to its own provider, as it always does.
 - **Your games:** the add-on is an editor tool and is never included in exported games, so what you make is yours, under any license.
 - **Versions:** Godot 4.5 and newer, GDScript and C#.
-- **Questions or ideas:** write to wingman@albis.dev or open an issue on GitHub.
+- **Questions or ideas:** write to [wingman@albis.dev](https://wingman.albis.dev/#contact) or open an issue on GitHub.
 
 [![Using Godot Wingman? A short review helps other Godot developers find it.](https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/docs/asset-store/description/review.png)](#reviews)
 
