@@ -215,6 +215,8 @@ test("checkOnly reports what would change and writes nothing", async () => {
     "antigravity",
     "kimi-code",
     "qwen-code",
+    "grok-build",
+    "hermes",
     "claude-code",
     "vscode",
   ]);
@@ -338,4 +340,80 @@ test("Kimi Code follows KIMI_CODE_HOME, and Qwen Code keeps its other settings",
   const qwen = JSON.parse(await readFile(join(home, ".qwen", "settings.json"), "utf8"));
   expect(qwen.theme).toBe("dark");
   expect(qwen.mcpServers["godot-wingman"]).toBeDefined();
+});
+
+test("Grok Build gets a TOML section like Codex, without Codex's timeout", async () => {
+  commandsOnPath.set("grok", "/tools/grok");
+  expect(outcomeOf(await runSetup(), "Grok Build")).toBe("added");
+  const config = await readFile(join(home, ".grok", "config.toml"), "utf8");
+  expect(config).toBe('[mcp_servers.godot-wingman]\ncommand = "C:/Tools/godot-wingman.exe"\n');
+  expect(outcomeOf(await runSetup(), "Grok Build")).toBe("already set up");
+});
+
+function runHermesSetup(hermesHome: string, launch: ServerLaunchCommand = EXECUTABLE_LAUNCH) {
+  return setUpAiClients({
+    launch,
+    homeDirectory: home,
+    applicationDataDirectory: applicationData,
+    localApplicationDataDirectory: join(home, "LocalAppData"),
+    runClaudeCommand: async () => null,
+    findCommand: () => null,
+    findProgramFolders: () => [],
+    environment: { HERMES_HOME: hermesHome },
+    onlyClientId: "hermes",
+  });
+}
+
+test("Hermes Agent gets an mcp_servers entry and keeps comments and other servers", async () => {
+  const hermesHome = join(home, "hermes");
+  await mkdir(hermesHome, { recursive: true });
+  const original = [
+    "# my Hermes settings",
+    "model: nous/hermes-4",
+    "mcp_servers:",
+    "    github:",
+    '        command: "npx"',
+    '        args: ["-y", "@modelcontextprotocol/server-github"]',
+    "terminal:",
+    "    timeout: 180",
+    "",
+  ].join("\n");
+  await writeFile(join(hermesHome, "config.yaml"), original);
+  const steps = await runHermesSetup(hermesHome);
+  expect(steps[0]?.outcome).toBe("added");
+  const text = await readFile(join(hermesHome, "config.yaml"), "utf8");
+  expect(text).toContain("# my Hermes settings");
+  const parsed = Bun.YAML.parse(text) as Record<string, Record<string, Record<string, unknown>>>;
+  expect(parsed.mcp_servers?.github?.command).toBe("npx");
+  expect(parsed.mcp_servers?.["godot-wingman"]).toEqual({ command: "C:/Tools/godot-wingman.exe" });
+  expect(parsed.terminal?.timeout as unknown).toBe(180);
+  expect((await runHermesSetup(hermesHome))[0]?.outcome).toBe("already set up");
+});
+
+test("Hermes Agent: a new file, then switching to the bundle keeps the entry's other keys", async () => {
+  const hermesHome = join(home, "hermes-new");
+  expect((await runHermesSetup(hermesHome))[0]?.outcome).toBe("skipped");
+  await mkdir(hermesHome, { recursive: true });
+  await writeFile(join(hermesHome, "config.yaml"), "");
+  expect((await runHermesSetup(hermesHome))[0]?.outcome).toBe("added");
+  const configPath = join(hermesHome, "config.yaml");
+  await writeFile(configPath, `${await readFile(configPath, "utf8")}    timeout: 600\n`);
+  expect((await runHermesSetup(hermesHome, BUNDLE_LAUNCH))[0]?.outcome).toBe("updated");
+  const parsed = Bun.YAML.parse(await readFile(configPath, "utf8")) as {
+    mcp_servers: Record<string, Record<string, unknown>>;
+  };
+  expect(parsed.mcp_servers["godot-wingman"]).toEqual({
+    command: "C:/Users/me/.bun/bin/bun.exe",
+    args: ["C:/Users/me/AppData/Local/Programs/godot-wingman/godot-wingman.js"],
+    timeout: 600,
+  });
+});
+
+test("Hermes Agent: a file that cannot be changed safely is left alone", async () => {
+  const hermesHome = join(home, "hermes-inline");
+  await mkdir(hermesHome, { recursive: true });
+  const original = 'mcp_servers: { github: { command: "npx" } }\n';
+  await writeFile(join(hermesHome, "config.yaml"), original);
+  expect((await runHermesSetup(hermesHome))[0]?.outcome).toBe("failed");
+  expect(await readFile(join(hermesHome, "config.yaml"), "utf8")).toBe(original);
 });

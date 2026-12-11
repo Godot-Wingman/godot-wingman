@@ -16,7 +16,7 @@ irm https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/i
 curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.sh | sh
 ```
 
-The script uses Bun when it is installed (version 1.3 or newer) and installs it with Bun's own installer when it is missing; then it downloads the small `godot-wingman.js`. If Bun cannot be used, it downloads the single executable instead. To always use the executable and never install Bun, set `GODOT_WINGMAN_USE_EXECUTABLE=1` first. It checks the download's SHA-256 checksum, installs it (Windows: `%LOCALAPPDATA%\Programs\godot-wingman`, added to your PATH; macOS and Linux: `~/.local/bin`) and runs `godot-wingman setup`. That adds Godot Wingman to the AI apps it finds: Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code and Qwen Code. A copy of every settings file it changes is kept next to it (`.before-godot-wingman`). Restart those apps afterwards.
+The script uses Bun when it is installed (version 1.3 or newer) and installs it with Bun's own installer when it is missing; then it downloads the small `godot-wingman.js`. If Bun cannot be used, it downloads the single executable instead. To always use the executable and never install Bun, set `GODOT_WINGMAN_USE_EXECUTABLE=1` first. It checks the download's SHA-256 checksum, installs it (Windows: `%LOCALAPPDATA%\Programs\godot-wingman`, added to your PATH; macOS and Linux: `~/.local/bin`) and runs `godot-wingman setup`. That adds Godot Wingman to the AI apps it finds: Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build and Hermes Agent. A copy of every settings file it changes is kept next to it (`.before-godot-wingman`). Restart those apps afterwards.
 
 Files downloaded by these scripts are not marked as coming from the internet, so Windows SmartScreen and macOS Gatekeeper do not warn about them. Read the scripts first if you like: [install.ps1](../install/install.ps1), [install.sh](../install/install.sh).
 
@@ -49,7 +49,7 @@ Check it works: `godot-wingman doctor` lists the Godot versions it found.
 `godot-wingman setup` does this for every AI app it finds. You can also do it one app at a time:
 
 - In Godot, open the **Godot Wingman** panel at the bottom and click **Connect AI apps**. It lists the AI apps, shows which ones are connected, has a **Connect** button for apps that are installed but not set up yet, and a download link for the others. For VS Code it writes `.vscode/mcp.json` in the open project.
-- In a terminal: `godot-wingman setup --status` shows the state of every app without changing anything, and `godot-wingman setup --client cursor` sets up one app (`codex`, `claude-desktop`, `cursor`, `windsurf`, `antigravity`, `kimi-code`, `qwen-code`, `claude-code`, or `vscode` with `--project <Godot project folder>`).
+- In a terminal: `godot-wingman setup --status` shows the state of every app without changing anything, and `godot-wingman setup --client cursor` sets up one app (`codex`, `claude-desktop`, `cursor`, `windsurf`, `antigravity`, `kimi-code`, `qwen-code`, `grok-build`, `hermes`, `claude-code`, or `vscode` with `--project <Godot project folder>`).
 
 To do it by hand:
 
@@ -159,6 +159,27 @@ tool_timeout_sec = 300
   }
 }
 ```
+
+#### Grok Build (xAI)
+
+`~/.grok/config.toml` (user scope; [source](https://docs.grok.com/build/features/mcp-servers)). Or run `grok mcp add godot-wingman -- /path/to/godot-wingman`. The section is the same as Codex's:
+
+```toml
+[mcp_servers.godot-wingman]
+command = "/path/to/godot-wingman"
+```
+
+#### Hermes Agent
+
+`~/.hermes/config.yaml`; on native Windows `%LOCALAPPDATA%\hermes\config.yaml`; `$HERMES_HOME/config.yaml` when that variable is set ([source](https://hermesagent.com/docs/reference/mcp-config-reference)). Keep the other settings and add under `mcp_servers`:
+
+```yaml
+mcp_servers:
+  godot-wingman:
+    command: "/path/to/godot-wingman"
+```
+
+Then run `/reload-mcp` in a Hermes chat, or start Hermes again.
 
 #### OpenCode, Cline, Roo Code and Kilo Code
 

@@ -46,7 +46,7 @@
   <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 </sub></p>
 
-**Godot Wingman is a local MCP server that lets any AI assistant use the Godot editor the way a person does.** It works with Claude Code, Claude Desktop, Codex, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, GitHub Copilot in VS Code and other MCP clients.
+**Godot Wingman is a local MCP server that lets any AI assistant use the Godot editor the way a person does.** It works with Claude Code, Claude Desktop, Codex, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent, GitHub Copilot in VS Code and other MCP clients.
 
 > [!NOTE]
 > **Unofficial project.** Godot Wingman is a community project. It is not made by, affiliated with or endorsed by the Godot Foundation or the Godot Engine project. "Godot" is a trademark of the Godot Foundation.
@@ -118,7 +118,7 @@ Your AI client is a different matter: what the AI reads through Godot Wingman (c
    ```sh
    curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.sh | sh
    ```
-   It downloads the newest release, checks it, and adds it to the AI apps it finds (Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code). Installing by hand and other clients: **[installation guide](docs/INSTALL.md)**.
+   It downloads the newest release, checks it, and adds it to the AI apps it finds (Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent). Installing by hand and other clients: **[installation guide](docs/INSTALL.md)**.
 2. Restart your AI app and ask: *"Create a new Godot game in C:/games/my-game"*, or *"Open my Godot project at C:/games/my-game and show me the main scene."*
 
 The AI creates or opens the project, installs the addon, opens the editor and connects. Requires **Godot 4.5 or newer**. Every change is tested with Godot 4.5.2, 4.6.3 and 4.7.2.

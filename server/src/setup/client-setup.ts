@@ -41,6 +41,8 @@ export const AI_CLIENTS = [
   { id: "antigravity", name: "Antigravity" },
   { id: "kimi-code", name: "Kimi Code" },
   { id: "qwen-code", name: "Qwen Code" },
+  { id: "grok-build", name: "Grok Build" },
+  { id: "hermes", name: "Hermes Agent" },
   { id: "claude-code", name: "Claude Code" },
   { id: "vscode", name: "VS Code (Copilot)" },
 ] as const;
@@ -83,7 +85,7 @@ export interface SetupOptions {
   findCommand?: (commandName: string) => string | null;
   /** The folders an app named like this is installed to. Replaced in tests. */
   findProgramFolders?: (applicationName: string) => string[];
-  /** Environment variables (KIMI_CODE_HOME). Replaced in tests. */
+  /** Environment variables (KIMI_CODE_HOME, HERMES_HOME). Replaced in tests. */
   environment?: Record<string, string | undefined>;
   /** Set up only this app. */
   onlyClientId?: AiClientId;
@@ -189,8 +191,52 @@ export async function setUpAiClients(options: SetupOptions): Promise<SetupStep[]
       ? await setUpJsonClient(client, launchEntry, checkOnly)
       : { id: client.id, client: client.name, outcome: "skipped", detail: "not installed" };
 
+  const environment = options.environment ?? process.env;
+  // https://docs.grok.com/build/features/mcp-servers (xAI's Grok Build; user scope)
+  const grokConfigFile = join(home, ".grok", "config.toml");
+  const hermesConfigFile = findHermesConfigFile(
+    home,
+    environment,
+    options.localApplicationDataDirectory ?? process.env.LOCALAPPDATA,
+  );
+
   const setUpClient: Record<AiClientId, () => Promise<SetupStep>> = {
-    codex: () => setUpCodex(join(home, ".codex"), launchEntry, checkOnly),
+    codex: () =>
+      existsSync(join(home, ".codex"))
+        ? setUpTomlClient(
+            { id: "codex", name: "Codex" },
+            join(home, ".codex", "config.toml"),
+            launchEntry,
+            checkOnly,
+            // Opening the editor and importing a project can take longer than Codex's
+            // default 60 seconds per tool call.
+            ["tool_timeout_sec = 300"],
+          )
+        : Promise.resolve({ id: "codex", client: "Codex", outcome: "skipped", detail: "not installed" }),
+    "grok-build": () =>
+      existsSync(grokConfigFile) || findCommand("grok") !== null
+        ? setUpTomlClient(
+            { id: "grok-build", name: "Grok Build" },
+            grokConfigFile,
+            launchEntry,
+            checkOnly,
+            [],
+          )
+        : Promise.resolve({
+            id: "grok-build",
+            client: "Grok Build",
+            outcome: "skipped",
+            detail: "not installed",
+          }),
+    hermes: () =>
+      existsSync(hermesConfigFile) || findCommand("hermes") !== null
+        ? setUpHermes(hermesConfigFile, launchEntry, checkOnly)
+        : Promise.resolve({
+            id: "hermes",
+            client: "Hermes Agent",
+            outcome: "skipped",
+            detail: "not installed",
+          }),
     "claude-desktop": () => setUpWhenInstalled(findJsonClient("claude-desktop")),
     cursor: () => setUpWhenInstalled(findJsonClient("cursor")),
     windsurf: () => setUpWhenInstalled(findJsonClient("windsurf")),
@@ -342,21 +388,23 @@ async function setUpJsonClient(
   };
 }
 
-async function setUpCodex(
-  codexFolder: string,
+/**
+ * Apps with a TOML file and `[mcp_servers.<name>]` sections: Codex and Grok Build. A new
+ * section gets `extraLines` after the command (Codex's longer tool timeout).
+ */
+async function setUpTomlClient(
+  client: { id: AiClientId; name: string },
+  configFile: string,
   launchEntry: LaunchEntry,
   checkOnly: boolean,
+  extraLines: string[],
 ): Promise<SetupStep> {
   const step = (outcome: string, detail: string): SetupStep => ({
-    id: "codex",
-    client: "Codex",
+    id: client.id,
+    client: client.name,
     outcome,
     detail,
   });
-  if (!existsSync(codexFolder)) {
-    return step("skipped", "not installed");
-  }
-  const configFile = join(codexFolder, "config.toml");
   const text = existsSync(configFile) ? await readFile(configFile, "utf8") : "";
   const describeInToml = (entry: LaunchEntry) => {
     const lines = [`command = "${entry.command}"`];
@@ -393,17 +441,182 @@ async function setUpCodex(
     return step("would add", configFile);
   }
 
-  // Opening the editor and importing a project can take longer than Codex's default
-  // 60 seconds per tool call.
-  const section = [
-    `[mcp_servers.${PRODUCT_NAME}]`,
-    ...describeInToml(launchEntry),
-    "tool_timeout_sec = 300",
-    "",
-  ].join("\n");
+  const section = [`[mcp_servers.${PRODUCT_NAME}]`, ...describeInToml(launchEntry), ...extraLines, ""].join(
+    "\n",
+  );
   const separator = text === "" || text.endsWith("\n\n") ? "" : text.endsWith("\n") ? "\n" : "\n\n";
   await saveWithBackup(configFile, `${text}${separator}${section}`);
   return step("added", configFile);
+}
+
+/**
+ * Hermes Agent's config.yaml (https://hermesagent.com/docs/reference/mcp-config-reference):
+ * $HERMES_HOME when set; on native Windows %LOCALAPPDATA%\hermes (the home folder's
+ * .hermes when only that one exists); elsewhere ~/.hermes.
+ */
+function findHermesConfigFile(
+  home: string,
+  environment: Record<string, string | undefined>,
+  localApplicationData: string | undefined,
+): string {
+  if (environment.HERMES_HOME) {
+    return join(environment.HERMES_HOME, "config.yaml");
+  }
+  const homeConfigFile = join(home, ".hermes", "config.yaml");
+  if (process.platform === "win32" && localApplicationData !== undefined) {
+    const windowsConfigFile = join(localApplicationData, "hermes", "config.yaml");
+    return existsSync(homeConfigFile) && !existsSync(windowsConfigFile) ? homeConfigFile : windowsConfigFile;
+  }
+  return homeConfigFile;
+}
+
+/**
+ * Adds the entry under `mcp_servers` in Hermes Agent's YAML file. The file is changed as
+ * text, so the person's comments and layout stay; the result is parsed again, and when it
+ * does not hold exactly the wanted entry and the old servers, nothing is written.
+ * (`hermes mcp add` asks questions, so it cannot be run from here.)
+ */
+async function setUpHermes(
+  configFile: string,
+  launchEntry: LaunchEntry,
+  checkOnly: boolean,
+): Promise<SetupStep> {
+  const step = (outcome: string, detail: string): SetupStep => ({
+    id: "hermes",
+    client: "Hermes Agent",
+    outcome,
+    detail,
+  });
+  const byHand = `${configFile} could not be changed safely. Add the entry by hand (see docs/INSTALL.md).`;
+  const text = existsSync(configFile) ? await readFile(configFile, "utf8") : "";
+  const before = parseHermesServers(text);
+  if (before === null) {
+    return step("failed", byHand);
+  }
+  const existingEntry = before[PRODUCT_NAME] as Record<string, unknown> | undefined;
+  const wantedEntry = withServerOptions(launchEntry, findServerOptions(existingEntry?.args));
+  const matchesWanted = (entry: Record<string, unknown> | undefined) =>
+    entry !== undefined &&
+    entry.command === wantedEntry.command &&
+    JSON.stringify(entry.args ?? []) === JSON.stringify(wantedEntry.args ?? []);
+  if (matchesWanted(existingEntry)) {
+    return step("already set up", configFile);
+  }
+  if (checkOnly) {
+    return step(existingEntry === undefined ? "would add" : "would update", configFile);
+  }
+  const newText = writeHermesEntry(text, wantedEntry);
+  const after = newText === null ? null : parseHermesServers(newText);
+  const keptOtherServers =
+    after !== null && Object.keys(before).every((name) => name === PRODUCT_NAME || name in after);
+  if (
+    newText === null ||
+    after === null ||
+    !keptOtherServers ||
+    !matchesWanted(after[PRODUCT_NAME] as Record<string, unknown> | undefined)
+  ) {
+    return step("failed", byHand);
+  }
+  await saveWithBackup(configFile, newText);
+  return step(existingEntry === undefined ? "added" : "updated", configFile);
+}
+
+/** The `mcp_servers` map of a Hermes config; null when the YAML cannot be read. */
+function parseHermesServers(text: string): Record<string, unknown> | null {
+  try {
+    const parsed: unknown = text.trim() === "" ? {} : Bun.YAML.parse(text);
+    if (parsed === null || parsed === undefined) {
+      return {};
+    }
+    if (typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
+    }
+    const servers = (parsed as Record<string, unknown>).mcp_servers;
+    if (servers === null || servers === undefined) {
+      return {};
+    }
+    return typeof servers === "object" && !Array.isArray(servers)
+      ? (servers as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The YAML text with our entry added or its command and args replaced; null when unsure. */
+function writeHermesEntry(text: string, entry: LaunchEntry): string | null {
+  const keyLines = (indent: string) => [
+    `${indent}command: ${JSON.stringify(entry.command)}`,
+    ...(entry.args ? [`${indent}args: ${JSON.stringify(entry.args)}`] : []),
+  ];
+  const lines = text === "" ? [] : text.replace(/\r\n/g, "\n").split("\n");
+  const indentOf = (line: string) => /^[ \t]*/.exec(line)?.[0] ?? "";
+  const isContent = (line: string) => line.trim() !== "" && !line.trim().startsWith("#");
+
+  const headerIndex = lines.findIndex((line) => /^mcp_servers:\s*(#.*)?$/.test(line));
+  if (headerIndex === -1) {
+    const inlineIndex = lines.findIndex((line) => /^mcp_servers:/.test(line));
+    if (inlineIndex !== -1) {
+      // Only an empty inline value ("mcp_servers: {}") is safe to replace.
+      if (!/^mcp_servers:\s*(\{\s*\}|null|~)?\s*(#.*)?$/.test(lines[inlineIndex] ?? "")) {
+        return null;
+      }
+      lines.splice(inlineIndex, 1, "mcp_servers:", `  ${PRODUCT_NAME}:`, ...keyLines("    "));
+      return lines.join("\n");
+    }
+    while (lines.length > 0 && lines[lines.length - 1] === "") {
+      lines.pop();
+    }
+    const block = ["mcp_servers:", `  ${PRODUCT_NAME}:`, ...keyLines("    ")];
+    return `${[...lines, ...(lines.length > 0 ? [""] : []), ...block].join("\n")}\n`;
+  }
+
+  let sectionEnd = headerIndex + 1;
+  while (
+    sectionEnd < lines.length &&
+    !(isContent(lines[sectionEnd] ?? "") && indentOf(lines[sectionEnd] ?? "") === "")
+  ) {
+    sectionEnd++;
+  }
+  const firstChild = lines.slice(headerIndex + 1, sectionEnd).find(isContent);
+  const childIndent = firstChild === undefined ? "  " : indentOf(firstChild);
+  const entryIndex = lines.findIndex(
+    (line, index) =>
+      index > headerIndex &&
+      index < sectionEnd &&
+      new RegExp(`^${childIndent}["']?${PRODUCT_NAME}["']?:\\s*(#.*)?$`).test(line),
+  );
+  if (entryIndex === -1) {
+    lines.splice(headerIndex + 1, 0, `${childIndent}${PRODUCT_NAME}:`, ...keyLines(`${childIndent}  `));
+    return lines.join("\n");
+  }
+  let entryEnd = entryIndex + 1;
+  while (
+    entryEnd < sectionEnd &&
+    !(isContent(lines[entryEnd] ?? "") && indentOf(lines[entryEnd] ?? "").length <= childIndent.length)
+  ) {
+    entryEnd++;
+  }
+  const body = lines.slice(entryIndex + 1, entryEnd);
+  const firstKey = body.find(isContent);
+  const keyIndent = firstKey === undefined ? `${childIndent}  ` : indentOf(firstKey);
+  // Keep every key except command and args (with their continuation lines).
+  const keptLines: string[] = [];
+  let skippingIndent: number | null = null;
+  for (const line of body) {
+    if (skippingIndent !== null && (!isContent(line) || indentOf(line).length > skippingIndent)) {
+      if (isContent(line)) continue;
+    } else {
+      skippingIndent = null;
+    }
+    if (indentOf(line) === keyIndent && /^(command|args):/.test(line.trim())) {
+      skippingIndent = keyIndent.length;
+      continue;
+    }
+    keptLines.push(line);
+  }
+  lines.splice(entryIndex + 1, entryEnd - entryIndex - 1, ...keyLines(keyIndent), ...keptLines);
+  return lines.join("\n");
 }
 
 async function setUpClaudeCode(options: SetupOptions): Promise<SetupStep> {

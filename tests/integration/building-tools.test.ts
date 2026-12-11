@@ -237,7 +237,7 @@ describe("tilemap", () => {
     const tiles = JSON.parse(await callAndExpectSuccess("get_tiles", { node_path: "Hills" }));
     const legend = tiles.legend as Record<string, string>;
     const rows = (tiles.grid as string).split("\n");
-    const atlasAt = (row: number, column: number) => legend[rows[row][column]];
+    const atlasAt = (row: number, column: number) => legend[rows[row]?.charAt(column) ?? ""];
     // Nine different tiles: every cell of a 3x3 block has a different set of grass neighbours.
     expect(Object.keys(legend).length).toBe(9);
     expect(atlasAt(0, 0)).toBe("source 0 atlas 3,0"); // right and bottom
