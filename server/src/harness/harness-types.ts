@@ -45,6 +45,11 @@ export interface HarnessConversationOptions {
   sessionId?: string;
   /** Backend specific model name, for example "opencode/deepseek-v4.1-flash-free". */
   model?: string;
+  /**
+   * True (the default): the backend may do everything it can, nothing is held back. The person can
+   * still pick a stricter mode of the backend itself (plan, ask first...) in the panel.
+   */
+  fullAccess?: boolean;
   /** How to start the Wingman MCP server that gives the AI the Godot tools. */
   wingmanServerCommand: string[];
 }
