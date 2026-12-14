@@ -510,4 +510,154 @@ describe("3d", () => {
     const again = JSON.parse(await callAndExpectSuccess("setup_environment", { preset: "night" }));
     expect(again.sun).toBe("updated Sun");
   });
+
+  test("add_particles adds a ready-made effect that follows the parent's dimension", async () => {
+    if (!editor) return;
+    const fire = JSON.parse(
+      await callAndExpectSuccess("add_particles", { effect: "fire", name: "Campfire", position: [1, 0, 2] }),
+    );
+    expect(fire.class).toBe("GPUParticles3D");
+    expect(fire.effect).toBe("fire");
+    const explosion = JSON.parse(
+      await callAndExpectSuccess("add_particles", { effect: "explosion", name: "Boom", color: "#44aaff" }),
+    );
+    expect(explosion.class).toBe("GPUParticles3D");
+    const explosionProperties = await callAndExpectSuccess("get_properties", {
+      node_path: "Boom",
+      properties: ["amount", "one_shot", "process_material", "draw_pass_1"],
+    });
+    expect(explosionProperties).toContain("one_shot: bool = true");
+    expect(explosionProperties).toContain("amount: int");
+    expect(explosionProperties).toContain("process_material: ParticleProcessMaterial,ShaderMaterial = ");
+    expect(explosionProperties).toContain("draw_pass_1: Mesh = ");
+    const flat = JSON.parse(
+      await callAndExpectSuccess("add_particles", { effect: "snow", dimension: "2d", name: "Flakes" }),
+    );
+    expect(flat.class).toBe("GPUParticles2D");
+    expect(flat.warning).toContain("3D node");
+    const unknown = await editor.callTool("add_particles", { effect: "lasers" });
+    expect(unknown.isError).toBe(true);
+  });
+
+  test("bake_navigation bakes a region from the floor under it", async () => {
+    if (!editor) return;
+    await callAndExpectSuccess("add_node", { type: "NavigationRegion3D", name: "NavigationRegion3D" });
+    await callAndExpectSuccess("add_mesh", {
+      parent_path: "NavigationRegion3D",
+      shape: "plane",
+      name: "NavFloor",
+      size: [10, 0.1, 10],
+    });
+    const baked = JSON.parse(
+      await callAndExpectSuccess("bake_navigation", { node_path: "NavigationRegion3D" }),
+    );
+    expect(baked.kind).toBe("3d");
+    expect(baked.created_resource).toBe(true);
+    expect(baked.polygons).toBeGreaterThan(0);
+    const notARegion = await editor.callTool("bake_navigation", { node_path: "Floor" });
+    expect(notARegion.isError).toBe(true);
+    expect(notARegion.text).toContain("NavigationRegion3D");
+  });
+
+  test("bake_navigation bakes a 2D region from an outline", async () => {
+    if (!editor) return;
+    await callAndExpectSuccess("create_scene", {
+      path: "res://nav2d.tscn",
+      root_type: "Node2D",
+      root_name: "Level",
+    });
+    await callAndExpectSuccess("add_node", { type: "NavigationRegion2D", name: "Walkable" });
+    const baked = JSON.parse(
+      await callAndExpectSuccess("bake_navigation", {
+        node_path: "Walkable",
+        outline: [
+          [0, 0],
+          [400, 0],
+          [400, 300],
+          [0, 300],
+        ],
+      }),
+    );
+    expect(baked.kind).toBe("2d");
+    expect(baked.polygons).toBeGreaterThan(0);
+    const particles = JSON.parse(
+      await callAndExpectSuccess("add_particles", { effect: "sparks", position: [50, 60] }),
+    );
+    expect(particles.class).toBe("GPUParticles2D");
+  });
+
+  test("setup_camera adds a follow camera in 2D and a third-person rig in 3D", async () => {
+    if (!editor) return;
+    // The 2D scene from the test before is still open.
+    await callAndExpectSuccess("add_node", { type: "Node2D", name: "Hero" });
+    const follow = JSON.parse(
+      await callAndExpectSuccess("setup_camera", {
+        parent_path: "Hero",
+        preset: "follow",
+        zoom: 2,
+        limits: [0, 0, 2000, 1200],
+      }),
+    );
+    expect(follow.class).toBe("Camera2D");
+    const camera = await callAndExpectSuccess("get_properties", {
+      node_path: "Hero/Camera",
+      properties: ["zoom", "limit_right", "position_smoothing_enabled"],
+    });
+    expect(camera).toContain("limit_right: int");
+    expect(camera).toContain("position_smoothing_enabled: bool = true");
+    const wrong = await editor.callTool("setup_camera", { parent_path: "Hero", preset: "top_down" });
+    expect(wrong.isError).toBe(true);
+    expect(wrong.text).toContain("3D");
+
+    await callAndExpectSuccess("create_scene", {
+      path: "res://world3.tscn",
+      root_type: "Node3D",
+      root_name: "W3",
+    });
+    await callAndExpectSuccess("add_node", { type: "Node3D", name: "Runner" });
+    const rig = JSON.parse(
+      await callAndExpectSuccess("setup_camera", {
+        parent_path: "Runner",
+        preset: "third_person",
+        distance: 6,
+      }),
+    );
+    expect(rig.class).toBe("Camera3D");
+    expect(rig.added).toBe("Runner/CameraArm/Camera");
+    const top = JSON.parse(
+      await callAndExpectSuccess("setup_camera", { preset: "top_down", name: "MapCamera", distance: 12 }),
+    );
+    expect(top.added).toBe("MapCamera");
+  });
+
+  test("add_gridmap builds a level from items and filled boxes of cells", async () => {
+    if (!editor) return;
+    const built = JSON.parse(
+      await callAndExpectSuccess("add_gridmap", {
+        name: "Level",
+        cell_size: [2, 2, 2],
+        items: [
+          { name: "Floor", color: "#6b8e5a" },
+          { name: "Wall", color: "#9a9a9a" },
+        ],
+        fills: [
+          { from: [0, 0, 0], to: [4, 0, 4], item: 0 },
+          { from: [0, 1, 0], to: [4, 1, 0], item: 1 },
+        ],
+        cells: [{ position: [2, 1, 2], item: 1, orientation: 10 }],
+      }),
+    );
+    expect(built.items).toEqual(["Floor", "Wall"]);
+    expect(built.used_cells).toBe(25 + 5 + 1);
+    const badItem = await editor.callTool("add_gridmap", {
+      fills: [{ from: [0, 0, 0], to: [1, 0, 0], item: 3 }],
+    });
+    expect(badItem.isError).toBe(true);
+    expect(badItem.text).toContain("Item 3 does not exist");
+    const tooMany = await editor.callTool("add_gridmap", {
+      fills: [{ from: [0, 0, 0], to: [200, 0, 200], item: 0 }],
+    });
+    expect(tooMany.isError).toBe(true);
+    expect(tooMany.text).toContain("More than 20000 cells");
+  });
 });
