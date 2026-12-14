@@ -11,8 +11,8 @@ import { findBestGodotExecutable, readGodotVersion } from "../../godot/find-godo
 import { launchEditor } from "../../godot/launch-editor.ts";
 import { describePermissionMode } from "../../mcp/permission-mode.ts";
 import { defineTool, errorResult, jsonResult, textResult } from "../../mcp/tool-definition.ts";
-import { PRODUCT_DISPLAY_NAME, PRODUCT_VERSION } from "../../product.ts";
-import { installNewestRelease } from "../../updates/updates.ts";
+import { BRIDGE_PROTOCOL_VERSION, PRODUCT_DISPLAY_NAME, PRODUCT_VERSION } from "../../product.ts";
+import { compareVersions, installNewestRelease } from "../../updates/updates.ts";
 import { TOOLSET_PROFILES } from "../toolset-profiles.ts";
 
 export const getStatusTool = defineTool({
@@ -46,9 +46,7 @@ export const getStatusTool = defineTool({
         const markers = [
           isSelected ? "USED BY TOOLS" : "",
           editor.headless ? "headless (no screenshots)" : "",
-          editor.addonVersion !== bundledAddonVersion
-            ? `addon ${editor.addonVersion} is outdated: run install_addon, then restart the editor`
-            : "",
+          describeAddonCompatibility(editor.addonVersion, editor.bridgeProtocol, bundledAddonVersion),
         ].filter((marker) => marker !== "");
         lines.push(
           `- ${editor.projectName || "(unnamed project)"} | ${editor.projectPath} | Godot ${editor.godotVersion}${markers.length > 0 ? ` | ${markers.join(" | ")}` : ""}`,
@@ -346,3 +344,19 @@ export const toggleToolsetsTool = defineTool({
     return textResult(messages.join("\n"));
   },
 });
+
+/** A short note for get_status when the addon in a running editor is older, newer or incompatible. */
+export function describeAddonCompatibility(
+  editorAddonVersion: string,
+  editorBridgeProtocol: number,
+  bundledAddonVersion: string,
+): string {
+  if (editorBridgeProtocol > BRIDGE_PROTOCOL_VERSION) {
+    return `addon ${editorAddonVersion} needs a newer Godot Wingman: update it (update_godot_wingman), then restart the AI app`;
+  }
+  const comparison = compareVersions(editorAddonVersion, bundledAddonVersion);
+  if (comparison < 0) {
+    return `addon ${editorAddonVersion} is outdated: run install_addon, then restart the editor`;
+  }
+  return "";
+}

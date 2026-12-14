@@ -9,6 +9,7 @@ import { readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { getEditorRegistryDirectory, normalizePathForComparison } from "../paths.ts";
+import { LEGACY_BRIDGE_PROTOCOL } from "../product.ts";
 
 /** Shape of the JSON file written by the addon (addon/godot_wingman/plugin.gd). */
 const registryFileSchema = z.object({
@@ -20,6 +21,8 @@ const registryFileSchema = z.object({
   godot_version: z.string(),
   godot_executable: z.string(),
   addon_version: z.string(),
+  bridge_protocol: z.number().default(LEGACY_BRIDGE_PROTOCOL),
+  capabilities: z.array(z.string()).default([]),
   headless: z.boolean().default(false),
   started_at_unix: z.number(),
 });
@@ -33,6 +36,10 @@ export interface EditorRegistration {
   godotVersion: string;
   godotExecutable: string;
   addonVersion: string;
+  /** LEGACY_BRIDGE_PROTOCOL when the addon does not report one. */
+  bridgeProtocol: number;
+  /** Optional features the addon says it has. */
+  capabilities: string[];
   headless: boolean;
   startedAt: Date;
 }
@@ -91,6 +98,8 @@ async function readRegistrationFile(filePath: string): Promise<EditorRegistratio
       godotVersion: data.godot_version,
       godotExecutable: data.godot_executable,
       addonVersion: data.addon_version,
+      bridgeProtocol: data.bridge_protocol,
+      capabilities: data.capabilities,
       headless: data.headless,
       startedAt: new Date(data.started_at_unix * 1000),
     };

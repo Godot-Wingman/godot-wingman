@@ -4,7 +4,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- The addon now tells the server which message protocol it speaks and which optional features it has (`bridge_protocol`, `capabilities` in the registry file). `get_status` says when an addon is older, and asks for a Godot Wingman update when the addon is too new for the server; `godot-wingman doctor` lists both. An addon that does not report them (before 0.5.1) counts as the legacy protocol.
+
 ### Fixed
+
+- On Linux and macOS the editor registry file (it holds the connection token) and its folders are now readable by their owner only, the file is written atomically, and the token is compared in constant time.
 
 - Installing or launching with an older Godot Wingman no longer overwrites a newer addon in a project, and an addon folder that is a link (a junction or symbolic link, as addon developers use) is left alone. `install_addon` and `launch_editor` now say which of the two happened.
 - Updating the addon keeps files you changed or added in its folder. A manifest under `.godot/godot_wingman` records what the addon wrote; projects installed before this get a manifest on the first update.

@@ -30,7 +30,7 @@ import { createMcpServer } from "./mcp/create-mcp-server.ts";
 import { parseImagesOption } from "./mcp/images-option.ts";
 import { PERMISSION_MODES, parsePermissionMode } from "./mcp/permission-mode.ts";
 import { getProductHomeDirectory } from "./paths.ts";
-import { PRODUCT_DISPLAY_NAME, PRODUCT_NAME, PRODUCT_VERSION } from "./product.ts";
+import { LEGACY_BRIDGE_PROTOCOL, PRODUCT_DISPLAY_NAME, PRODUCT_NAME, PRODUCT_VERSION } from "./product.ts";
 import { updateSettings } from "./settings.ts";
 import { AI_CLIENTS, isAiClientId, setUpAiClients } from "./setup/client-setup.ts";
 import {
@@ -340,6 +340,9 @@ async function runDoctorCommand(): Promise<void> {
   for (const editor of editors) {
     console.log(
       `  - ${editor.projectName} | ${editor.projectPath} | Godot ${editor.godotVersion} | port ${editor.port}`,
+    );
+    console.log(
+      `    addon ${editor.addonVersion} | bridge protocol ${editor.bridgeProtocol === LEGACY_BRIDGE_PROTOCOL ? "not reported (older addon)" : editor.bridgeProtocol} | features: ${editor.capabilities.join(", ") || "none reported"}`,
     );
   }
 }

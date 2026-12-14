@@ -15,6 +15,15 @@ export const PRODUCT_DISPLAY_NAME = "Godot Wingman";
 
 export const PRODUCT_VERSION: string = packageJson.version;
 
+/**
+ * Version of the messages between this server and the addon. It changes only when messages stop
+ * being compatible; product versions change every release. An addon that does not report a protocol
+ * (every release before 0.5.1) speaks LEGACY_BRIDGE_PROTOCOL. Keep it equal to BRIDGE_PROTOCOL_VERSION
+ * in addon/godot_wingman/plugin.gd.
+ */
+export const BRIDGE_PROTOCOL_VERSION = 1;
+export const LEGACY_BRIDGE_PROTOCOL = 0;
+
 /** Folder of the addon inside a Godot project: res://addons/<this>. */
 export const ADDON_FOLDER_NAME = "godot_wingman";
 
