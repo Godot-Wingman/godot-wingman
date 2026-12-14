@@ -56,7 +56,7 @@ describe("seeing the editor", () => {
     if (!editor) return;
     const found = await runInEditor<boolean>(
       editor,
-      'return editor.get_base_control().find_child("GodotWingmanDock", true, false) != null',
+      'return editor.get_base_control().find_child("Wingman", true, false) != null',
     );
     expect(found).toBe(true);
   });

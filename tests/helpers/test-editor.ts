@@ -38,6 +38,8 @@ export interface OtherAi {
 
 export interface TestEditor {
   projectPath: string;
+  /** The product folder of this test editor (telemetry.json and the editor registry live here). */
+  homeDirectory: string;
   callTool(name: string, toolArguments?: Record<string, unknown>): Promise<ToolCallOutcome>;
   listToolNames(): Promise<string[]>;
   /** Sends a request straight to the addon, bypassing the tools (for checking editor state). */
@@ -55,6 +57,8 @@ export interface StartTestEditorOptions {
   windowed?: boolean;
   /** Godot to use instead of the best one found (for example the .NET build). */
   godotExecutable?: string;
+  /** Keep the one-time telemetry question (it is switched off by default in tests). */
+  askTelemetryQuestion?: boolean;
   /** Called with the copied project folder before the editor opens it. */
   prepareProject?: (projectPath: string) => Promise<void>;
 }
@@ -95,7 +99,10 @@ run/main_run_args="--headless"
     godotExecutable: getConsoleVariant(godot.path),
     headless: !options.windowed,
     waitSeconds: 180,
-    environment: { [HOME_OVERRIDE_ENVIRONMENT_VARIABLE]: homeDirectory },
+    // No telemetry question: its window would block the tests.
+    environment: options.askTelemetryQuestion
+      ? { [HOME_OVERRIDE_ENVIRONMENT_VARIABLE]: homeDirectory }
+      : { [HOME_OVERRIDE_ENVIRONMENT_VARIABLE]: homeDirectory, GODOT_WINGMAN_NO_TELEMETRY: "1" },
   });
 
   const serverOptions = {
@@ -119,6 +126,7 @@ run/main_run_args="--headless"
 
   return {
     projectPath,
+    homeDirectory,
     callTool,
     requestEditor(method, params = {}) {
       return editors.request(method, params);
