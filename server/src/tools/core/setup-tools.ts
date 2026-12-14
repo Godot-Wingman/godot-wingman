@@ -220,6 +220,7 @@ export const installAddonTool = defineTool({
       previous_version: installResult.previousVersion,
       files_written: installResult.filesWritten,
       old_files_removed: installResult.filesRemoved,
+      files_kept_because_changed_or_not_ours: installResult.preservedFiles,
       addon_folder: installResult.addonDirectory,
       editor_restart_needed:
         runningEditor !== undefined && installResult.filesWritten > 0

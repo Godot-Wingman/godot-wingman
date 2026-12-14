@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   getAddonDirectory,
+  getAddonManifestPath,
   getBundledAddonVersion,
   installAddon,
 } from "../../server/src/addon/addon-installer.ts";
@@ -75,5 +76,45 @@ describe("installing the addon", () => {
     } finally {
       await rm(linkedSource, { recursive: true, force: true });
     }
+  });
+
+  describe("with the manifest", () => {
+    test("writes a manifest and keeps files the person changed or added", async () => {
+      await installAddon(projectPath);
+      expect(JSON.parse(await Bun.file(getAddonManifestPath(projectPath)).text()).manifestVersion).toBe(1);
+
+      const addonDirectory = getAddonDirectory(projectPath);
+      await Bun.write(join(addonDirectory, "plugin.gd"), "# my own change\n");
+      await Bun.write(join(addonDirectory, "my_notes.txt"), "keep me\n");
+
+      const result = await installAddon(projectPath);
+      expect(result.preservedFiles.sort()).toEqual(["my_notes.txt", "plugin.gd"]);
+      expect(await Bun.file(join(addonDirectory, "plugin.gd")).text()).toBe("# my own change\n");
+      expect(await Bun.file(join(addonDirectory, "my_notes.txt")).exists()).toBe(true);
+    });
+
+    test("removes a file an earlier version wrote and the person did not change", async () => {
+      await installAddon(projectPath);
+      const addonDirectory = getAddonDirectory(projectPath);
+      const manifestPath = getAddonManifestPath(projectPath);
+      const manifest = JSON.parse(await Bun.file(manifestPath).text());
+      await Bun.write(join(addonDirectory, "old_script.gd"), "extends Node\n");
+      manifest.fileHashes["old_script.gd"] = new Bun.CryptoHasher("sha256")
+        .update("extends Node\n")
+        .digest("hex");
+      await Bun.write(manifestPath, JSON.stringify(manifest));
+
+      const result = await installAddon(projectPath);
+      expect(result.filesRemoved).toBe(1);
+      expect(await Bun.file(join(addonDirectory, "old_script.gd")).exists()).toBe(false);
+    });
+
+    test("an install from before manifests still removes leftover files, once", async () => {
+      await writeInstalledPluginConfig("0.0.1");
+      await Bun.write(join(getAddonDirectory(projectPath), "leftover.gd"), "extends Node\n");
+      const result = await installAddon(projectPath);
+      expect(result.filesRemoved).toBe(1);
+      expect(await Bun.file(getAddonManifestPath(projectPath)).exists()).toBe(true);
+    });
   });
 });
