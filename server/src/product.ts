@@ -18,7 +18,7 @@ export const PRODUCT_VERSION: string = packageJson.version;
 /**
  * Version of the messages between this server and the addon. It changes only when messages stop
  * being compatible; product versions change every release. An addon that does not report a protocol
- * (every release before 0.5.1) speaks LEGACY_BRIDGE_PROTOCOL. Keep it equal to BRIDGE_PROTOCOL_VERSION
+ * (every release before 0.5.0) speaks LEGACY_BRIDGE_PROTOCOL. Keep it equal to BRIDGE_PROTOCOL_VERSION
  * in addon/godot_wingman/plugin.gd.
  */
 export const BRIDGE_PROTOCOL_VERSION = 1;
