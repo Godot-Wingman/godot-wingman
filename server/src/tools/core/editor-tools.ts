@@ -4,6 +4,7 @@
  * with the person in the Godot Wingman panel.
  */
 import { z } from "zod";
+import { API_MAXIMUM_EMPTY_WAITS } from "../../billing.ts";
 import { defineTool, forwardToEditor, imageResult, textResult } from "../../mcp/tool-definition.ts";
 
 const LOG_LEVELS = ["info", "warning", "error", "script_error", "shader_error"] as const;
@@ -156,14 +157,18 @@ export const replyToPersonTool = defineTool({
 
 /** Longest wait per call. Codex is set up with a 300 second tool timeout. */
 const MAXIMUM_LISTEN_SECONDS = 280;
+/** Default wait per call: AI apps cancel tool calls after 60 seconds (Claude Desktop, Cursor, Codex by default). */
+const DEFAULT_LISTEN_SECONDS = 45;
+
+let emptyWaitsInARow = 0;
 
 export const waitForPersonMessageTool = defineTool({
   name: "wait_for_person_message",
   title: "Wait for the person in the Godot chat",
   description: [
     "Waits until the person writes to you in the chat of the Godot Wingman panel, and returns their message (with attached pictures, files and nodes).",
-    'Use it when the person asks you to listen to them in Godot, the Godot Wingman chat or the panel (for example "Listen to me in the Godot Wingman chat."). Then work in a loop: call this tool, do what the message asks, answer with reply_to_person, and call this tool again.',
-    'If it returns "No message yet", call it again right away to keep listening. Stop listening when the person tells you to, or writes to you in your own app.',
+    "The person may type in the Godot Wingman panel instead of in your app, and nothing else wakes you up. The server instructions say when to listen. While listening, work in a loop: call this tool, do what the message asks, answer with reply_to_person, and call this tool again.",
+    'If it returns "No message yet", call it again to keep listening. Stop listening when the person tells you to, or writes to you in your own app.',
   ].join("\n"),
   inputShape: {
     timeout_seconds: z
@@ -172,21 +177,33 @@ export const waitForPersonMessageTool = defineTool({
       .min(5)
       .max(MAXIMUM_LISTEN_SECONDS)
       .optional()
-      .describe(`How long to wait in this call. Default: ${MAXIMUM_LISTEN_SECONDS}.`),
+      .describe(
+        `How long to wait in this call. Default: ${DEFAULT_LISTEN_SECONDS}, short enough for every AI app (some cancel a tool call after about a minute). Raise it only if your app allows long calls.`,
+      ),
   },
   access: "read",
   run: async (input, context) => {
-    const timeoutSeconds = input.timeout_seconds ?? MAXIMUM_LISTEN_SECONDS;
+    const timeoutSeconds = input.timeout_seconds ?? DEFAULT_LISTEN_SECONDS;
     const answer = await context.editors.request<{ message_arrived: boolean }>(
       "wait_for_person_message",
       { timeout_seconds: timeoutSeconds },
       (timeoutSeconds + 30) * 1000,
     );
     // The message itself comes as news at the end of this result.
-    return textResult(
-      answer.message_arrived
-        ? "The person wrote to you in the Godot Wingman chat (below). Do what it asks, answer with reply_to_person, then call wait_for_person_message again."
-        : "No message yet. Call wait_for_person_message again to keep listening.",
-    );
+    if (answer.message_arrived) {
+      emptyWaitsInARow = 0;
+      return textResult(
+        "The person wrote to you in the Godot Wingman chat (below). Do what it asks, answer with reply_to_person, then call wait_for_person_message again.",
+      );
+    }
+    emptyWaitsInARow += 1;
+    // With an API key every turn of the AI costs money, so listening has an end.
+    if (context.billing === "api" && emptyWaitsInARow >= API_MAXIMUM_EMPTY_WAITS) {
+      emptyWaitsInARow = 0;
+      return textResult(
+        "The person has been silent for a long time. Stop listening now and finish your turn. Tell the person (in your own app) that you stopped to save their API costs, and that they can ask you to listen again.",
+      );
+    }
+    return textResult("No message yet. Call wait_for_person_message again to keep listening.");
   },
 });

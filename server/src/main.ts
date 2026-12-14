@@ -22,6 +22,7 @@ import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { getBundledAddonVersion, installAddon } from "./addon/addon-installer.ts";
+import { parseBilling, readBilling } from "./billing.ts";
 import { readEditorRegistrations } from "./godot/editor-registry.ts";
 import { describeExecutable, findGodotExecutables } from "./godot/find-godot-executable.ts";
 import { getInstallationKind, getServerLaunchCommand, recordInstallation } from "./installation.ts";
@@ -30,7 +31,13 @@ import { parseImagesOption } from "./mcp/images-option.ts";
 import { PERMISSION_MODES, parsePermissionMode } from "./mcp/permission-mode.ts";
 import { getProductHomeDirectory } from "./paths.ts";
 import { PRODUCT_DISPLAY_NAME, PRODUCT_NAME, PRODUCT_VERSION } from "./product.ts";
+import { updateSettings } from "./settings.ts";
 import { AI_CLIENTS, isAiClientId, setUpAiClients } from "./setup/client-setup.ts";
+import {
+  isTelemetryDisabledByEnvironment,
+  readTelemetryFile,
+  writeTelemetryFile,
+} from "./telemetry/telemetry.ts";
 import { DEFAULT_TOOLSET_NAMES, TOOLSET_PROFILES } from "./tools/toolset-profiles.ts";
 import { ALL_TOOLSETS } from "./tools/toolsets.ts";
 import { installNewestRelease, isUpdateCheckDisabled, removePreviousExecutable } from "./updates/updates.ts";
@@ -46,6 +53,8 @@ Usage:
   ${PRODUCT_NAME} setup --client <app> Only this app: ${AI_CLIENTS.map((client) => client.id).join(", ")}
                                        (vscode also needs --project <Godot project folder>)
   ${PRODUCT_NAME} setup --status       Show which apps are set up, without changing anything
+  ${PRODUCT_NAME} billing [api|subscription]   How you pay for your AI (api: AIs listen to the chat only when asked)
+  ${PRODUCT_NAME} telemetry [on|off]   Show or change anonymous usage counts (off until you say yes)
   ${PRODUCT_NAME} --version
 
 Server options:
@@ -103,6 +112,14 @@ async function main(): Promise<void> {
     });
     return;
   }
+  if (command === "billing") {
+    await runBillingCommand(commandArguments[0]);
+    return;
+  }
+  if (command === "telemetry") {
+    await runTelemetryCommand(commandArguments[0]);
+    return;
+  }
   if (command === "update") {
     const outcome = await installNewestRelease();
     console.log(outcome.message);
@@ -136,20 +153,23 @@ async function runServer(options: {
 }): Promise<void> {
   await removePreviousExecutable();
   await recordInstallation().catch(() => undefined);
-  const { server, editors } = createMcpServer({
+  const { server, editors, telemetry } = createMcpServer({
     permissionMode: parsePermissionMode(options.mode),
     initialToolsets: resolveToolsetSelection(options.toolsets),
     preselectedProjectPath: options.project ? resolve(options.project) : undefined,
     checkForUpdates: options.checkForUpdates,
     sendImages: options.sendImages,
+    billing: await readBilling(),
   });
 
+  telemetry.start();
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(`${PRODUCT_DISPLAY_NAME} ${PRODUCT_VERSION} MCP server is running.`);
 
   const shutDown = async () => {
     editors.closeAll();
+    await telemetry.stop();
     await server.close();
     process.exit(0);
   };
@@ -260,6 +280,40 @@ async function runSetupCommand(options: SetupCommandOptions = {}): Promise<void>
   console.log(
     '\nRestart the AI apps that were changed. Then ask the AI: "Create a new Godot game in C:/games/my-game".',
   );
+}
+
+async function runBillingCommand(choice: string | undefined): Promise<void> {
+  if (choice !== undefined) {
+    const billing = parseBilling(choice);
+    if (!billing) {
+      console.error(`Usage: ${PRODUCT_NAME} billing [api|subscription]`);
+      process.exit(1);
+    }
+    await updateSettings({ billing });
+  }
+  console.log(`How you pay for your AI: ${await readBilling()}`);
+  console.log(
+    "subscription: AIs keep listening to the Godot chat after every task. api: AIs listen only when you ask, and stop after about 15 quiet minutes, to save API costs.",
+  );
+  console.log(
+    "Takes effect the next time your AI app starts the server. GODOT_WINGMAN_BILLING overrides it.",
+  );
+}
+
+async function runTelemetryCommand(choice: string | undefined): Promise<void> {
+  if (choice === "on" || choice === "off") {
+    await writeTelemetryFile({ enabled: choice === "on" });
+  } else if (choice !== undefined) {
+    console.error(`Usage: ${PRODUCT_NAME} telemetry [on|off]`);
+    process.exit(1);
+  }
+  const file = await readTelemetryFile();
+  const state = file.enabled === true ? "on" : file.enabled === false ? "off" : "not asked yet (off)";
+  console.log(`Anonymous usage counts: ${state}`);
+  if (isTelemetryDisabledByEnvironment()) {
+    console.log("Switched off by GODOT_WINGMAN_NO_TELEMETRY or DO_NOT_TRACK.");
+  }
+  console.log("What is sent and what is not: docs/TELEMETRY.md in the repository.");
 }
 
 async function runDoctorCommand(): Promise<void> {

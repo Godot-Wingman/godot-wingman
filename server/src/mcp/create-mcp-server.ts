@@ -3,6 +3,7 @@
  * instructions the AI receives when it connects.
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { Billing } from "../billing.ts";
 import { ApiDocumentation } from "../docs/api-documentation.ts";
 import { EditorManager } from "../godot/editor-manager.ts";
 import { readEditorRegistrations } from "../godot/editor-registry.ts";
@@ -13,10 +14,11 @@ import {
 } from "../godot/find-godot-executable.ts";
 import { GUIDES } from "../guides/guides.ts";
 import { PRODUCT_NAME, PRODUCT_VERSION } from "../product.ts";
+import { UsageTelemetry } from "../telemetry/telemetry.ts";
 import { ALL_TOOLSETS } from "../tools/toolsets.ts";
 import { describeAvailableUpdate, findUpdateToAnnounce } from "../updates/updates.ts";
 import type { PermissionMode } from "./permission-mode.ts";
-import { SERVER_INSTRUCTIONS } from "./server-instructions.ts";
+import { buildServerInstructions } from "./server-instructions.ts";
 import type { ToolContext } from "./tool-definition.ts";
 import { type Toolset, ToolsetController } from "./toolset-controller.ts";
 
@@ -33,19 +35,23 @@ export interface CreateServerOptions {
   checkForUpdates?: boolean;
   /** False: screenshots and attached pictures are not sent, for AIs that cannot see them. Default: true. */
   sendImages?: boolean;
+  /** How the person pays for their AI; decides how the AI is told to listen to the chat. Default: subscription. */
+  billing?: Billing;
 }
 
 export interface CreatedServer {
   server: McpServer;
   editors: EditorManager;
   toolsets: ToolsetController;
+  /** Anonymous usage counts; sends nothing unless the person said yes. */
+  telemetry: UsageTelemetry;
 }
 
 export function createMcpServer(options: CreateServerOptions): CreatedServer {
   const server = new McpServer(
     { name: PRODUCT_NAME, version: PRODUCT_VERSION },
     {
-      instructions: SERVER_INSTRUCTIONS,
+      instructions: buildServerInstructions(options.billing),
       capabilities: { tools: { listChanged: true }, resources: {} },
     },
   );
@@ -64,18 +70,33 @@ export function createMcpServer(options: CreateServerOptions): CreatedServer {
   // The controller needs the context and the context contains the controller,
   // so the context is created lazily, after both exist.
   let toolContext: ToolContext | null = null;
+  const availableToolsets = options.toolsets ?? ALL_TOOLSETS;
+  const telemetry = new UsageTelemetry({
+    getAiClientName,
+    getEnabledToolCount: () =>
+      toolsets.list().reduce((total, toolset) => total + (toolset.enabled ? toolset.toolNames.length : 0), 0),
+    getGodotVersion: async () => (await readEditorRegistrations())[0]?.godotVersion ?? null,
+    knownToolNames: () => availableToolsets.flatMap((toolset) => toolset.tools.map((tool) => tool.name)),
+  });
   const toolsets = new ToolsetController(
     server,
-    options.toolsets ?? ALL_TOOLSETS,
+    availableToolsets,
     options.permissionMode,
     () => {
-      toolContext ??= { editors, docs, toolsets, permissionMode: options.permissionMode };
+      toolContext ??= {
+        editors,
+        docs,
+        toolsets,
+        permissionMode: options.permissionMode,
+        billing: options.billing ?? "subscription",
+      };
       return toolContext;
     },
     {
       confirmationTimeoutSeconds: options.confirmationTimeoutSeconds,
       getAiClientName,
       sendImages: options.sendImages,
+      telemetry,
     },
   );
   toolsets.registerAll(options.initialToolsets);
@@ -97,7 +118,7 @@ export function createMcpServer(options: CreateServerOptions): CreatedServer {
     );
   }
 
-  return { server, editors, toolsets };
+  return { server, editors, toolsets, telemetry };
 }
 
 /**

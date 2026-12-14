@@ -106,10 +106,137 @@ export const lookAtTool = defineEditorTool({
   editorMethod: "look_at",
 });
 
+export const addParticlesTool = defineEditorTool({
+  name: "add_particles",
+  title: "Add particle effect",
+  description:
+    'Adds a ready-made particle effect (fire, smoke, sparks, rain, snow, dust, explosion) as GPUParticles3D or GPUParticles2D, with its material, in one undo step. Works in 3D scenes (meters) and 2D scenes (pixels). Example: {"effect": "fire", "name": "Campfire", "position": [0, 0, 0]}. Tune the result afterwards with set_properties.',
+  inputShape: {
+    effect: z
+      .enum(["fire", "smoke", "sparks", "rain", "snow", "dust", "explosion"])
+      .optional()
+      .describe("Default fire."),
+    parent_path: nodePathField.optional().describe("Default: the scene root."),
+    dimension: z.enum(["2d", "3d"]).optional().describe("Default: 3d under a Node3D, otherwise 2d."),
+    name: z.string().optional(),
+    position: z.array(z.number()).min(2).max(3).optional().describe("[x, y] in 2D, [x, y, z] in 3D."),
+    color: z.string().optional().describe('Overrides the effect color, e.g. "#44aaff".'),
+    amount: z.number().int().min(1).max(10000).optional(),
+    lifetime: z.number().positive().optional().describe("Seconds each particle lives."),
+    one_shot: z.boolean().optional().describe("Play once instead of looping. Default: true for explosion."),
+    emitting: z.boolean().optional().describe("Default true."),
+  },
+  access: "write",
+  editorMethod: "add_particles",
+});
+
+export const bakeNavigationTool = defineEditorTool({
+  name: "bake_navigation",
+  title: "Bake navigation",
+  description:
+    'Bakes the walkable area of a NavigationRegion3D (from the meshes and collision under it) or NavigationRegion2D (from an "outline" you give, or tile maps and collision polygons under it), so characters can find paths. Creates the navigation resource when the region has none. Add the region with add_node first and put the floor under it. Example: {"node_path": "NavigationRegion3D", "agent_radius": 0.5}. The result lists polygons and vertices; zero polygons means nothing was found to walk on.',
+  inputShape: {
+    node_path: nodePathField,
+    agent_radius: z.number().positive().optional().describe("Meters (3D) or pixels (2D)."),
+    agent_height: z.number().positive().optional().describe("3D only."),
+    cell_size: z.number().positive().optional().describe("3D only. Smaller is more exact and slower."),
+    outline: z
+      .array(z.array(z.number()).length(2))
+      .optional()
+      .describe("2D only, for a region without resource: the walkable outline as [[x, y], ...] in pixels."),
+  },
+  access: "write",
+  editorMethod: "bake_navigation",
+});
+
+export const setupCameraTool = defineEditorTool({
+  name: "setup_camera",
+  title: "Set up a camera",
+  description:
+    'Adds a camera with a ready-made behavior under a node, and makes it the current camera, in one undo step. 2D: "follow" (smooth, follows its parent, e.g. the player) or "fixed". 3D: "third_person" (a spring arm behind the parent), "top_down" or "side_view". The parent decides the dimension. Example: {"parent_path": "Player", "preset": "follow", "zoom": 2, "limits": [0, 0, 2000, 1200]}.',
+  inputShape: {
+    parent_path: nodePathField
+      .optional()
+      .describe("Where the camera goes; a follow camera follows this node. Default: the scene root."),
+    preset: z
+      .enum(["follow", "fixed", "third_person", "top_down", "side_view"])
+      .optional()
+      .describe("Default: follow in 2D, third_person in 3D."),
+    name: z.string().optional(),
+    zoom: z.number().positive().optional().describe("2D only. 2 shows half as much."),
+    smoothing: z.number().positive().optional().describe("2D follow only. Higher follows faster. Default 6."),
+    limits: z
+      .array(z.number())
+      .length(4)
+      .optional()
+      .describe("2D only: [left, top, right, bottom] in pixels the camera may not leave."),
+    distance: z.number().positive().optional().describe("3D: meters from the parent."),
+    height: z.number().optional().describe("3D: meters above the parent (third_person, side_view)."),
+    fov: z.number().min(1).max(179).optional().describe("3D field of view in degrees. Default 75."),
+  },
+  access: "write",
+  editorMethod: "setup_camera",
+});
+
+export const addGridmapTool = defineEditorTool({
+  name: "add_gridmap",
+  title: "Add a GridMap",
+  description:
+    'Adds a GridMap (3D blocks on a grid) with a MeshLibrary made from colored primitive meshes, and fills cells in one undo step. Items are numbered from 0 in the order given. Example, a 10x10 floor and a wall: {"name": "Level", "cell_size": [2, 2, 2], "items": [{"name": "Floor", "color": "#6b8e5a"}, {"name": "Wall", "color": "#9a9a9a"}], "fills": [{"from": [0, 0, 0], "to": [9, 0, 9], "item": 0}, {"from": [0, 1, 0], "to": [9, 1, 0], "item": 1}]}. For your own models, make a MeshLibrary in Godot and set it with set_properties.',
+  inputShape: {
+    parent_path: nodePathField.optional().describe("Default: the scene root."),
+    name: z.string().optional(),
+    cell_size: vector3Field.optional().describe("Meters [x, y, z]. Default [2, 2, 2]."),
+    position: vector3Field.optional(),
+    items: z
+      .array(
+        z.object({
+          name: z.string().optional(),
+          shape: z
+            .enum(["box", "sphere", "capsule", "cylinder", "plane", "prism", "torus", "quad"])
+            .optional(),
+          color: z.string().optional(),
+          collision: z
+            .boolean()
+            .optional()
+            .describe("A box collision shape the size of a cell. Default true."),
+        }),
+      )
+      .optional()
+      .describe('Default: one grey box called "Block".'),
+    fills: z
+      .array(
+        z.object({
+          from: z.array(z.number().int()).length(3),
+          to: z.array(z.number().int()).length(3),
+          item: z.number().int().min(0).optional(),
+        }),
+      )
+      .optional()
+      .describe("Boxes of cells to fill, in grid coordinates. At most 20000 cells per call."),
+    cells: z
+      .array(
+        z.object({
+          position: z.array(z.number().int()).length(3),
+          item: z.number().int().min(0).optional(),
+          orientation: z.number().int().min(0).max(23).optional(),
+        }),
+      )
+      .optional()
+      .describe("Single cells."),
+  },
+  access: "write",
+  editorMethod: "add_gridmap",
+});
+
 export const SPATIAL_TOOLS = [
   addMeshTool,
   setupEnvironmentTool,
   generateCollisionTool,
   getBoundsTool,
   lookAtTool,
+  addParticlesTool,
+  bakeNavigationTool,
+  setupCameraTool,
+  addGridmapTool,
 ];

@@ -4,9 +4,18 @@
  * Keep this short: it is read in every conversation. Longer guides live in
  * server/guides and are read on demand with get_guide.
  */
+import type { Billing } from "../billing.ts";
 import { PRODUCT_DISPLAY_NAME } from "../product.ts";
 
-export const SERVER_INSTRUCTIONS = `${PRODUCT_DISPLAY_NAME} lets you use the Godot game engine editor like a person: see it, build scenes, write scripts, run and play the game, and read errors.
+/** What an AI is told about the chat, by how its person pays: waiting costs money with an API key. */
+const LISTENING_INSTRUCTIONS: Record<Billing, string> = {
+  subscription:
+    'The person types there instead of in your app, so when you finish a task, do not stop: call wait_for_person_message and keep calling it (it returns "No message yet" after a while, that is normal) until the person tells you to stop listening or writes in your own app.',
+  api: "The person pays per use, so do not wait for the chat on your own. Call wait_for_person_message only when the person asks you to listen to them in Godot, and stop when they say so or when it tells you the person has been silent for a long time.",
+};
+
+export function buildServerInstructions(billing: Billing = "subscription"): string {
+  return `${PRODUCT_DISPLAY_NAME} lets you use the Godot game engine editor like a person: see it, build scenes, write scripts, run and play the game, and read errors.
 
 Start: call get_status. If no editor is running, call launch_editor with the folder that contains project.godot. For a new game without a project yet, call create_project. If a tool cannot reach the editor, call get_status again.
 
@@ -19,7 +28,8 @@ How to work well:
 - The project may use C# or GDExtension (Rust, C++) besides GDScript; see get_guide topic "csharp-and-gdextension".
 - The person sees every change you make in the Godot Wingman panel and may have to approve it. If a change is denied or blocked, do not retry it: explain what you want to do and ask.
 - Tool results may end with "News from the Godot editor": the person pressed Ctrl+Z, changed things by hand, went back to an earlier step, or another AI sent a message. Take it into account: look at the current state again before you change the same things. When other AIs work in the same editor, say what you are about to change with tell_other_ais.
-- The person can write to you in the chat of the Godot Wingman panel. Answer those messages with reply_to_person. When the person asks you to listen to them in Godot, keep calling wait_for_person_message.
+- The person can write to you in the chat of the Godot Wingman panel. Answer those messages with reply_to_person. ${LISTENING_INSTRUCTIONS[billing]}
 - Paths: "res://" is the project folder. Node paths are relative to the open scene's root, for example "Player/Sprite2D".
 
 For bigger tasks read get_guide topic "workflow" first.`;
+}

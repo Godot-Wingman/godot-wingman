@@ -9,6 +9,8 @@ import { getSettingsFilePath } from "./paths.ts";
 
 const settingsSchema = z.object({
   godotExecutable: z.string().optional(),
+  /** How the person pays for their AI, see billing.ts. */
+  billing: z.enum(["subscription", "api"]).optional(),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

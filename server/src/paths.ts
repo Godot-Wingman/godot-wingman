@@ -44,6 +44,14 @@ export function getSettingsFilePath(): string {
 }
 
 /**
+ * Whether the person agreed to anonymous usage counts. Written by the addon's popup and by
+ * `godot-wingman telemetry`; see server/src/telemetry/telemetry.ts.
+ */
+export function getTelemetryFilePath(): string {
+  return join(getProductHomeDirectory(), "telemetry.json");
+}
+
+/**
  * Makes two paths comparable: absolute, forward slashes, no trailing slash, and
  * lower case on Windows where paths are case-insensitive.
  * Godot writes project paths like "C:/code/game/", Node writes "C:\code\game".

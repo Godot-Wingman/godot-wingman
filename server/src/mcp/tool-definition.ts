@@ -10,6 +10,7 @@
  */
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { z } from "zod";
+import type { Billing } from "../billing.ts";
 import type { ApiDocumentation } from "../docs/api-documentation.ts";
 import { EditorRequestError } from "../godot/editor-connection.ts";
 import type { EditorManager } from "../godot/editor-manager.ts";
@@ -24,6 +25,8 @@ export interface ToolContext {
   docs: ApiDocumentation;
   toolsets: ToolsetController;
   permissionMode: PermissionMode;
+  /** How the person pays for their AI (billing.ts). */
+  billing: Billing;
 }
 
 export interface WingmanTool {

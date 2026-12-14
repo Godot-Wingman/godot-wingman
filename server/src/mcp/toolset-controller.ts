@@ -12,6 +12,7 @@ import { extname } from "node:path";
 import type { McpServer, RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { type EditorNotice, EditorRequestError } from "../godot/editor-connection.ts";
+import type { UsageTelemetry } from "../telemetry/telemetry.ts";
 import type { PermissionMode } from "./permission-mode.ts";
 import { errorResult, errorToResult, type ToolContext, type WingmanTool } from "./tool-definition.ts";
 
@@ -45,6 +46,8 @@ export interface ToolsetControllerOptions {
   getAiClientName?: () => string;
   /** False for AIs that cannot see pictures: image results are replaced by a short text. */
   sendImages?: boolean;
+  /** Counts how often each tool runs (only sent when the person agreed, see telemetry/telemetry.ts). */
+  telemetry?: UsageTelemetry;
 }
 
 /** The editor's answer to authorize_tool_call (addon/godot_wingman/session/wingman_session.gd). */
@@ -194,6 +197,7 @@ export class ToolsetController {
   private async runTool(tool: WingmanTool, input: Record<string, unknown>): Promise<CallToolResult> {
     const context = this.getContext();
     const result = await this.runToolWithPermission(tool, input, context);
+    this.options.telemetry?.recordToolCall(tool.name, result.isError !== true);
     const resultWithNotices = addNotices(result, context.editors.takeNotices());
     if (!resultWithNotices.content.some((item) => item.type === "image")) {
       return resultWithNotices;

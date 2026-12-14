@@ -173,7 +173,7 @@ export const ALL_TOOLSETS: Toolset[] = [
     name: "3d",
     title: "3D",
     description:
-      "Primitive meshes with materials and collision, sky and sun presets, collision for imported models, measuring sizes (also 2D), aiming cameras and lights.",
+      "Primitive meshes with materials and collision, sky and sun presets, collision for imported models, ready-made particle effects, baking navigation, camera presets, GridMap levels, measuring sizes (also 2D), aiming cameras and lights.",
     tools: SPATIAL_TOOLS,
   },
   {
