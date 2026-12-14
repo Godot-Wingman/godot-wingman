@@ -22,6 +22,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Chat messages are no longer thrown away when the chat grows past 200 messages: older ones are appended to `.godot/godot_wingman/chat-history.jsonl`, and only the person deletes them.
 - `.godot/godot_wingman/activity.log` no longer records what an AI sent to a tool (scripts, node names) or what came back. It keeps the time, the AI, the tool and how it ended. The panel still shows the details while the editor is open.
 - On Linux and macOS the editor registry file (it holds the connection token) and its folders are now readable by their owner only, the file is written atomically, and the token is compared in constant time.
 - Installing or launching with an older Godot Wingman no longer overwrites a newer addon in a project, and an addon folder that is a link (a junction or symbolic link, as addon developers use) is left alone. `install_addon` and `launch_editor` now say which of the two happened.

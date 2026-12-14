@@ -250,7 +250,7 @@ An MCP server cannot wake up an AI that is waiting for you in its own app. So Go
 
 If you pay per use with an API key, tell Godot Wingman with `godot-wingman billing api`: AIs then listen only when you ask them to, and stop by themselves after about 15 minutes without a message. `godot-wingman billing subscription` switches back. The change applies the next time your AI app starts the server.
 
-The chat is kept in the project's `.godot/godot_wingman/chat.json`. Godot does not export the `.godot` folder's own files, so the chat never ends up in your game.
+The chat is kept in the project's `.godot/godot_wingman/chat.json`. Godot does not export the `.godot` folder's own files, so the chat never ends up in your game. The panel shows the newest 200 messages; older ones are moved to `chat-history.jsonl` in the same folder and are never deleted by the addon.
 
 When you press Ctrl+Z, change something by hand, or go back to an earlier step in the panel, every connected AI is told with its next tool result.
 
