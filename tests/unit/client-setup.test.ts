@@ -156,6 +156,7 @@ test("Claude Code gets the bundle command with its argument", async () => {
     homeDirectory: home,
     applicationDataDirectory: applicationData,
     localApplicationDataDirectory: join(home, "LocalAppData"),
+    environment: {},
     runClaudeCommand: async (commandArguments) => {
       commands.push(commandArguments);
       return commandArguments[1] === "remove" ? 1 : 0;
@@ -230,6 +231,7 @@ test("checkOnly reports what would change and writes nothing", async () => {
     homeDirectory: home,
     applicationDataDirectory: applicationData,
     localApplicationDataDirectory: join(home, "LocalAppData"),
+    environment: {},
     runClaudeCommand: async () => 0,
     findCommand: (commandName) => commandsOnPath.get(commandName) ?? null,
     findProgramFolders: () => [],
@@ -248,6 +250,7 @@ test("onlyClientId sets up that one app and leaves the others alone", async () =
     homeDirectory: home,
     applicationDataDirectory: applicationData,
     localApplicationDataDirectory: join(home, "LocalAppData"),
+    environment: {},
     runClaudeCommand: async () => 0,
     findCommand: (commandName) => commandsOnPath.get(commandName) ?? null,
     findProgramFolders: () => [],
@@ -266,6 +269,7 @@ test("VS Code gets .vscode/mcp.json in the project folder", async () => {
     homeDirectory: home,
     applicationDataDirectory: applicationData,
     localApplicationDataDirectory: join(home, "LocalAppData"),
+    environment: {},
     findCommand: (commandName) => commandsOnPath.get(commandName) ?? null,
     findProgramFolders: () => [],
     onlyClientId: "vscode",
