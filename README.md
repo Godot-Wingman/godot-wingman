@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  <sub>Anonymous usage counts (which tools run, how often, with errors) are sent only if you say yes, once, in Godot. Never your project, files, prompts or IP address. <a href="docs/TELEMETRY.md">Exactly what is sent</a></sub>
+</p>
+
+<p align="center">
   <img alt="Made for Godot 4.5 and newer" src="docs/images/badges/godot.svg">
   <img alt="MCP server" src="docs/images/badges/mcp.svg">
   <img alt="GDScript and C#" src="docs/images/badges/gdscript-csharp.svg">
@@ -77,10 +81,10 @@ Godot Wingman works inside the open Godot editor, through an addon:
 - **Playing.** Real input events: holding keys, timing, sequences, frame stepping and "wait until a condition is true".
 - **Godot knowledge.** The class reference of the Godot version you have installed, plus the classes of your GDExtensions and scripts.
 - **Fallback.** When no tool fits, the AI can run GDScript inside the editor.
-- **You stay in control.** The Godot Wingman panel at the bottom of the editor lists every change the AI made and can put scripts, scenes, resources and settings back to how they were before any of them.
+- **You stay in control.** The Godot Wingman panel, a tab next to the Inspector, lists every change the AI made and can put scripts, scenes, resources and settings back to how they were before any of them.
 - **You and the AI stay in step.** When you press Ctrl+Z, change something by hand or go back in the panel, the AI is told with its next step, so it does not keep working on a state that is gone.
 - **Several AIs, one editor.** AIs working in the same editor (for example Claude Code and Cursor) can tell each other what they are about to change. In the panel's Chat tab you talk to one AI or to all of them, attach files, nodes and screenshots, and read their answers with formatting. An AI you ask to listen to you there gets your messages right away.
-- **Small context.** 121 tools in 20 toolsets: scene, inspector, script, project settings, signals, resources, file system, viewport, playing the game, input, live game inspection, debugging, animation, tile maps, UI, 3D, shaders, audio and export. The AI turns on only the groups it needs. See the [changelog](CHANGELOG.md).
+- **Small context.** 127 tools in 20 toolsets: scene, inspector, script, project settings, signals, resources, file system, viewport, playing the game, input, live game inspection, debugging, animation, tile maps, UI, 3D, shaders, audio and export. The AI turns on only the groups it needs. See the [changelog](CHANGELOG.md).
 
 ## Permission modes
 

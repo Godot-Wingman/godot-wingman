@@ -48,7 +48,7 @@ Check it works: `godot-wingman doctor` lists the Godot versions it found.
 
 `godot-wingman setup` does this for every AI app it finds. You can also do it one app at a time:
 
-- In Godot, open the **Godot Wingman** panel at the bottom and click **Connect AI apps**. It lists the AI apps, shows which ones are connected, has a **Connect** button for apps that are installed but not set up yet, and a download link for the others. For VS Code it writes `.vscode/mcp.json` in the open project.
+- In Godot, open the **Godot Wingman** panel (a tab next to the Inspector on the right), go to its **Connections** tab and click **Connect AI apps**. It lists the AI apps, shows which ones are connected, has a **Connect** button for apps that are installed but not set up yet, and a download link for the others. For VS Code it writes `.vscode/mcp.json` in the open project.
 - In a terminal: `godot-wingman setup --status` shows the state of every app without changing anything, and `godot-wingman setup --client cursor` sets up one app (`codex`, `claude-desktop`, `cursor`, `windsurf`, `antigravity`, `kimi-code`, `qwen-code`, `grok-build`, `hermes`, `claude-code`, or `vscode` with `--project <Godot project folder>`).
 
 To do it by hand:
@@ -226,7 +226,7 @@ Example for Claude Desktop with confirmation and the playtesting tools:
 
 The same options can be set with the environment variables `GODOT_WINGMAN_MODE`, `GODOT_WINGMAN_TOOLSETS`, `GODOT_WINGMAN_PROJECT` and `GODOT_WINGMAN_NO_UPDATE_CHECK=1`.
 
-The permission mode can also be chosen in Godot, for each connected AI: open the **Godot Wingman** panel at the bottom of the editor, where every AI has a card with its mode. Each AI app keeps its mode for the project on your computer; apps that connect for the first time get the mode set under the panel's settings button. If it differs from `--mode`, the stricter of the two applies.
+The permission mode can also be chosen in Godot, for each connected AI: open the **Godot Wingman** panel (a tab next to the Inspector) and its **Connections** tab, where every AI has a card with its mode. Each AI app keeps its mode for the project on your computer; apps that connect for the first time get the mode set under the panel's settings button. If it differs from `--mode`, the stricter of the two applies.
 
 ## Updating
 
@@ -246,7 +246,9 @@ More than one AI app can work in the same editor at once. The Godot Wingman pane
 
 The **Chat** tab of the Godot Wingman panel lets you write to every AI or to one of them (click its card or its name at the top), attach project files, folders, selected nodes, a screenshot of the editor or files from your computer (also by dragging them from the FileSystem and Scene docks), and read their answers with formatting and code blocks. Each message shows who wrote it to whom, when, and whether the AI has read it.
 
-An MCP server cannot wake up an AI that is waiting for you in its own app. So an AI reads your message the next time it uses Godot, unless it is listening: ask it once in its own app, for example "Listen to me in the Godot Wingman chat." It then waits for your messages in Godot (`wait_for_person_message`) and answers there (`reply_to_person`) until you tell it to stop. Its card says **Listening** while it waits.
+An MCP server cannot wake up an AI that is waiting for you in its own app. So Godot Wingman tells every AI to keep listening after it finishes a task: it calls `wait_for_person_message` again and again (each call waits 45 seconds, then says there is no message yet) and answers in the panel with `reply_to_person`. Its card says **Listening** while it waits. An AI that does not follow this reads your message the next time it uses Godot; ask it once in its own app, for example "Listen to me in the Godot Wingman chat." An AI that listens keeps working in its own app, so it uses its tokens while it waits. Tell it to stop listening, or write to it in its own app, when you are done.
+
+If you pay per use with an API key, tell Godot Wingman with `godot-wingman billing api`: AIs then listen only when you ask them to, and stop by themselves after about 15 minutes without a message. `godot-wingman billing subscription` switches back. The change applies the next time your AI app starts the server.
 
 The chat is kept in the project's `.godot/godot_wingman/chat.json`. Godot does not export the `.godot` folder's own files, so the chat never ends up in your game.
 

@@ -1,0 +1,49 @@
+# Anonymous usage counts
+
+Godot Wingman can count how the MCP is used, so we can see what works on which computers
+and AI apps and what does not. **It is off until you say yes.** The addon asks once, with a
+window. Closing the window counts as "No".
+
+## What is sent
+
+One small message about every 10 minutes while the MCP server runs, and one when it stops:
+
+| Field | Example |
+|---|---|
+| Godot Wingman version | `0.5.0` |
+| Operating system and CPU | `win32`, `x64` |
+| Godot version | `4.7.2` |
+| AI app that connected | `codex`, `claude-code`, `hermes-agent` |
+| How many tools the AI could see | `42` |
+| For each tool: how often it ran and how often it failed | `add_node: 12 runs, 1 error` |
+| A random install id | `e1c0...` (made on the first send, not derived from anything on your computer) |
+
+The install id lets us count how many different computers use it. Delete `telemetry.json`
+(see below) and you get a new one.
+
+## What is never sent
+
+- Project names, folder or file paths, scene or script content, game data.
+- What you or the AI typed, tool inputs and results, screenshots.
+- Your name, e-mail address, or any account.
+- Your IP address. Our code does not read it or store it. Cloudflare, which hosts the
+  receiver, sees it while the request travels, like any website you visit.
+
+Tool names are only counted when they are one of Godot Wingman's own tools.
+
+## Where it goes
+
+A small Cloudflare Worker at `wingman-stats.albis.dev`. Its code is in
+[`telemetry-worker/`](../telemetry-worker). It checks every field, throws away anything
+unexpected, and stores the counts in Cloudflare Workers Analytics Engine, which keeps data
+for three months.
+
+## Turn it on or off
+
+- In Godot: the gear icon of the Wingman tab, "Share anonymous usage counts".
+- In a terminal: `godot-wingman telemetry on`, `godot-wingman telemetry off`, `godot-wingman telemetry` (shows the state).
+- Environment variable `GODOT_WINGMAN_NO_TELEMETRY=1` or `DO_NOT_TRACK=1` switches it off whatever you answered.
+
+Your answer is stored in `telemetry.json` in the Godot Wingman data folder
+(`%APPDATA%\godot-wingman` on Windows, `~/Library/Application Support/godot-wingman` on macOS,
+`~/.local/share/godot-wingman` on Linux).

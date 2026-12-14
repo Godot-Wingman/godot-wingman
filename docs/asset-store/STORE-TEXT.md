@@ -49,7 +49,7 @@ The AI can run your game, press real keys and click the mouse, take screenshots 
 ## Get started in 4 steps
 
 1. Enable the plugin in **Project Settings > Plugins**.
-2. Open the **Godot Wingman** panel at the bottom of the editor and click **Connect AI apps**.
+2. Open the **Wingman** tab next to the Inspector (right side of the editor) and open **Connections**, then click **Connect AI apps**.
 3. If the small companion program is missing, the panel shows a one-line installer. Then click **Connect** next to your AI app and restart it.
 4. Ask your AI to open your Godot project.
 
