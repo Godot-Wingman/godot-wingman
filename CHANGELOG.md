@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+
+- Installing or launching with an older Godot Wingman no longer overwrites a newer addon in a project, and an addon folder that is a link (a junction or symbolic link, as addon developers use) is left alone. `install_addon` and `launch_editor` now say which of the two happened.
+- Updating the addon keeps files you changed or added in its folder. A manifest under `.godot/godot_wingman` records what the addon wrote; projects installed before this get a manifest on the first update.
+
 ## [0.5.0] - 2026-12-14
 
 ### Added
