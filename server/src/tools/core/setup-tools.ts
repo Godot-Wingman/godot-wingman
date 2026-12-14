@@ -4,7 +4,7 @@
  */
 import { resolve } from "node:path";
 import { z } from "zod";
-import { getBundledAddonVersion, installAddon } from "../../addon/addon-installer.ts";
+import { describeInstallOutcome, getBundledAddonVersion, installAddon } from "../../addon/addon-installer.ts";
 import { CreateProjectError, createProject, RENDERERS } from "../../godot/create-project.ts";
 import { findRegistrationForProject } from "../../godot/editor-registry.ts";
 import { findBestGodotExecutable, readGodotVersion } from "../../godot/find-godot-executable.ts";
@@ -191,6 +191,7 @@ export const launchEditorTool = defineTool({
       headless: registration.headless,
       addon: launchResult.addonInstall
         ? {
+            outcome: launchResult.addonInstall.outcome,
             version: launchResult.addonInstall.installedVersion,
             previous_version: launchResult.addonInstall.previousVersion,
           }
@@ -213,6 +214,8 @@ export const installAddonTool = defineTool({
     const installResult = await installAddon(resolve(input.project_path));
     const runningEditor = findRegistrationForProject(await context.editors.listEditors(), input.project_path);
     return jsonResult({
+      outcome: installResult.outcome,
+      what_happened: describeInstallOutcome(installResult.outcome),
       installed_version: installResult.installedVersion,
       previous_version: installResult.previousVersion,
       files_written: installResult.filesWritten,

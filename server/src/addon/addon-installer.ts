@@ -4,16 +4,31 @@
  * The addon files are built into this program (see scripts/bundle-addon.ts), so
  * people never download or copy the addon by hand. Installing again updates it:
  * files are rewritten and files from older versions are removed.
+ *
+ * Two copies are never touched: an addon folder that is a link (a junction or symbolic
+ * link, used by people who develop the addon) and an addon that is newer than the one in
+ * this program (an older server must not downgrade it).
  */
 import { existsSync } from "node:fs";
-import { mkdir, readdir, rm, stat } from "node:fs/promises";
+import { lstat, mkdir, readdir, rm, stat } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { ADDON_FOLDER_NAME, ADDON_PLUGIN_CONFIG_RESOURCE_PATH } from "../product.ts";
+import { compareVersions } from "../updates/updates.ts";
 import { bundledAddonFiles } from "./addon-files.generated.ts";
 import { addEnabledEditorPlugin, removeEnabledEditorPlugin } from "./project-file.ts";
 
+/**
+ * What installAddon did:
+ * - "installed": the bundled addon was written (a new install or an update).
+ * - "kept-linked-copy": the addon folder is a link, so nothing was written.
+ * - "kept-newer-version": the project has a newer addon than this program, so nothing was written.
+ */
+export type AddonInstallOutcome = "installed" | "kept-linked-copy" | "kept-newer-version";
+
 export interface AddonInstallResult {
+  outcome: AddonInstallOutcome;
   addonDirectory: string;
+  /** The addon version that is in the project now. */
   installedVersion: string;
   previousVersion: string | null;
   filesWritten: number;
@@ -49,6 +64,15 @@ export async function getInstalledAddonVersion(projectPath: string): Promise<str
   return readVersionFromPluginConfig(await pluginConfigFile.text());
 }
 
+/** True when the addon folder is a symbolic link or a Windows junction. */
+async function isLink(path: string): Promise<boolean> {
+  try {
+    return (await lstat(path)).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+
 export async function installAddon(projectPath: string): Promise<AddonInstallResult> {
   const projectFilePath = getProjectFilePath(projectPath);
   if (!existsSync(projectFilePath)) {
@@ -57,20 +81,30 @@ export async function installAddon(projectPath: string): Promise<AddonInstallRes
 
   const addonDirectory = getAddonDirectory(projectPath);
   const previousVersion = await getInstalledAddonVersion(projectPath);
+  const bundledVersion = getBundledAddonVersion();
 
-  let filesWritten = 0;
-  for (const [relativeFilePath, fileContent] of Object.entries(bundledAddonFiles)) {
-    const targetPath = join(addonDirectory, relativeFilePath);
-    await mkdir(dirname(targetPath), { recursive: true });
-    const existingFile = Bun.file(targetPath);
-    if ((await existingFile.exists()) && (await existingFile.text()) === fileContent) {
-      continue;
-    }
-    await Bun.write(targetPath, fileContent);
-    filesWritten++;
+  let outcome: AddonInstallOutcome = "installed";
+  if (await isLink(addonDirectory)) {
+    outcome = "kept-linked-copy";
+  } else if (previousVersion !== null && compareVersions(previousVersion, bundledVersion) > 0) {
+    outcome = "kept-newer-version";
   }
 
-  const filesRemoved = await removeFilesFromOlderVersions(addonDirectory);
+  let filesWritten = 0;
+  let filesRemoved = 0;
+  if (outcome === "installed") {
+    for (const [relativeFilePath, fileContent] of Object.entries(bundledAddonFiles)) {
+      const targetPath = join(addonDirectory, relativeFilePath);
+      await mkdir(dirname(targetPath), { recursive: true });
+      const existingFile = Bun.file(targetPath);
+      if ((await existingFile.exists()) && (await existingFile.text()) === fileContent) {
+        continue;
+      }
+      await Bun.write(targetPath, fileContent);
+      filesWritten++;
+    }
+    filesRemoved = await removeFilesFromOlderVersions(addonDirectory);
+  }
 
   const projectFileText = await removeAddonFromBeforeTheRename(
     projectPath,
@@ -85,8 +119,9 @@ export async function installAddon(projectPath: string): Promise<AddonInstallRes
   }
 
   return {
+    outcome,
     addonDirectory,
-    installedVersion: getBundledAddonVersion(),
+    installedVersion: outcome === "installed" ? bundledVersion : (previousVersion ?? "unknown"),
     previousVersion,
     filesWritten,
     filesRemoved,
@@ -151,4 +186,16 @@ async function listFilesRecursively(directory: string): Promise<string[]> {
 
 function readVersionFromPluginConfig(pluginConfigText: string): string | null {
   return /^version="([^"]*)"/m.exec(pluginConfigText)?.[1] ?? null;
+}
+
+/** A sentence for people and AIs that says why the addon in the project was or was not written. */
+export function describeInstallOutcome(outcome: AddonInstallOutcome): string {
+  switch (outcome) {
+    case "installed":
+      return "The addon was installed or updated.";
+    case "kept-linked-copy":
+      return "The addon folder is a link (a junction or symbolic link), so it was left as it is. Update the addon in the folder it points to.";
+    case "kept-newer-version":
+      return "The project already has a newer addon than this program, so it was left as it is. Update Godot Wingman to get the newest addon.";
+  }
 }

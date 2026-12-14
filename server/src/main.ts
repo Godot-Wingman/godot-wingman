@@ -21,7 +21,7 @@
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { getBundledAddonVersion, installAddon } from "./addon/addon-installer.ts";
+import { describeInstallOutcome, getBundledAddonVersion, installAddon } from "./addon/addon-installer.ts";
 import { parseBilling, readBilling } from "./billing.ts";
 import { readEditorRegistrations } from "./godot/editor-registry.ts";
 import { describeExecutable, findGodotExecutables } from "./godot/find-godot-executable.ts";
@@ -200,10 +200,15 @@ async function runInstallCommand(projectPath: string | undefined): Promise<void>
     process.exit(1);
   }
   const result = await installAddon(resolve(projectPath));
+  if (result.outcome !== "installed") {
+    console.log(describeInstallOutcome(result.outcome));
+  }
   console.log(
-    result.previousVersion
-      ? `Updated the addon from ${result.previousVersion} to ${result.installedVersion} in ${result.addonDirectory}`
-      : `Installed the addon ${result.installedVersion} in ${result.addonDirectory}`,
+    result.outcome !== "installed"
+      ? `The addon in the project is version ${result.installedVersion}: ${result.addonDirectory}`
+      : result.previousVersion
+        ? `Updated the addon from ${result.previousVersion} to ${result.installedVersion} in ${result.addonDirectory}`
+        : `Installed the addon ${result.installedVersion} in ${result.addonDirectory}`,
   );
   console.log(
     result.pluginWasAlreadyEnabled
