@@ -5,6 +5,10 @@
 <h1 align="center">Godot Wingman</h1>
 
 <p align="center">
+  <sub>Los recuentos de uso anónimos (qué herramientas se ejecutan, cuántas veces, con errores) solo se envían si dices que sí, una vez, en Godot. Nunca tu proyecto, archivos, prompts ni dirección IP. <a href="docs/TELEMETRY.md">Qué se envía exactamente</a></sub>
+</p>
+
+<p align="center">
   <img alt="Made for Godot 4.5 and newer" src="docs/images/badges/godot.svg">
   <img alt="MCP server" src="docs/images/badges/mcp.svg">
   <img alt="GDScript and C#" src="docs/images/badges/gdscript-csharp.svg">
@@ -60,10 +64,10 @@ Más detalles en el [README en inglés](README.md) y en la [guía de instalació
 - La IA ve el editor, la vista 2D/3D y el juego en ejecución.
 - Juega el juego con entradas reales: mantener una tecla presionada, controlar el tiempo, avanzar cuadro por cuadro, "esperar hasta que se cumpla una condición".
 - Lee la documentación de la versión de Godot instalada y las clases de tus GDExtensions.
-- El panel de Godot Wingman, debajo del editor, muestra cada cambio que hizo la IA y puede devolver scripts, escenas, recursos y ajustes al estado que tenían antes del paso que elijas.
+- El panel de Godot Wingman, una pestaña junto al Inspector, muestra cada cambio que hizo la IA y puede devolver scripts, escenas, recursos y ajustes al estado que tenían antes del paso que elijas.
 - Cuando presionas Ctrl+Z, cambias algo a mano o vuelves atrás desde el panel, la IA se entera en su siguiente paso; así no sigue trabajando sobre un estado que ya no existe.
 - Varias IA que trabajan en el mismo editor (por ejemplo, Claude Code y Cursor) pueden avisarse entre sí qué van a cambiar. En la pestaña Chat del panel hablas con una IA o con todas, adjuntas archivos, nodos y capturas de pantalla, y lees sus respuestas con formato. Una IA a la que le pides que te escuche allí recibe tus mensajes al instante.
-- Las herramientas están en grupos (121 herramientas en 20 grupos: escena, inspector, script, animación, tilemap, interfaz, 3D, shader, audio, exportación, jugar el juego...). La IA activa solo los grupos que necesita.
+- Las herramientas están en grupos (127 herramientas en 20 grupos: escena, inspector, script, animación, tilemap, interfaz, 3D, shader, audio, exportación, jugar el juego...). La IA activa solo los grupos que necesita.
 
 ## Modos de permiso
 

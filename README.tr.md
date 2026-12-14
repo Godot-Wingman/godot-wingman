@@ -5,6 +5,10 @@
 <h1 align="center">Godot Wingman</h1>
 
 <p align="center">
+  <sub>Anınonim kullanım sayıları (hangi araçların kaç kez, hatalarla birlikte çalıştığı) yalnızca Godot'ta bir kez evet dersen gönderilir. Projen, dosyaların, prompt'ların ya da IP adresin asla gönderilmez. <a href="docs/TELEMETRY.md">Tam olarak ne gönderiliyor</a></sub>
+</p>
+
+<p align="center">
   <img alt="Made for Godot 4.5 and newer" src="docs/images/badges/godot.svg">
   <img alt="MCP server" src="docs/images/badges/mcp.svg">
   <img alt="GDScript and C#" src="docs/images/badges/gdscript-csharp.svg">
@@ -60,10 +64,10 @@ Ayrıntılar için [İngilizce README](README.md) ve [kurulum rehberi](docs/INST
 - AI editörü, 2D/3D görünümü ve çalışan oyunu görür.
 - Oyunu gerçek input ile oynar: tuşu basılı tutma, zamanlama, kare kare ilerletme, "şu olana kadar bekle".
 - Kurulu Godot sürümünün kendi dokümantasyonunu ve GDExtension sınıflarını okur.
-- Editörün altındaki Godot Wingman paneli AI'ın yaptığı her değişikliği listeler; script, sahne, kaynak ve ayarları istediğin adımdan önceki haline döndürebilir.
+- Godot Wingman paneli (Denetçi'nin yanındaki bir sekme) AI'ın yaptığı her değişikliği listeler; script, sahne, kaynak ve ayarları istediğin adımdan önceki haline döndürebilir.
 - Sen Ctrl+Z'ye bastığında, elle bir şey değiştirdiğinde ya da panelden geri döndüğünde AI bunu bir sonraki adımında öğrenir; artık var olmayan bir hal üzerinde çalışmaya devam etmez.
 - Aynı editörde çalışan AI'lar (örneğin Claude Code ve Cursor) ne değiştireceklerini birbirlerine söyleyebilir. Panelin Chat sekmesinde bir AI ile ya da hepsiyle konuşur, dosya, node ve ekran görüntüsü ekler, cevaplarını biçimli okursun. Orada seni dinlemesini istediğin AI mesajlarını hemen alır.
-- Araçlar gruplar halindedir (20 grupta 121 araç: sahne, inspector, script, animasyon, tilemap, arayüz, 3D, shader, ses, export, oyunu oynama...). AI sadece ihtiyacı olan grupları açar.
+- Araçlar gruplar halindedir (20 grupta 127 araç: sahne, inspector, script, animasyon, tilemap, arayüz, 3D, shader, ses, export, oyunu oynama...). AI sadece ihtiyacı olan grupları açar.
 
 ## İzin modları
 

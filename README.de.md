@@ -5,6 +5,10 @@
 <h1 align="center">Godot Wingman</h1>
 
 <p align="center">
+  <sub>Anonyme Nutzungszahlen (welche Werkzeuge laufen, wie oft, mit Fehlern) werden nur gesendet, wenn du einmal in Godot Ja sagst. Nie dein Projekt, deine Dateien, Prompts oder deine IP-Adresse. <a href="docs/TELEMETRY.md">Genau, was gesendet wird</a></sub>
+</p>
+
+<p align="center">
   <img alt="Made for Godot 4.5 and newer" src="docs/images/badges/godot.svg">
   <img alt="MCP server" src="docs/images/badges/mcp.svg">
   <img alt="GDScript and C#" src="docs/images/badges/gdscript-csharp.svg">
@@ -60,10 +64,10 @@ Details stehen im [englischen README](README.md) und im [Installationsleitfaden]
 - Die KI sieht den Editor, die 2D/3D-Ansicht und das laufende Spiel.
 - Sie spielt das Spiel mit echten Eingaben: Tasten gedrückt halten, Timing, Bild für Bild weiterlaufen lassen und „warten, bis etwas eintritt“.
 - Sie liest die Dokumentation der installierten Godot-Version und die Klassen deiner GDExtensions.
-- Das Godot-Wingman-Panel unten im Editor listet jede Änderung der KI auf. Es kann Skripte, Szenen, Ressourcen und Einstellungen auf den Stand vor einem beliebigen Schritt zurücksetzen.
+- Das Godot-Wingman-Panel, ein Tab neben dem Inspektor, listet jede Änderung der KI auf. Es kann Skripte, Szenen, Ressourcen und Einstellungen auf den Stand vor einem beliebigen Schritt zurücksetzen.
 - Wenn du Strg+Z drückst, selbst etwas änderst oder im Panel zurückgehst, erfährt die KI das mit ihrem nächsten Schritt. Sie arbeitet dann nicht weiter an einem Zustand, den es nicht mehr gibt.
 - KIs, die im selben Editor arbeiten (zum Beispiel Claude Code und Cursor), können einander sagen, was sie ändern wollen. Im Chat-Tab des Panels schreibst du einer KI oder allen, hängst Dateien, Nodes und Screenshots an und liest ihre formatierten Antworten. Eine KI, die du bittest, dir dort zuzuhören, bekommt deine Nachrichten sofort.
-- Die Werkzeuge sind in Gruppen geordnet: 121 Werkzeuge in 20 Gruppen (Szene, Inspector, Skript, Animation, Tilemap, Oberfläche, 3D, Shader, Audio, Export, Spiel spielen ...). Die KI schaltet nur die Gruppen ein, die sie braucht.
+- Die Werkzeuge sind in Gruppen geordnet: 127 Werkzeuge in 20 Gruppen (Szene, Inspector, Skript, Animation, Tilemap, Oberfläche, 3D, Shader, Audio, Export, Spiel spielen ...). Die KI schaltet nur die Gruppen ein, die sie braucht.
 
 ## Berechtigungsmodi
 

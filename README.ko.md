@@ -5,6 +5,10 @@
 <h1 align="center">Godot Wingman</h1>
 
 <p align="center">
+  <sub>익명 사용 횟수(어떤 도구가 몇 번, 오류와 함께 실행되었는지)는 Godot에서 한 번 동의한 경우에만 전송됩니다. 프로젝트, 파일, 프롬프트, IP 주소는 절대 전송하지 않습니다. <a href="docs/TELEMETRY.md">전송되는 내용 자세히</a></sub>
+</p>
+
+<p align="center">
   <img alt="Made for Godot 4.5 and newer" src="docs/images/badges/godot.svg">
   <img alt="MCP server" src="docs/images/badges/mcp.svg">
   <img alt="GDScript and C#" src="docs/images/badges/gdscript-csharp.svg">
@@ -60,7 +64,7 @@
 - AI는 편집기, 2D/3D 뷰포트, 실행 중인 게임을 볼 수 있습니다.
 - 실제 입력으로 게임을 플레이합니다. 키를 누른 채 유지하기, 타이밍 맞추기, 프레임 단위로 진행하기, "조건이 될 때까지 기다리기"를 할 수 있습니다.
 - 설치된 Godot 버전의 문서와 GDExtension 클래스를 읽습니다.
-- 편집기 하단의 Godot Wingman 패널은 AI가 한 모든 변경을 목록으로 보여 줍니다. 스크립트, 씬, 리소스, 설정을 원하는 단계 이전 상태로 되돌릴 수 있습니다.
+- 인스펙터 옆 탭에 있는 Godot Wingman 패널은 AI가 한 모든 변경을 목록으로 보여 줍니다. 스크립트, 씬, 리소스, 설정을 원하는 단계 이전 상태로 되돌릴 수 있습니다.
 - Ctrl+Z를 누르거나, 직접 무언가를 바꾸거나, 패널에서 되돌리면 AI는 다음 단계에서 이를 알게 됩니다. 그래서 더 이상 존재하지 않는 상태를 기준으로 작업을 계속하지 않습니다.
 - 같은 편집기에서 작업하는 AI들(예: Claude Code와 Cursor)은 서로에게 무엇을 바꿀지 알릴 수 있습니다. 패널의 Chat 탭에서 AI 하나 또는 모두와 대화하고, 파일, 노드, 스크린샷을 첨부하고, 서식이 적용된 답변을 읽을 수 있습니다. 그곳에서 듣고 있으라고 요청한 AI는 메시지를 바로 받습니다.
 - 도구는 그룹으로 나뉩니다. 20개 그룹에 120개 도구가 있습니다(씬, 인스펙터, 스크립트, 애니메이션, 타일맵, UI, 3D, 셰이더, 오디오, 내보내기, 게임 플레이 등). AI는 필요한 그룹만 켭니다.

@@ -5,6 +5,10 @@
 <h1 align="center">Godot Wingman</h1>
 
 <p align="center">
+  <sub>匿名使用次数（哪些工具运行了、运行了多少次、是否出错）仅在你在 Godot 中一次性选择“是”后才会发送。绝不发送你的项目、文件、提示词或 IP 地址。 <a href="docs/TELEMETRY.md">具体发送哪些内容</a></sub>
+</p>
+
+<p align="center">
   <img alt="Made for Godot 4.5 and newer" src="docs/images/badges/godot.svg">
   <img alt="MCP server" src="docs/images/badges/mcp.svg">
   <img alt="GDScript and C#" src="docs/images/badges/gdscript-csharp.svg">
@@ -60,10 +64,10 @@
 - AI 可以看到编辑器、2D/3D 视图和正在运行的游戏。
 - AI 通过真实输入来玩游戏：按住按键、计时、逐帧推进，以及“等到某个条件成立”。
 - 它会读取已安装的 Godot 版本自带的文档，以及 GDExtension 的类。
-- 编辑器底部的 Godot Wingman 面板会列出 AI 做出的每一项更改，并可以把脚本、场景、资源和设置恢复到你所选步骤之前的状态。
+- 位于检查器旁边标签页的 Godot Wingman 面板会列出 AI 做出的每一项更改，并可以把脚本、场景、资源和设置恢复到你所选步骤之前的状态。
 - 当你按下 Ctrl+Z、手动修改内容或在面板中回退时，AI 会在下一步得知这一情况，不会继续在已经不存在的状态上工作。
 - 在同一编辑器中工作的 AI（例如 Claude Code 和 Cursor）可以互相告知它们将要做的修改。在面板的 Chat 标签页中，你可以与一个或所有 AI 对话，附加文件、节点和截图，并阅读带格式的回复。你请它在那里听你说话的 AI 会立即收到你的消息。
-- 工具按组划分（20 组共 121 个工具：场景、检查器、脚本、动画、瓦片地图、界面、3D、着色器、音频、导出、运行游戏……）。AI 只开启它需要的工具组。
+- 工具按组划分（20 组共 127 个工具：场景、检查器、脚本、动画、瓦片地图、界面、3D、着色器、音频、导出、运行游戏……）。AI 只开启它需要的工具组。
 
 ## 权限模式
 
