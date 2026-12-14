@@ -1,0 +1,11 @@
+name = "wingman-stats"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# The address the program sends to (see DEFAULT_TELEMETRY_URL in server/src/telemetry/telemetry.ts).
+# Needs the albis.dev domain to be on this Cloudflare account.
+routes = [{ pattern = "wingman-stats.albis.dev", custom_domain = true }]
+
+[[analytics_engine_datasets]]
+binding = "USAGE"
+dataset = "wingman_usage"
