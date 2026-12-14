@@ -54,3 +54,57 @@ describe.skipIf(!isLive)("real backends", () => {
     }, 180_000);
   }
 });
+
+describe.skipIf(!isLive)("harness host program", () => {
+  test("talks to OpenCode over standard input and output", async () => {
+    const host = Bun.spawn(["bun", serverEntryPoint, "harness-host"], {
+      stdin: "pipe",
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    const send = (message: unknown) => {
+      host.stdin.write(`${JSON.stringify(message)}\n`);
+      host.stdin.flush();
+    };
+    send({ type: "hello" });
+    send({
+      type: "start",
+      conversationId: "c1",
+      backend: "opencode",
+      projectPath: join(import.meta.dir, "..", "..", "test-project"),
+      model: "opencode/deepseek-v4.1-flash-free",
+    });
+    send({
+      type: "send",
+      conversationId: "c1",
+      text: "Call the get_status tool of the godot_wingman MCP server and quote its first line exactly. Do nothing else.",
+    });
+
+    const messages: Array<{ type: string; event?: { kind: string; text?: string } }> = [];
+    const decoder = new TextDecoder();
+    let pendingText = "";
+    const reader = host.stdout.getReader();
+    const deadline = Date.now() + 120_000;
+    let isFinished = false;
+    while (!isFinished && Date.now() < deadline) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      pendingText += decoder.decode(value);
+      for (const line of pendingText.split("\n").slice(0, -1)) {
+        const message = JSON.parse(line);
+        messages.push(message);
+        isFinished ||= message.event?.kind === "turn_finished" || message.event?.kind === "error";
+      }
+      pendingText = pendingText.slice(pendingText.lastIndexOf("\n") + 1);
+    }
+    host.stdin.end();
+    await host.exited;
+
+    expect(messages[0]).toEqual({ type: "ready", protocol: 1 });
+    expect(messages.some((message) => message.event?.kind === "error")).toBe(false);
+    const answer = messages
+      .flatMap((message) => (message.event?.kind === "text" ? [message.event.text] : []))
+      .join(" ");
+    expect(answer).toContain("Godot Wingman");
+  }, 180_000);
+});

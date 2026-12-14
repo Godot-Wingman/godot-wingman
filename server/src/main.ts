@@ -25,6 +25,7 @@ import { describeInstallOutcome, getBundledAddonVersion, installAddon } from "./
 import { parseBilling, readBilling } from "./billing.ts";
 import { readEditorRegistrations } from "./godot/editor-registry.ts";
 import { describeExecutable, findGodotExecutables } from "./godot/find-godot-executable.ts";
+import { HarnessHost } from "./harness/harness-host.ts";
 import { getInstallationKind, getServerLaunchCommand, recordInstallation } from "./installation.ts";
 import { createMcpServer } from "./mcp/create-mcp-server.ts";
 import { parseImagesOption } from "./mcp/images-option.ts";
@@ -110,6 +111,10 @@ async function main(): Promise<void> {
       projectPath: options.project ? resolve(options.project) : undefined,
       printJson: options.json === true,
     });
+    return;
+  }
+  if (command === "harness-host") {
+    await runHarnessHostCommand();
     return;
   }
   if (command === "billing") {
@@ -285,6 +290,35 @@ async function runSetupCommand(options: SetupCommandOptions = {}): Promise<void>
   console.log(
     '\nRestart the AI apps that were changed. Then ask the AI: "Create a new Godot game in C:/games/my-game".',
   );
+}
+
+/**
+ * Started by the Godot addon (never by hand): talks to the AI backends for the person in the panel.
+ * See harness/harness-host.ts for the messages.
+ */
+async function runHarnessHostCommand(): Promise<void> {
+  const scriptPath = process.argv[1];
+  const isRunFromSource = scriptPath !== undefined && /\.[cm]?[jt]s$/.test(scriptPath);
+  const host = new HarnessHost(
+    (line) => process.stdout.write(`${line}\n`),
+    (projectPath) => [process.execPath, ...(isRunFromSource ? [scriptPath] : []), "--project", projectPath],
+  );
+  let pendingText = "";
+  process.stdin.setEncoding("utf8");
+  process.stdin.on("data", (chunk: string) => {
+    pendingText += chunk;
+    let newlineIndex = pendingText.indexOf("\n");
+    while (newlineIndex >= 0) {
+      const line = pendingText.slice(0, newlineIndex).trim();
+      pendingText = pendingText.slice(newlineIndex + 1);
+      if (line !== "") {
+        host.handleLine(line);
+      }
+      newlineIndex = pendingText.indexOf("\n");
+    }
+  });
+  await new Promise<void>((resolveEnd) => process.stdin.on("end", resolveEnd));
+  host.shutDown();
 }
 
 async function runBillingCommand(choice: string | undefined): Promise<void> {
