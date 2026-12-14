@@ -26,13 +26,18 @@ function createHostWithFakeBackend() {
       stop: () => calls.push("stop"),
     } satisfies HarnessConversation;
   };
+  let shutdownRequested = false;
   const host = new HarnessHost(
     (line) => output.push(JSON.parse(line)),
     (projectPath) => ["godot-wingman", "--project", projectPath],
     startConversation,
+    () => {
+      shutdownRequested = true;
+    },
   );
   return {
     host,
+    wasShutdownRequested: () => shutdownRequested,
     output,
     calls,
     emit: (event: HarnessEvent) => emitEvent(event),
@@ -72,6 +77,14 @@ describe("harness host", () => {
     host.handleLine('{"type":"start","conversationId":"c1","backend":"nope","projectPath":"x"}');
     host.handleLine('{"type":"dance"}');
     expect(output.map((message) => message.type)).toEqual(["problem", "problem", "problem"]);
+  });
+
+  test("a shutdown command stops every conversation and ends the program", () => {
+    const { host, calls, wasShutdownRequested } = createHostWithFakeBackend();
+    host.handleLine('{"type":"start","conversationId":"a","backend":"claude","projectPath":"x"}');
+    host.handleLine('{"type":"shutdown"}');
+    expect(calls).toEqual(["start claude", "stop"]);
+    expect(wasShutdownRequested()).toBe(true);
   });
 
   test("shutting down stops every conversation", () => {

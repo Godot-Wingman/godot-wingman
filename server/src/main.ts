@@ -302,6 +302,8 @@ async function runHarnessHostCommand(): Promise<void> {
   const host = new HarnessHost(
     (line) => process.stdout.write(`${line}\n`),
     (projectPath) => [process.execPath, ...(isRunFromSource ? [scriptPath] : []), "--project", projectPath],
+    undefined,
+    () => process.exit(0),
   );
   let pendingText = "";
   process.stdin.setEncoding("utf8");

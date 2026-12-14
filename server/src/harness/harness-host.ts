@@ -10,12 +10,13 @@
  *                   {"type":"send","conversationId":"c1","text":"..."}
  *                   {"type":"permission","conversationId":"c1","requestId":"...","allowed":true}
  *                   {"type":"stop","conversationId":"c1"}   (stops the AI and forgets the conversation)
+ *                   {"type":"shutdown"}                     (stops every conversation and ends the host)
  *
  *   host -> addon   {"type":"ready","protocol":1}
  *                   {"type":"event","conversationId":"c1","event":{...HarnessEvent}}
  *                   {"type":"problem","conversationId":"c1","message":"..."}  (a command was wrong)
  *
- * Closing the host's input stops every conversation and ends the host, so a crashed editor
+ * Closing the host's input also stops every conversation and ends the host, so a crashed editor
  * never leaves AI programs running.
  */
 import { startHarnessConversation } from "./harness-conversations.ts";
@@ -44,6 +45,8 @@ export class HarnessHost {
     /** How the AI backends start the Wingman MCP server for a project. */
     private readonly buildServerCommand: (projectPath: string) => string[],
     private readonly startConversation: StartConversation = startHarnessConversation,
+    /** Called after a shutdown command, to end the program. */
+    private readonly onShutdownRequested: () => void = () => {},
   ) {}
 
   /** Handles one line the addon sent. */
@@ -64,6 +67,10 @@ export class HarnessHost {
     switch (command.type) {
       case "hello":
         this.write({ type: "ready", protocol: HARNESS_HOST_PROTOCOL });
+        return;
+      case "shutdown":
+        this.shutDown();
+        this.onShutdownRequested();
         return;
       case "start":
         this.start(conversationId, command);

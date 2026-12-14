@@ -80,7 +80,7 @@ describe.skipIf(!isLive)("harness host program", () => {
       text: "Call the get_status tool of the godot_wingman MCP server and quote its first line exactly. Do nothing else.",
     });
 
-    const messages: Array<{ type: string; event?: { kind: string; text?: string } }> = [];
+    const messages: Array<{ type: string; protocol?: number; event?: { kind: string; text?: string } }> = [];
     const decoder = new TextDecoder();
     let pendingText = "";
     const reader = host.stdout.getReader();
