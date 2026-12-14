@@ -1,0 +1,60 @@
+/**
+ * The common language of every AI backend of the Godot Wingman harness.
+ *
+ * A backend (Claude Code, Codex, OpenCode) is a program on the person's computer that talks to
+ * a model and runs tools. Each one prints its own kind of events; a parser turns them into
+ * the HarnessEvent values below, so the panel and the rest of Wingman never need to know which
+ * backend is behind a conversation.
+ */
+
+export type HarnessBackendName = "claude" | "codex" | "opencode";
+
+export type HarnessEvent =
+  /** The backend named the conversation; keep the id to continue it later. */
+  | { kind: "session_started"; sessionId: string }
+  /** A piece of the AI's answer. */
+  | { kind: "text"; text: string }
+  /** The AI called a tool. */
+  | { kind: "tool_call"; toolName: string; status: "started" | "completed" | "failed" }
+  /** The backend asks the person whether a tool may run. Answer with HarnessConversation.answerPermission. */
+  | { kind: "permission_request"; requestId: string; toolName: string; toolInput: unknown }
+  /** The turn ended normally. */
+  | { kind: "turn_finished"; usage: HarnessUsage }
+  /** The turn ended with an error the person should see. */
+  | { kind: "error"; message: string };
+
+export interface HarnessUsage {
+  inputTokens: number | null;
+  outputTokens: number | null;
+  /** In US dollars when the backend reports it (list price, not what a subscription costs). */
+  costInDollars: number | null;
+}
+
+export const EMPTY_USAGE: HarnessUsage = { inputTokens: null, outputTokens: null, costInDollars: null };
+
+/** Lines of JSON text in, events out. One parser object per running backend process. */
+export interface HarnessEventParser {
+  parseLine(line: string): HarnessEvent[];
+}
+
+/** What a backend needs to start. */
+export interface HarnessConversationOptions {
+  /** Folder of the Godot project; the backend runs there. */
+  projectPath: string;
+  /** Continue an earlier conversation. */
+  sessionId?: string;
+  /** Backend specific model name, for example "opencode/deepseek-v4.1-flash-free". */
+  model?: string;
+  /** How to start the Wingman MCP server that gives the AI the Godot tools. */
+  wingmanServerCommand: string[];
+}
+
+export interface HarnessConversation {
+  readonly backend: HarnessBackendName;
+  /** Sends the person's message; events arrive through onEvent until a turn_finished or error event. */
+  sendMessage(text: string): void;
+  /** Answers a permission_request event. */
+  answerPermission(requestId: string, allowed: boolean): void;
+  /** Stops the current turn and everything the backend started. */
+  stop(): void;
+}
