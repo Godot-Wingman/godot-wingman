@@ -6,29 +6,54 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [0.5.0] - 2026-12-17
 
+**An AI built into Godot, and a new panel on the right side of the editor.**
+
+Updating? Update the program too: `godot-wingman update`.
+
+### Highlights
+
+- **Wingman AI: no AI app needed.** Open the new tab and type. It starts with a free model and no account, or uses your own API key.
+- **A panel that sits next to the Inspector.** Three tabs: My apps, Wingman AI and Changes.
+- **127 tools.** New ones for cameras, GridMaps, particles and navigation.
+- **Usage counts only if you say yes.** Off until then.
+
 ### Added
 
-- **Wingman AI**, an AI built into the panel, for people who do not have an AI app. It runs on [OpenCode](https://opencode.ai) (open source). It starts with a free model and needs no account; you can switch models or use your own API key (OpenRouter, Anthropic, OpenAI or Google), which stays on your computer and never goes into the project. If OpenCode is not on your computer, **Download and start** fetches version 1.19.6 from OpenCode's GitHub releases and checks it against a fixed checksum first. Wingman AI shows each step it takes, has the same Full access, Ask first and Read-only modes as other AIs, and uses only Godot Wingman's tools and OpenCode's own, not the tool servers in your OpenCode settings. It needs version 0.5.0 of the program (`godot-wingman update`).
-- The addon now tells the server which message protocol it speaks and which optional features it has (`bridge_protocol`, `capabilities` in the registry file). `get_status` says when an addon is older, and asks for a Godot Wingman update when the addon is too new for the server; `godot-wingman doctor` lists both. An addon that does not report them (before 0.5.0) counts as the legacy protocol.
-- **How you pay for your AI.** `godot-wingman billing api` or `godot-wingman billing subscription` (also `GODOT_WINGMAN_BILLING`). With a subscription (the default) AIs keep listening to the Godot chat after every task. With an API key every turn costs money, so AIs listen only when you ask them to, and stop by themselves after about 15 quiet minutes. A setting in the panel will follow.
-- Four tools in the `3d` toolset: `setup_camera` (a 2D follow or fixed camera with zoom, smoothing and limits, or a 3D third-person, top-down or side-view camera), `add_gridmap` (a GridMap with a MeshLibrary of coloured primitives, filled with boxes of cells), `add_particles` (a ready-made fire, smoke, sparks, rain, snow, dust or explosion as GPUParticles3D or 2D, with material, colour and amount, one undo step) and `bake_navigation` (bakes a NavigationRegion3D from the meshes and collision under it, or a NavigationRegion2D from an outline, and reports how many polygons it made). 127 tools in 20 toolsets.
-- Optional anonymous usage counts, **off until you say yes**. The addon asks once with a window (closing it counts as No). If you agree, the MCP server sends the version, operating system, Godot version, the AI app's name and, per tool, how often it ran and failed to a small Cloudflare Worker (`wingman-stats.albis.dev`, code in `telemetry-worker/`). Never project names, paths, prompts, content or your IP address. Switch it on or off in the panel's settings, under Privacy, or with `godot-wingman telemetry on|off`; `GODOT_WINGMAN_NO_TELEMETRY=1` or `DO_NOT_TRACK=1` always wins. Details: `docs/TELEMETRY.md`.
+- **Wingman AI**, built into the panel:
+  - Runs on [OpenCode](https://opencode.ai) (open source). If it is not on your computer, **Download and start** fetches version 1.19.6 from OpenCode's GitHub releases and checks it against a fixed checksum.
+  - Switch models, or use your own OpenRouter, Anthropic, OpenAI or Google key. The key stays on your computer and never goes into the project.
+  - Shows each step it takes, with the same Full access, Ask first and Read-only modes as other AIs.
+  - Uses only Godot Wingman's tools and OpenCode's own, not the tool servers in your OpenCode settings.
+- **Four new tools** in the `3d` toolset:
+  - `setup_camera`: a 2D follow or fixed camera, or a 3D third-person, top-down or side view.
+  - `add_gridmap`: a GridMap of colored blocks, filled with boxes of cells.
+  - `add_particles`: fire, smoke, sparks, rain, snow, dust or an explosion, undone in one step.
+  - `bake_navigation`: bakes a 2D or 3D navigation region and reports the polygon count.
+- **Say how you pay for your AI** with `godot-wingman billing api` or `billing subscription`. With an API key, AIs listen to the Godot chat only when you ask them to, and stop after about 15 quiet minutes.
+- **Anonymous usage counts, off until you say yes:** version, operating system, Godot version, AI app name, and how often each tool ran and failed. Never project names, paths, prompts, content or your IP address. Turn it on or off under Privacy in the panel. [What is sent](docs/TELEMETRY.md)
 
 ### Changed
 
-- The first time the addon runs on a computer, the Wingman tab is brought to the front. The right dock already holds Inspector, Signals and Groups, so a new tab used to hide behind the arrows of its tab bar and people did not find the panel. After that the editor remembers which tab you chose.
-- AIs now keep listening after they finish a task: `wait_for_person_message` waits 45 seconds per call by default (it was 280, which several AI apps cut off after about a minute) and the server instructions tell the AI to call it again until the person says stop. A message typed in the panel then reaches an idle AI, as long as the AI follows the instruction.
-- The Godot Wingman panel moved from the bottom panel to the right dock, as a tab next to the Inspector. It has three tabs, **My apps**, **Wingman AI** and **Changes**, and a gear that opens a settings window: your AI apps (name, mode, pictures), Wingman AI (model, API key) and privacy. If the panel is too narrow for you, drag the edge of the right column.
-- **My apps** has one chip per connected AI app; **Everyone** writes to all of them at once. A question from an app that needs your OK is shown above the chat with Allow and Deny. The old "To" buttons and the left column are gone.
+- The panel moved from the bottom of the editor to the right dock. A gear opens the settings: your AI apps, Wingman AI and privacy.
+- **My apps** has one chip per connected AI, and **Everyone** writes to all of them. Questions that need your OK appear above the chat with Allow and Deny.
+- AIs keep listening after a task, so a message typed in the panel reaches an idle AI, if the AI follows that instruction.
+- On first use, the Wingman tab is brought to the front so you can find it.
 
 ### Fixed
 
-- Godot 4.8: setting a property that takes several resource classes now works. Godot 4.8 lists every class such a property accepts (a collision shape, a mesh), and the addon only took the first one, so for example `CircleShape2D` was refused. The same mistake refused a `ShaderMaterial` on a 2D node in older versions.
-- Chat messages are no longer thrown away when the chat grows past 200 messages: older ones are appended to `.godot/godot_wingman/chat-history.jsonl`, and only the person deletes them.
-- `.godot/godot_wingman/activity.log` no longer records what an AI sent to a tool (scripts, node names) or what came back. It keeps the time, the AI, the tool and how it ended. The panel still shows the details while the editor is open.
-- On Linux and macOS the editor registry file (it holds the connection token) and its folders are now readable by their owner only, the file is written atomically, and the token is compared in constant time.
-- Installing or launching with an older Godot Wingman no longer overwrites a newer addon in a project, and an addon folder that is a link (a junction or symbolic link, as addon developers use) is left alone. `install_addon` and `launch_editor` now say which of the two happened.
-- Updating the addon keeps files you changed or added in its folder. A manifest under `.godot/godot_wingman` records what the addon wrote; projects installed before this get a manifest on the first update.
+- Godot 4.8: properties that accept several resource types (a collision shape, a mesh) can be set again. This also fixes `ShaderMaterial` on 2D nodes in older versions.
+- Long chats are no longer cut off: messages past 200 move to `.godot/godot_wingman/chat-history.jsonl`.
+- Updating the addon keeps the files you changed or added in its folder.
+- An older Godot Wingman no longer overwrites a newer addon, and a linked addon folder is left alone.
+
+### Security
+
+- `activity.log` records only the time, the AI, the tool and the result, no longer scripts or node names.
+- Linux and macOS: the file with the connection token is readable by its owner only.
+
+### For developers
+
+- The addon reports its message protocol and optional features (`bridge_protocol`, `capabilities`), so `get_status` and `godot-wingman doctor` can tell when the addon or the program is too old.
 
 ## [0.4.7] - 2026-12-11
 
