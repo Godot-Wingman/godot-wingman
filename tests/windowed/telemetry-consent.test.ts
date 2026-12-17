@@ -87,38 +87,31 @@ describe("telemetry question", () => {
     expect(stillOpen).toBe(false);
   }, 60_000);
 
-  test("the Settings menu shows the answer and changes it", async () => {
+  test("the settings window shows the answer and changes it", async () => {
     if (!editor) return;
-    const menuState = (): Promise<{ checked: boolean; disabled: boolean } | null> =>
+    const findBox = [
+      'var dock: Node = editor.get_base_control().find_child("Wingman", true, false)',
+      'for box in dock.find_children("*", "CheckBox", true, false):',
+      '\tif box.text == "Share anonymous usage counts":',
+      "\t\tvar window: Window = box.get_window()",
+      "\t\twindow.about_to_popup.emit()",
+    ];
+    const boxState = (): Promise<{ checked: boolean; disabled: boolean } | null> =>
       runInEditor(
         editor as TestEditor,
         [
-          'for button in editor.get_base_control().find_child("Wingman", true, false).find_children("*", "MenuButton", true, false):',
-          "\tvar popup: PopupMenu = button.get_popup()",
-          "\tfor index in popup.item_count:",
-          '\t\tif popup.get_item_text(index) == "Share anonymous usage counts":',
-          "\t\t\tpopup.about_to_popup.emit()",
-          '\t\t\treturn {"checked": popup.is_item_checked(index), "disabled": popup.is_item_disabled(index)}',
+          ...findBox,
+          '\t\treturn {"checked": box.button_pressed, "disabled": box.disabled}',
           "return null",
         ].join("\n"),
       );
     // The earlier test answered yes.
-    expect(await menuState()).toEqual({ checked: true, disabled: false });
-    await runInEditor(
-      editor,
-      [
-        'for button in editor.get_base_control().find_child("Wingman", true, false).find_children("*", "MenuButton", true, false):',
-        "\tvar popup: PopupMenu = button.get_popup()",
-        "\tfor index in popup.item_count:",
-        '\t\tif popup.get_item_text(index) == "Share anonymous usage counts":',
-        "\t\t\tpopup.index_pressed.emit(index)",
-        "return null",
-      ].join("\n"),
-    );
+    expect(await boxState()).toEqual({ checked: true, disabled: false });
+    await runInEditor(editor, [...findBox, "\t\tbox.button_pressed = false", "return null"].join("\n"));
     const saved = JSON.parse(await Bun.file(join(editor.homeDirectory, "telemetry.json")).text()) as {
       enabled?: boolean;
     };
     expect(saved.enabled).toBe(false);
-    expect(await menuState()).toEqual({ checked: false, disabled: false });
+    expect(await boxState()).toEqual({ checked: false, disabled: false });
   }, 60_000);
 });
