@@ -57,7 +57,10 @@ export function createMcpServer(options: CreateServerOptions): CreatedServer {
   );
 
   // The AI application introduces itself when it connects (MCP "initialize").
-  const getAiClientName = () => server.server.getClientVersion()?.name ?? "AI";
+  // Wingman AI (the panel's own AI) names itself through the environment: OpenCode would introduce
+  // itself as "opencode", like the person's own OpenCode.
+  const getAiClientName = () =>
+    process.env.GODOT_WINGMAN_APP_NAME || server.server.getClientVersion()?.name || "AI";
   const editors = new EditorManager(() => ({
     aiClient: getAiClientName(),
     permissionMode: options.permissionMode,

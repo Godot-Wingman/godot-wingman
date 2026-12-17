@@ -1,6 +1,7 @@
 /**
  * The three backends, each started the way its own program wants:
- * - OpenCode and Codex start one program per message and continue the conversation by its id.
+ * - OpenCode runs as a server (opencode-conversation.ts); it is the engine of Wingman AI.
+ * - Codex starts one program per message and continues the conversation by its id.
  * - Claude Code keeps one program running, so it keeps the conversation in memory and answers faster.
  * Nothing here limits what the AI may do: the person's own settings of each app stay in force.
  */
@@ -12,9 +13,9 @@ import type {
   HarnessEvent,
   HarnessEventParser,
 } from "./harness-types.ts";
+import { OpenCodeConversation } from "./opencode-conversation.ts";
 import { ClaudeEventParser } from "./parse-claude-events.ts";
 import { CodexEventParser } from "./parse-codex-events.ts";
-import { OpenCodeEventParser } from "./parse-opencode-events.ts";
 
 export type HarnessEventHandler = (event: HarnessEvent) => void;
 
@@ -35,7 +36,7 @@ export function startHarnessConversation(
 
 const MCP_SERVER_NAME = "godot_wingman";
 
-/** Shared by the backends that start one program per message. */
+/** For a backend that starts one program per message. */
 abstract class OneProgramPerMessageConversation implements HarnessConversation {
   abstract readonly backend: HarnessBackendName;
   protected sessionId: string | undefined;
@@ -90,37 +91,6 @@ abstract class OneProgramPerMessageConversation implements HarnessConversation {
 
   stop(): void {
     this.currentProcess?.kill();
-  }
-}
-
-class OpenCodeConversation extends OneProgramPerMessageConversation {
-  readonly backend = "opencode" as const;
-
-  protected buildCommand(text: string): string[] {
-    const command = ["opencode", "run", "--format", "json"];
-    if (this.options.model) {
-      command.push("-m", this.options.model);
-    }
-    if (this.sessionId) {
-      command.push("-s", this.sessionId);
-    }
-    if (this.options.fullAccess ?? true) {
-      command.push("--auto");
-    }
-    command.push(text);
-    return command;
-  }
-
-  protected buildEnvironment(): Record<string, string> {
-    return {
-      OPENCODE_CONFIG_CONTENT: JSON.stringify({
-        mcp: { [MCP_SERVER_NAME]: { type: "local", command: this.options.wingmanServerCommand } },
-      }),
-    };
-  }
-
-  protected createParser(): HarnessEventParser {
-    return new OpenCodeEventParser();
   }
 }
 

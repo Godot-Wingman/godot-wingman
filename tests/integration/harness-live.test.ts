@@ -55,6 +55,38 @@ describe.skipIf(!isLive)("real backends", () => {
   }
 });
 
+describe.skipIf(!isLive)("Wingman AI asks first", () => {
+  test("a shell command waits for the person, runs after a yes and the turn ends", async () => {
+    const events: HarnessEvent[] = [];
+    await new Promise<void>((resolve) => {
+      const conversation = startHarnessConversation(
+        "opencode",
+        {
+          projectPath: join(import.meta.dir, "..", "..", "test-project"),
+          wingmanServerCommand: ["bun", serverEntryPoint],
+          mode: "confirm",
+        },
+        (event) => {
+          events.push(event);
+          if (event.kind === "permission_request") {
+            conversation.answerPermission(event.requestId, true);
+          }
+          if (event.kind === "turn_finished" || event.kind === "error") {
+            conversation.stop();
+            resolve();
+          }
+        },
+      );
+      conversation.sendMessage(
+        "Run the shell command: git --version  and tell me the version number. Nothing else.",
+      );
+    });
+    expect(events.find((event) => event.kind === "error")).toBeUndefined();
+    expect(events.find((event) => event.kind === "permission_request")).toMatchObject({ toolName: "bash" });
+    expect(events.some((event) => event.kind === "tool_call" && event.status === "completed")).toBe(true);
+  }, 180_000);
+});
+
 describe.skipIf(!isLive)("harness host program", () => {
   test("talks to OpenCode over standard input and output", async () => {
     const host = Bun.spawn(["bun", serverEntryPoint, "harness-host"], {

@@ -2,42 +2,10 @@ import { describe, expect, test } from "bun:test";
 import type { HarnessEvent, HarnessEventParser } from "../../server/src/harness/harness-types.ts";
 import { ClaudeEventParser } from "../../server/src/harness/parse-claude-events.ts";
 import { CodexEventParser } from "../../server/src/harness/parse-codex-events.ts";
-import { OpenCodeEventParser } from "../../server/src/harness/parse-opencode-events.ts";
 
 function parseAll(parser: HarnessEventParser, lines: string[]): HarnessEvent[] {
   return lines.flatMap((line) => parser.parseLine(line));
 }
-
-describe("OpenCode events (lines copied from a real run)", () => {
-  test("a plain answer", () => {
-    const events = parseAll(new OpenCodeEventParser(), [
-      '{"type":"step_start","timestamp":1,"sessionID":"ses_d89b2a45","part":{"type":"step-start"}}',
-      '{"type":"text","timestamp":2,"sessionID":"ses_d89b2a45","part":{"type":"text","text":"ok"}}',
-      '{"type":"step_finish","timestamp":3,"sessionID":"ses_d89b2a45","part":{"type":"step-finish","reason":"stop","tokens":{"total":23640,"input":21845,"output":3},"cost":0}}',
-    ]);
-    expect(events).toEqual([
-      { kind: "session_started", sessionId: "ses_d89b2a45" },
-      { kind: "text", text: "ok" },
-      { kind: "turn_finished", usage: { inputTokens: 21845, outputTokens: 3, costInDollars: 0 } },
-    ]);
-  });
-
-  test("a tool call does not end the turn", () => {
-    const events = parseAll(new OpenCodeEventParser(), [
-      '{"type":"tool_use","sessionID":"s","part":{"type":"tool","tool":"wingman_test_get_status","state":{"status":"completed"}}}',
-      '{"type":"step_finish","sessionID":"s","part":{"type":"step-finish","reason":"tool-calls","tokens":{"input":1,"output":1}}}',
-    ]);
-    expect(events.map((event) => event.kind)).toEqual(["session_started", "tool_call"]);
-  });
-
-  test("ignores lines that are not JSON and reports errors", () => {
-    const parser = new OpenCodeEventParser();
-    expect(parser.parseLine("not json")).toEqual([]);
-    expect(
-      parser.parseLine('{"type":"error","error":{"name":"APIError","data":{"message":"no key"}}}'),
-    ).toEqual([{ kind: "error", message: "no key" }]);
-  });
-});
 
 describe("Codex events (lines copied from a real run)", () => {
   test("a plain answer", () => {

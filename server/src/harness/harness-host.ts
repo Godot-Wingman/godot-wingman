@@ -6,14 +6,19 @@
  *
  *   addon -> host   {"type":"hello"}
  *                   {"type":"start","conversationId":"c1","backend":"claude","projectPath":"...",
- *                    "model":"...","sessionId":"..."}        (model and sessionId are optional)
+ *                    "model":"...","sessionId":"...","mode":"full",
+ *                    "environment":{"NAME":"value"}}         (everything after projectPath is optional)
  *                   {"type":"send","conversationId":"c1","text":"..."}
- *                   {"type":"permission","conversationId":"c1","requestId":"...","allowed":true}
+ *                   {"type":"permission","conversationId":"c1","requestId":"...","allowed":true,"always":false}
+ *                   {"type":"mode","conversationId":"c1","mode":"confirm"}
+ *                   {"type":"abort","conversationId":"c1"}  (stops the answer, keeps the conversation)
+ *                   {"type":"models","conversationId":"c1"}
  *                   {"type":"stop","conversationId":"c1"}   (stops the AI and forgets the conversation)
  *                   {"type":"shutdown"}                     (stops every conversation and ends the host)
  *
  *   host -> addon   {"type":"ready","protocol":1}
  *                   {"type":"event","conversationId":"c1","event":{...HarnessEvent}}
+ *                   {"type":"models","conversationId":"c1","models":[{...HarnessModel}]}
  *                   {"type":"problem","conversationId":"c1","message":"..."}  (a command was wrong)
  *
  * Closing the host's input also stops every conversation and ends the host, so a crashed editor
@@ -25,17 +30,30 @@ import type {
   HarnessConversation,
   HarnessConversationOptions,
   HarnessEvent,
+  HarnessPermissionMode,
 } from "./harness-types.ts";
 
 export const HARNESS_HOST_PROTOCOL = 1;
 
 const BACKEND_NAMES: readonly string[] = ["claude", "codex", "opencode"];
+const PERMISSION_MODES: readonly unknown[] = ["full", "confirm", "read-only"];
 
 export type StartConversation = (
   backend: HarnessBackendName,
   options: HarnessConversationOptions,
   onEvent: (event: HarnessEvent) => void,
 ) => HarnessConversation;
+
+/** Only the text values of an object; undefined when there is nothing. */
+function stringValues(value: unknown): Record<string, string> | undefined {
+  if (typeof value !== "object" || value === null) {
+    return undefined;
+  }
+  const entries = Object.entries(value).filter(
+    (entry): entry is [string, string] => typeof entry[1] === "string",
+  );
+  return entries.length === 0 ? undefined : Object.fromEntries(entries);
+}
 
 export class HarnessHost {
   private readonly conversations = new Map<string, HarnessConversation>();
@@ -87,8 +105,28 @@ export class HarnessHost {
       case "permission": {
         const conversation = this.find(conversationId);
         if (conversation && typeof command.requestId === "string") {
-          conversation.answerPermission(command.requestId, command.allowed === true);
+          conversation.answerPermission(command.requestId, command.allowed === true, command.always === true);
         }
+        return;
+      }
+      case "mode": {
+        const conversation = this.find(conversationId);
+        if (conversation && PERMISSION_MODES.includes(command.mode)) {
+          conversation.setMode?.(command.mode as HarnessPermissionMode);
+        } else if (conversation) {
+          this.reportProblem(conversationId, "mode must be full, confirm or read-only.");
+        }
+        return;
+      }
+      case "abort":
+        this.find(conversationId)?.abort?.();
+        return;
+      case "models": {
+        const conversation = this.find(conversationId);
+        void conversation?.listModels?.().then(
+          (models) => this.write({ type: "models", conversationId, models }),
+          (error: unknown) => this.reportProblem(conversationId, String(error)),
+        );
         return;
       }
       case "stop": {
@@ -130,6 +168,8 @@ export class HarnessHost {
           projectPath: command.projectPath,
           model: typeof command.model === "string" ? command.model : undefined,
           sessionId: typeof command.sessionId === "string" ? command.sessionId : undefined,
+          mode: PERMISSION_MODES.includes(command.mode) ? (command.mode as HarnessPermissionMode) : undefined,
+          environment: stringValues(command.environment),
           wingmanServerCommand: this.buildServerCommand(command.projectPath),
         },
         (event) => this.write({ type: "event", conversationId, event }),
