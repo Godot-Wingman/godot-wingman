@@ -20,6 +20,11 @@ p.lead{font-size:21px;line-height:1.55;color:var(--muted);margin-top:18px;max-wi
 .chip b{color:var(--blue-light);font-weight:600}
 .shot{margin-top:30px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--surface)}
 .shot img{display:block;width:100%}
+.panels{display:flex;justify-content:center;gap:24px;margin-top:30px}
+.panel{width:440px;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--surface)}
+.panel img{display:block;width:440px}
+.panel figcaption{font-size:16px;color:var(--muted);text-align:center;padding:12px;border-top:1px solid var(--line-strong)}
+.part{overflow:hidden}
 .num{font-family:"JetBrains Mono",monospace;color:var(--faint);font-size:16px}
 .cta{display:flex;align-items:center;gap:30px;padding:34px 40px;border:1px solid var(--line-strong);border-radius:16px;background:linear-gradient(160deg,#1b2230,#111620)}
 .cta .stars{font-size:34px;letter-spacing:6px;color:#f2c14e;font-family:system-ui}
@@ -38,18 +43,20 @@ p.lead{font-size:21px;line-height:1.55;color:var(--muted);margin-top:18px;max-wi
 <div class="eyebrow"><svg><use href="#mark"/></svg>Godot Wingman</div>
 <h1>Let your AI use the Godot editor. <span>It builds, plays and fixes your game.</span></h1>
 <p class="lead">Claude, Codex, Cursor, Windsurf or GitHub Copilot works in your open editor, in front of you. You watch every change and can undo any step.</p>
-<div class="chips"><span class="chip"><b>Free</b> and open source</span><span class="chip">Runs on <b>your computer</b></span><span class="chip">No account, <b>no telemetry</b></span><span class="chip">Godot <b>4.5+</b></span></div>
+<div class="chips"><span class="chip"><b>Free</b> and open source</span><span class="chip">Runs on <b>your computer</b></span><span class="chip">Usage counts <b>only if you say yes</b></span><span class="chip">Godot <b>4.5+</b></span></div>
 </section>
 
 <section class="card" id="chat"><canvas class="bg"></canvas>
 <div class="num">01</div><h2>Talk to your AI <span>without leaving Godot.</span></h2>
-<p class="lead">Write to one AI or to all of them. Drag in files, nodes or a screenshot of the editor.</p>
-<div class="shot"><img src="crop_chat.png"></div></section>
+<p class="lead">Write to the AI app you already use, or to Wingman AI, built into the panel, with a free model.</p>
+<div class="panels"><figure class="panel"><img src="crop_chat.png"><figcaption>Your AI app</figcaption></figure>
+<figure class="panel"><img src="crop_ai.png"><figcaption>Wingman AI, nothing else to install first</figcaption></figure></div></section>
 
 <section class="card" id="changes"><canvas class="bg"></canvas>
 <div class="num">02</div><h2>Every change in one list. <span>Ctrl+Z still works.</span></h2>
 <p class="lead">See what each AI changed and take the project back to any step with one click. Choose per AI: do everything, ask first, or only look.</p>
-<div class="shot"><img src="crop_changes.png"></div></section>
+<div class="panels"><div class="panel"><div class="part" style="height:300px"><img src="crop_changes.png"></div>
+<div class="part" style="height:55px"><img src="crop_changes.png" style="margin-top:-805px"></div></div></div></section>
 
 <section class="card" id="connect"><canvas class="bg"></canvas>
 <div class="num">03</div><h2>Connect your AI app <span>with one click.</span></h2>
@@ -66,5 +73,5 @@ const id=location.hash.slice(1)||'hero';document.getElementById(id).classList.ad
 // The landing page's contour backdrop, drawn faintly.
 function createNoise(seed){const p=[];let s=seed;for(let i=0;i<256;i++){s=(s*16807)%2147483647;p.push(s/2147483647)}const v=(x,y)=>p[((x*57+y*131)%256+256)%256];const f=t=>t*t*(3-2*t);return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=f(x-xi),yf=f(y-yi);const a=v(xi,yi),b=v(xi+1,yi),c=v(xi,yi+1),d=v(xi+1,yi+1);return a+(b-a)*xf+(c-a)*yf+(a-b-c+d)*xf*yf}}
 document.querySelectorAll('.card.on canvas.bg').forEach(canvas=>{const card=canvas.parentElement;const w=card.offsetWidth,h=card.offsetHeight;const scale=2;canvas.width=w*scale;canvas.height=h*scale;canvas.style.width=w+'px';canvas.style.height=h+'px';const g=canvas.getContext('2d');g.scale(scale,scale);const noise=createNoise(11);const height=(x,y)=>noise(x/150,y/150)*0.7+noise(x/60+9,y/60+4)*0.3;const step=6;let index=0;for(let level=0.2;level<0.85;level+=0.045,index++){g.strokeStyle=index%5===0?'rgba(125,184,230,0.13)':'rgba(125,184,230,0.06)';g.lineWidth=1;g.beginPath();for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){const a=height(x,y),b=height(x+step,y),c=height(x+step,y+step),d=height(x,y+step);const pts=[];const edge=(v1,v2,x1,y1,x2,y2)=>{if((v1<level)!==(v2<level)){const t=(level-v1)/(v2-v1);pts.push([x1+(x2-x1)*t,y1+(y2-y1)*t])}};edge(a,b,x,y,x+step,y);edge(b,c,x+step,y,x+step,y+step);edge(c,d,x+step,y+step,x,y+step);edge(d,a,x,y+step,x,y);for(let i=0;i+1<pts.length;i+=2){g.moveTo(pts[i][0],pts[i][1]);g.lineTo(pts[i+1][0],pts[i+1][1])}}g.stroke()}});
-document.title=String(document.getElementById(id).offsetHeight);
+addEventListener('load',()=>{document.title=String(document.getElementById(id).offsetHeight)});
 </script></body></html>

@@ -20,6 +20,10 @@ No new subscription, no account, usage counts only if you say yes. It runs on yo
 
 ![Every change in one list, Ctrl+Z still works](https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/docs/asset-store/description/changes.png)
 
+## No AI app? Wingman AI is built in
+
+The **Wingman AI** tab is an AI inside the panel. It starts with a free model that needs no account, or uses your own API key. It shows every step it takes and can ask before each change.
+
 ## It plays your game
 
 The AI can run your game, press real keys and click the mouse, take screenshots and read the errors, then fix what it finds.
@@ -56,7 +60,8 @@ The AI can run your game, press real keys and click the mouse, take screenshots 
 ## Good to know
 
 - **Price:** free and open source (AGPL-3.0). Your AI app has its own price, as before.
-- **Privacy:** Godot Wingman sends nothing anywhere. Your AI app talks to its own provider, as it always does.
+- **Privacy:** anonymous usage counts are sent only if you say yes. Your AI app talks to its own provider, as it always does; Wingman AI sends your messages to the provider of the model you pick.
+- **Downloads:** Wingman AI runs on [OpenCode](https://opencode.ai) (open source). If it is not on your computer, the panel downloads it from OpenCode's GitHub releases only when you press the button, and checks it first.
 - **Your games:** the add-on is an editor tool and is never included in exported games, so what you make is yours, under any license.
 - **Versions:** Godot 4.5 and newer, GDScript and C#.
 - **Questions or ideas:** write to [wingman@albis.dev](https://wingman.albis.dev/#contact) or open an issue on GitHub.
