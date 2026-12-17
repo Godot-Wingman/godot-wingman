@@ -41,9 +41,17 @@ var settings_texts := []
 for label in dock.find_children("*", "LineEdit", true, false):
 	settings_texts.append(label.text)
 var app_ids: Array = session.get_app_connection_ids()
+var window: Window = dock._settings_window
+var heights := []
+for page in 3:
+	window.open(page)
+	await editor.get_base_control().get_tree().process_frame
+	await editor.get_base_control().get_tree().process_frame
+	heights.append(window.size.y - window.min_size.y)
+window.hide()
 dock.queue_free()
 session.shut_down()
-return {"empty": empty, "with_app": with_app, "events": events, "names": settings_texts, "app_ids": app_ids}
+return {"empty": empty, "with_app": with_app, "events": events, "names": settings_texts, "app_ids": app_ids, "heights": heights}
 `;
 
 describe("the panel", () => {
@@ -52,7 +60,14 @@ describe("the panel", () => {
     const outcome = await editor.callTool("execute_editor_script", { code });
     expect(outcome.isError ? outcome.text : "").toBe("");
     const { result } = JSON.parse(outcome.texts[0] ?? "{}") as {
-      result: { empty: string[]; with_app: string[]; events: string[]; names: string[]; app_ids: number[] };
+      result: {
+        empty: string[];
+        with_app: string[];
+        events: string[];
+        names: string[];
+        app_ids: number[];
+        heights: number[];
+      };
     };
     expect(result.empty).toContain("Connect AI apps");
     expect(result.empty).not.toContain("Everyone");
@@ -61,6 +76,8 @@ describe("the panel", () => {
     expect(result.with_app).toContain("+ Connect");
     expect(result.with_app).not.toContain("Wingman AI");
     expect(result.app_ids).toEqual([901]);
+    // No settings page may stretch the window (wrapping text once made it three screens tall).
+    expect(result.heights).toEqual([0, 0, 0]);
     expect(result.names).toContain("Claude Code");
     expect(result.names).not.toContain("Wingman AI");
     expect(result.events.join("\n")).not.toContain("Wingman AI");
