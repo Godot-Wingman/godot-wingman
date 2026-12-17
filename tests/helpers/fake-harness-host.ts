@@ -14,6 +14,9 @@ function event(conversationId: string, content: Record<string, unknown>): void {
 }
 
 let startedWith = "";
+/** With "missing-engine" as an argument, OpenCode has to be downloaded first. */
+let isInstalled = !process.argv.includes("missing-engine");
+const engine = () => ({ type: "engine", installed: isInstalled, version: "1.19.6", downloadBytes: 81943749 });
 let pendingText = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk: string) => {
@@ -31,6 +34,14 @@ process.stdin.on("data", (chunk: string) => {
     switch (command.type) {
       case "hello":
         write({ type: "ready", protocol: 1 });
+        break;
+      case "engine":
+        write(engine());
+        break;
+      case "install_engine":
+        write({ type: "engine_progress", receivedBytes: 40, totalBytes: 80 });
+        isInstalled = true;
+        write(engine());
         break;
       case "start": {
         const environment = Object.keys((command.environment ?? {}) as object).join(",");

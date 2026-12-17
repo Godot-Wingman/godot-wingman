@@ -160,4 +160,44 @@ return outcome
     const logs = await editor.callTool("get_logs", { levels: ["error", "script_error"] });
     expect(logs.text).not.toContain("addons/godot_wingman");
   }, 90_000);
+
+  test("Start downloads OpenCode first when it is not on the computer", async () => {
+    if (!editor) return;
+    const downloadCode = `
+var dock_script := load("res://addons/godot_wingman/ui/wingman_dock.gd")
+var session_script := load("res://addons/godot_wingman/session/wingman_session.gd")
+DirAccess.remove_absolute("res://.godot/godot_wingman/wingman_ai.json")
+var session = session_script.new(editor.get_base_control().get_tree(), "res://addons/godot_wingman")
+var dock = dock_script.new(session, "0.0.0")
+editor.get_base_control().add_child(dock)
+var ai = dock._wingman_ai
+var view = dock._wingman_page
+ai.program_override = {"command": "${bunPath}", "arguments": PackedStringArray(["${fakeHost}", "missing-engine"]), "version": "0.5.0"}
+var poll_until := func(done: Callable) -> void:
+	for attempt in range(200):
+		ai._process(0.0)
+		if done.call():
+			return
+		OS.delay_msec(25)
+ai.check_engine()
+await poll_until.call(func() -> bool: return ai.engine.has("installed"))
+view._refresh()
+var button_before: String = view._start_button.text
+view._start_button.pressed.emit()
+await poll_until.call(func() -> bool: return ai.is_started)
+var outcome := {"before": button_before, "started": ai.is_started, "percent": ai.downloaded_percent}
+ai.shut_down()
+dock.queue_free()
+session.shut_down()
+return outcome
+`;
+    const outcome = await editor.callTool("execute_editor_script", { code: downloadCode });
+    expect(outcome.isError ? outcome.text : "").toBe("");
+    const { result } = JSON.parse(outcome.texts[0] ?? "{}") as {
+      result: { before: string; started: boolean; percent: number };
+    };
+    expect(result.before).toBe("Download and start (82 MB)");
+    expect(result.started).toBe(true);
+    expect(result.percent).toBe(50);
+  }, 90_000);
 });

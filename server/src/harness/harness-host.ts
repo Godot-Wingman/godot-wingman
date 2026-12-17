@@ -13,12 +13,17 @@
  *                   {"type":"mode","conversationId":"c1","mode":"confirm"}
  *                   {"type":"abort","conversationId":"c1"}  (stops the answer, keeps the conversation)
  *                   {"type":"models","conversationId":"c1"}
+ *                   {"type":"engine"}                        (is OpenCode on this computer?)
+ *                   {"type":"install_engine"}                (download it; the person asked for this)
  *                   {"type":"stop","conversationId":"c1"}   (stops the AI and forgets the conversation)
  *                   {"type":"shutdown"}                     (stops every conversation and ends the host)
  *
  *   host -> addon   {"type":"ready","protocol":1}
  *                   {"type":"event","conversationId":"c1","event":{...HarnessEvent}}
  *                   {"type":"models","conversationId":"c1","models":[{...HarnessModel}]}
+ *                   {"type":"engine","installed":false,"version":"1.19.6","downloadBytes":81943749,
+ *                    "problem":"..."}                        (problem only after a failed download)
+ *                   {"type":"engine_progress","receivedBytes":1,"totalBytes":2}
  *                   {"type":"problem","conversationId":"c1","message":"..."}  (a command was wrong)
  *
  * Closing the host's input also stops every conversation and ends the host, so a crashed editor
@@ -32,6 +37,7 @@ import type {
   HarnessEvent,
   HarnessPermissionMode,
 } from "./harness-types.ts";
+import { findOpenCode, getOpenCodeArchive, installOpenCode, OPENCODE_VERSION } from "./opencode-install.ts";
 
 export const HARNESS_HOST_PROTOCOL = 1;
 
@@ -43,6 +49,19 @@ export type StartConversation = (
   options: HarnessConversationOptions,
   onEvent: (event: HarnessEvent) => void,
 ) => HarnessConversation;
+
+/** The program Wingman AI runs on. Tests put a fake one in its place. */
+export interface Engine {
+  isInstalled(): Promise<boolean>;
+  install(onProgress: (receivedBytes: number, totalBytes: number) => void): Promise<unknown>;
+  downloadBytes: number;
+}
+
+const openCodeEngine: Engine = {
+  isInstalled: async () => (await findOpenCode()) !== null,
+  install: (onProgress) => installOpenCode({ onProgress }),
+  downloadBytes: getOpenCodeArchive()?.bytes ?? 0,
+};
 
 /** Only the text values of an object; undefined when there is nothing. */
 function stringValues(value: unknown): Record<string, string> | undefined {
@@ -57,6 +76,7 @@ function stringValues(value: unknown): Record<string, string> | undefined {
 
 export class HarnessHost {
   private readonly conversations = new Map<string, HarnessConversation>();
+  private isInstallingEngine = false;
 
   constructor(
     private readonly writeLine: (line: string) => void,
@@ -65,6 +85,7 @@ export class HarnessHost {
     private readonly startConversation: StartConversation = startHarnessConversation,
     /** Called after a shutdown command, to end the program. */
     private readonly onShutdownRequested: () => void = () => {},
+    private readonly engine: Engine = openCodeEngine,
   ) {}
 
   /** Handles one line the addon sent. */
@@ -89,6 +110,12 @@ export class HarnessHost {
       case "shutdown":
         this.shutDown();
         this.onShutdownRequested();
+        return;
+      case "engine":
+        void this.reportEngine();
+        return;
+      case "install_engine":
+        void this.installEngine();
         return;
       case "start":
         this.start(conversationId, command);
@@ -143,6 +170,39 @@ export class HarnessHost {
   }
 
   /** Stops every conversation. Called when the addon closes the host's input. */
+  private async reportEngine(problem?: string): Promise<void> {
+    const installed = await this.engine.isInstalled();
+    this.write({
+      type: "engine",
+      installed,
+      version: OPENCODE_VERSION,
+      downloadBytes: this.engine.downloadBytes,
+      ...(problem === undefined ? {} : { problem }),
+    });
+  }
+
+  private async installEngine(): Promise<void> {
+    if (this.isInstallingEngine) {
+      return;
+    }
+    this.isInstallingEngine = true;
+    let problem: string | undefined;
+    let reportedPercent = -1;
+    try {
+      await this.engine.install((receivedBytes, totalBytes) => {
+        const percent = Math.floor((receivedBytes * 100) / totalBytes);
+        if (percent !== reportedPercent) {
+          reportedPercent = percent;
+          this.write({ type: "engine_progress", receivedBytes, totalBytes });
+        }
+      });
+    } catch (error) {
+      problem = error instanceof Error ? error.message : String(error);
+    }
+    this.isInstallingEngine = false;
+    await this.reportEngine(problem);
+  }
+
   shutDown(): void {
     for (const conversation of this.conversations.values()) {
       conversation.stop();

@@ -5,6 +5,7 @@
  * for this one start, so no other program on the computer can drive the AI.
  */
 import { type HarnessProcess, startHarnessProcess } from "./harness-process.ts";
+import { findOpenCode } from "./opencode-install.ts";
 
 const START_TIMEOUT_MILLISECONDS = 30_000;
 const LISTENING_LINE = /listening on (http:\/\/127\.0\.0\.1:\d+)/;
@@ -26,10 +27,9 @@ export interface OpenCodeConnection {
 export type ConnectOpenCode = (options: OpenCodeServerOptions) => Promise<OpenCodeConnection>;
 
 export const startOpenCodeServer: ConnectOpenCode = async (options) => {
-  if (!Bun.which("opencode")) {
-    throw new Error(
-      "OpenCode is not installed on this computer. Install it (https://opencode.ai) and try again.",
-    );
+  const program = await findOpenCode();
+  if (!program) {
+    throw new Error("OpenCode is not on this computer yet. Press Start in the Wingman AI tab to get it.");
   }
   const password = crypto.randomUUID();
   let processHandle: HarnessProcess | null = null;
@@ -39,7 +39,7 @@ export const startOpenCodeServer: ConnectOpenCode = async (options) => {
       reject(new Error("OpenCode did not start in time."));
     }, START_TIMEOUT_MILLISECONDS);
     processHandle = startHarnessProcess({
-      command: ["opencode", "serve", "--hostname", "127.0.0.1", "--port", "0"],
+      command: [program, "serve", "--hostname", "127.0.0.1", "--port", "0"],
       workingDirectory: options.projectPath,
       environment: { ...options.environment, OPENCODE_SERVER_PASSWORD: password },
       keepInputOpen: true,
