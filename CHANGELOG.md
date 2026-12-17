@@ -22,6 +22,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Godot 4.8: setting a property that takes several resource classes works again. Godot 4.8 lists every class such a property accepts (a collision shape, a mesh), and the addon only took the first one, so for example `CircleShape2D` was refused. The same mistake refused a `ShaderMaterial` on a 2D node in older versions.
 - Chat messages are no longer thrown away when the chat grows past 200 messages: older ones are appended to `.godot/godot_wingman/chat-history.jsonl`, and only the person deletes them.
 - `.godot/godot_wingman/activity.log` no longer records what an AI sent to a tool (scripts, node names) or what came back. It keeps the time, the AI, the tool and how it ended. The panel still shows the details while the editor is open.
 - On Linux and macOS the editor registry file (it holds the connection token) and its folders are now readable by their owner only, the file is written atomically, and the token is compared in constant time.

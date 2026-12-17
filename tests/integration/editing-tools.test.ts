@@ -55,6 +55,24 @@ describe("scene and inspector", () => {
     expect(parseJson<{ changed: Record<string, unknown> }>(radius).changed["shape:radius"]).toBe(24);
   });
 
+  test("a property that takes several resource classes accepts each of them, not only the first", async () => {
+    if (!editor) return;
+    // A Sprite2D material is "CanvasItemMaterial,ShaderMaterial"; Godot 4.8 lists shapes and meshes this way too.
+    for (const material of ["ShaderMaterial", { type: "CanvasItemMaterial" }]) {
+      const outcome = await editor.callTool("set_properties", {
+        node_path: "Player/Sprite2D",
+        properties: { material },
+      });
+      expect(outcome.isError).toBe(false);
+    }
+    const rejected = await editor.callTool("set_properties", {
+      node_path: "Player/Sprite2D",
+      properties: { material: "StandardMaterial3D" },
+    });
+    expect(rejected.isError).toBe(true);
+    await editor.callTool("reset_properties", { node_path: "Player/Sprite2D", properties: ["material"] });
+  });
+
   test("set_properties rejects unknown properties and suggests names", async () => {
     if (!editor) return;
     const outcome = await editor.callTool("set_properties", {
