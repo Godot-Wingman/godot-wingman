@@ -2,7 +2,7 @@
  * Names and versions of the product, kept in one place.
  *
  * Versions 0.1 to 0.3 were called Godot Pilot. A rename means changing this file, the addon
- * folder name (addon/godot_wingman) and the matching constants in the addon's
+ * folder name (addon/addons/godot_wingman) and the matching constants in the addon's
  * bridge/editor_registry_file.gd.
  */
 import packageJson from "../../package.json" with { type: "json" };
@@ -19,7 +19,7 @@ export const PRODUCT_VERSION: string = packageJson.version;
  * Version of the messages between this server and the addon. It changes only when messages stop
  * being compatible; product versions change every release. An addon that does not report a protocol
  * (every release before 0.5.0) speaks LEGACY_BRIDGE_PROTOCOL. Keep it equal to BRIDGE_PROTOCOL_VERSION
- * in addon/godot_wingman/plugin.gd.
+ * in addon/addons/godot_wingman/plugin.gd.
  */
 export const BRIDGE_PROTOCOL_VERSION = 1;
 export const LEGACY_BRIDGE_PROTOCOL = 0;

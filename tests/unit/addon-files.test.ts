@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { dirname, join, normalize, relative } from "node:path";
 import { bundledAddonFiles } from "../../server/src/addon/addon-files.generated.ts";
 
-const addonDirectory = join(import.meta.dir, "..", "..", "addon", "godot_wingman");
+const addonDirectory = join(import.meta.dir, "..", "..", "addon", "addons", "godot_wingman");
 
 describe("addon files", () => {
   test("every script and resource the addon preloads exists in the addon", () => {

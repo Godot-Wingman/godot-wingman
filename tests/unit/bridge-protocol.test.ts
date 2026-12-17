@@ -5,7 +5,7 @@ import { describeAddonCompatibility } from "../../server/src/tools/core/setup-to
 describe("bridge protocol", () => {
   test("the server and the addon name the same protocol number", async () => {
     const pluginScript = await Bun.file(
-      new URL("../../addon/godot_wingman/plugin.gd", import.meta.url),
+      new URL("../../addon/addons/godot_wingman/plugin.gd", import.meta.url),
     ).text();
     const addonProtocol = /^const BRIDGE_PROTOCOL_VERSION := (\d+)/m.exec(pluginScript)?.[1];
     expect(Number(addonProtocol)).toBe(BRIDGE_PROTOCOL_VERSION);

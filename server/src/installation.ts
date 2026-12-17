@@ -16,7 +16,7 @@ import { PRODUCT_NAME, PRODUCT_VERSION } from "./product.ts";
 
 /**
  * Where an installed copy notes how to start it, so the editor panel can run
- * `setup` for its Configure buttons. Read by addon/godot_wingman/ui/ai_apps_dialog.gd.
+ * `setup` for its Configure buttons. Read by addon/addons/godot_wingman/ui/ai_apps_dialog.gd.
  */
 export const INSTALLATION_FILE_NAME = "installation.json";
 

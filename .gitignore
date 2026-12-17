@@ -2,7 +2,7 @@
 node_modules/
 dist/
 
-# Generated from addon/ by scripts/bundle-addon.ts
+# Generated from the addon submodule by scripts/bundle-addon.ts
 server/src/addon/addon-files.generated.ts
 
 # Godot files created when the test project is opened

@@ -16,6 +16,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run build -- windows
@@ -30,6 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          submodules: true
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run lint && bun run typecheck && bun run test:unit
@@ -43,7 +47,7 @@ jobs:
         # LICENSE at the zip root, because the addon folder has its own copy with a copyright line.
         run: |
           mkdir -p addon-package/addons
-          cp -r addon/godot_wingman addon-package/addons/
+          cp -r addon/addons/godot_wingman addon-package/addons/
           cd addon-package && zip -r ../dist/godot-wingman-addon.zip addons
       - name: Write checksums (the update command checks downloads against them)
         run: cd dist && sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS .

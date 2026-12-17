@@ -12,7 +12,10 @@ Thank you for helping! Bug reports, ideas, documentation and code are all welcom
 
 You need [Bun](https://bun.sh) and Godot 4.5 or newer.
 
+The addon is a git submodule ([godot-wingman-addon](https://github.com/Godot-Wingman/godot-wingman-addon)). Fetch it after cloning. Addon changes are committed inside `addon/`, then the new submodule commit is committed here.
+
 ```
+git submodule update --init
 bun install
 bun run test         # every test: unit tests and end-to-end tests with a real headless Godot
 bun run test:unit    # only the unit tests; fast, no Godot needed
@@ -34,7 +37,8 @@ server/src/            MCP server (TypeScript, runs on Bun)
   docs/                Godot class reference from the installed Godot version
   tools/<toolset>/     the tools, one folder per toolset
 server/guides/         guides for the AI (Markdown)
-addon/godot_wingman/     the Godot editor addon (GDScript)
+addon/                   the Godot editor addon (GDScript), a submodule with its own repository
+  addons/godot_wingman/  the addon folder that ends up in a project
   bridge/              WebSocket server and request routing
   handlers/            the editor side of the tools, one file per group
 tests/                 unit tests and end-to-end tests
@@ -45,7 +49,7 @@ test-project/          small Godot project used by the tests
 
 1. The AI calls a tool, for example `get_logs`.
 2. The tool (`server/src/tools/...`) checks the input and sends a request, for example `get_logs`, to the editor.
-3. The addon routes the request to a handler (`addon/godot_wingman/handlers/...`), which does the work in the editor and returns JSON.
+3. The addon routes the request to a handler (`addon/addons/godot_wingman/handlers/...`), which does the work in the editor and returns JSON.
 
 To add a tool:
 

@@ -1,7 +1,7 @@
 /**
  * One WebSocket connection to one running Godot editor.
  *
- * Protocol (see addon/godot_wingman/bridge/bridge_server.gd):
+ * Protocol (see addon/addons/godot_wingman/bridge/bridge_server.gd):
  * 1. We send {"type": "hello", "token": ...}; the editor answers "hello_ok" or closes.
  * 2. We send {"type": "request", "id", "method", "params"}; the editor answers with
  *    {"type": "response", "id", "ok": true, "result"} or {"ok": false, "error"}.
@@ -36,7 +36,7 @@ export interface ClientDescription {
   permissionMode: string;
 }
 
-/** News from the editor for the AI (addon/godot_wingman/session/notice_board.gd). */
+/** News from the editor for the AI (addon/addons/godot_wingman/session/notice_board.gd). */
 export interface EditorNotice {
   /** Clock time in the editor, for example "14:02:11". */
   time: string;

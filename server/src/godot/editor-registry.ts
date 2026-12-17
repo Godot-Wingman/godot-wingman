@@ -11,7 +11,7 @@ import { z } from "zod";
 import { getEditorRegistryDirectory, normalizePathForComparison } from "../paths.ts";
 import { LEGACY_BRIDGE_PROTOCOL } from "../product.ts";
 
-/** Shape of the JSON file written by the addon (addon/godot_wingman/plugin.gd). */
+/** Shape of the JSON file written by the addon (addon/addons/godot_wingman/plugin.gd). */
 const registryFileSchema = z.object({
   process_id: z.number(),
   port: z.number(),

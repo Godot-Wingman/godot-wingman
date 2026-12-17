@@ -50,7 +50,7 @@ export interface ToolsetControllerOptions {
   telemetry?: UsageTelemetry;
 }
 
-/** The editor's answer to authorize_tool_call (addon/godot_wingman/session/wingman_session.gd). */
+/** The editor's answer to authorize_tool_call (addon/addons/godot_wingman/session/wingman_session.gd). */
 interface EditorAuthorization {
   allowed: boolean;
   activity_id: number;

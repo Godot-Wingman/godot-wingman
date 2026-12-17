@@ -261,7 +261,7 @@ Godot Wingman looks for Godot in the usual places (PATH, Desktop, Downloads, `~/
 ## Running from source
 
 ```
-git clone https://github.com/Godot-Wingman/godot-wingman
+git clone --recurse-submodules https://github.com/Godot-Wingman/godot-wingman
 cd godot-wingman
 bun install
 bun run bundle-addon
