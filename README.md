@@ -43,7 +43,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them" width="880">
+  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them in the right dock" width="880">
 </p>
 
 <p align="center"><sub>
@@ -83,7 +83,8 @@ Godot Wingman works inside the open Godot editor, through an addon:
 - **Fallback.** When no tool fits, the AI can run GDScript inside the editor.
 - **You stay in control.** The Godot Wingman panel, a tab next to the Inspector, lists every change the AI made and can put scripts, scenes, resources and settings back to how they were before any of them.
 - **You and the AI stay in step.** When you press Ctrl+Z, change something by hand or go back in the panel, the AI is told with its next step, so it does not keep working on a state that is gone.
-- **Several AIs, one editor.** AIs working in the same editor (for example Claude Code and Cursor) can tell each other what they are about to change. In the panel's Chat tab you talk to one AI or to all of them, attach files, nodes and screenshots, and read their answers with formatting. An AI you ask to listen to you there gets your messages right away.
+- **Several AIs, one editor.** AIs working in the same editor (for example Claude Code and Cursor) can tell each other what they are about to change. On the panel's My apps tab you talk to one AI or to all of them, attach files, nodes and screenshots, and read their answers with formatting. An AI you ask to listen to you there gets your messages right away.
+- **Wingman AI**, from 0.5.0: an AI built into the panel, so you do not need an AI app of your own. It runs on [OpenCode](https://opencode.ai) (open source) and starts with a free model that needs no account; you can also use your own API key. If OpenCode is not on your computer, the panel downloads it when you press the button. See [the installation guide](docs/INSTALL.md#wingman-ai-the-ai-built-into-the-panel).
 - **Small context.** 127 tools in 20 toolsets: scene, inspector, script, project settings, signals, resources, file system, viewport, playing the game, input, live game inspection, debugging, animation, tile maps, UI, 3D, shaders, audio and export. The AI turns on only the groups it needs. See the [changelog](CHANGELOG.md).
 
 ## Permission modes

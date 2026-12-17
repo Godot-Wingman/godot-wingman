@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them" width="880">
+  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them in the right dock" width="880">
 </p>
 
 <p align="center"><sub>
@@ -66,7 +66,8 @@ Para mais detalhes, veja o [README em inglês](README.md) e o [guia de instalaç
 - Ela lê a documentação da versão do Godot instalada e as classes das suas GDExtensions.
 - O painel do Godot Wingman, uma aba ao lado do Inspetor, lista cada mudança feita pela IA e pode devolver scripts, cenas, recursos e configurações ao estado que tinham antes do passo que você escolher.
 - Quando você aperta Ctrl+Z, mexe em algo manualmente ou volta pelo painel, a IA fica sabendo no próximo passo; assim ela não continua trabalhando sobre um estado que não existe mais.
-- Várias IAs no mesmo editor (por exemplo, Claude Code e Cursor) podem avisar umas às outras o que vão mudar. Na aba Chat do painel você conversa com uma IA ou com todas, anexa arquivos, nós e capturas de tela, e lê as respostas formatadas. Uma IA a quem você pede para te ouvir ali recebe suas mensagens na hora.
+- Várias IAs no mesmo editor (por exemplo, Claude Code e Cursor) podem avisar umas às outras o que vão mudar. Na aba My apps do painel você conversa com uma IA ou com todas, anexa arquivos, nós e capturas de tela, e lê as respostas formatadas. Uma IA a quem você pede para te ouvir ali recebe suas mensagens na hora.
+- **Wingman AI**, a partir da 0.5.0: uma IA embutida no painel, sem precisar de nenhum aplicativo de IA. Ela roda sobre o [OpenCode](https://opencode.ai) (código aberto) e começa com um modelo gratuito sem conta; você também pode usar sua própria chave de API. Se o OpenCode não estiver no seu computador, o painel o baixa quando você aperta o botão.
 - As ferramentas são organizadas em grupos (127 ferramentas em 20 grupos: cena, inspetor, script, animação, tilemap, interface, 3D, shader, áudio, exportação, jogar o jogo...). A IA ativa só os grupos de que precisa.
 
 ## Modos de permissão

@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them" width="880">
+  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them in the right dock" width="880">
 </p>
 
 <p align="center"><sub>
@@ -66,7 +66,8 @@ Pour plus de détails, voir le [README en anglais](README.md) et le [guide d'ins
 - Elle lit la documentation de la version de Godot installée et les classes de vos GDExtension.
 - Le panneau Godot Wingman, un onglet à côté de l'Inspecteur, liste chaque changement fait par l'IA. Il peut remettre les scripts, scènes, ressources et réglages dans leur état d'avant l'étape choisie.
 - Quand vous appuyez sur Ctrl+Z, modifiez quelque chose à la main ou revenez en arrière depuis le panneau, l'IA l'apprend à son étape suivante. Elle ne continue pas à travailler sur un état qui n'existe plus.
-- Plusieurs IA dans le même éditeur (par exemple Claude Code et Cursor) peuvent se dire ce qu'elles vont modifier. Dans l'onglet Chat du panneau, vous parlez à une IA ou à toutes, joignez des fichiers, des nœuds et des captures d'écran, et lisez leurs réponses mises en forme. Une IA à qui vous demandez de vous écouter là-bas reçoit vos messages tout de suite.
+- Plusieurs IA dans le même éditeur (par exemple Claude Code et Cursor) peuvent se dire ce qu'elles vont modifier. Dans l'onglet My apps du panneau, vous parlez à une IA ou à toutes, joignez des fichiers, des nœuds et des captures d'écran, et lisez leurs réponses mises en forme. Une IA à qui vous demandez de vous écouter là-bas reçoit vos messages tout de suite.
+- **Wingman AI**, à partir de la 0.5.0 : une IA intégrée au panneau, sans application d'IA à installer. Elle tourne sur [OpenCode](https://opencode.ai) (open source) et démarre avec un modèle gratuit sans compte ; vous pouvez aussi utiliser votre propre clé d'API. Si OpenCode n'est pas sur votre ordinateur, le panneau le télécharge quand vous appuyez sur le bouton.
 - Les outils sont regroupés : 127 outils dans 20 groupes (scène, inspecteur, script, animation, tilemap, interface, 3D, shader, son, export, lancer le jeu...). L'IA n'active que les groupes dont elle a besoin.
 
 ## Modes d'autorisation

@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them" width="880">
+  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them in the right dock" width="880">
 </p>
 
 <p align="center"><sub>
@@ -66,7 +66,8 @@
 - 它会读取已安装的 Godot 版本自带的文档，以及 GDExtension 的类。
 - 位于检查器旁边标签页的 Godot Wingman 面板会列出 AI 做出的每一项更改，并可以把脚本、场景、资源和设置恢复到你所选步骤之前的状态。
 - 当你按下 Ctrl+Z、手动修改内容或在面板中回退时，AI 会在下一步得知这一情况，不会继续在已经不存在的状态上工作。
-- 在同一编辑器中工作的 AI（例如 Claude Code 和 Cursor）可以互相告知它们将要做的修改。在面板的 Chat 标签页中，你可以与一个或所有 AI 对话，附加文件、节点和截图，并阅读带格式的回复。你请它在那里听你说话的 AI 会立即收到你的消息。
+- 在同一编辑器中工作的 AI（例如 Claude Code 和 Cursor）可以互相告知它们将要做的修改。在面板的 My apps 标签页中，你可以与一个或所有 AI 对话，附加文件、节点和截图，并阅读带格式的回复。你请它在那里听你说话的 AI 会立即收到你的消息。
+- **Wingman AI**（自 0.5.0 起）：内置在面板里的 AI，不需要另装 AI 应用。它基于 [OpenCode](https://opencode.ai)（开源）运行，默认使用无需账号的免费模型，也可以使用你自己的 API 密钥。如果电脑上没有 OpenCode，按下按钮后面板会下载它。
 - 工具按组划分（20 组共 127 个工具：场景、检查器、脚本、动画、瓦片地图、界面、3D、着色器、音频、导出、运行游戏……）。AI 只开启它需要的工具组。
 
 ## 权限模式

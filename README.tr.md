@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them" width="880">
+  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them in the right dock" width="880">
 </p>
 
 <p align="center"><sub>
@@ -66,7 +66,8 @@ Ayrıntılar için [İngilizce README](README.md) ve [kurulum rehberi](docs/INST
 - Kurulu Godot sürümünün kendi dokümantasyonunu ve GDExtension sınıflarını okur.
 - Godot Wingman paneli (Denetçi'nin yanındaki bir sekme) AI'ın yaptığı her değişikliği listeler; script, sahne, kaynak ve ayarları istediğin adımdan önceki haline döndürebilir.
 - Sen Ctrl+Z'ye bastığında, elle bir şey değiştirdiğinde ya da panelden geri döndüğünde AI bunu bir sonraki adımında öğrenir; artık var olmayan bir hal üzerinde çalışmaya devam etmez.
-- Aynı editörde çalışan AI'lar (örneğin Claude Code ve Cursor) ne değiştireceklerini birbirlerine söyleyebilir. Panelin Chat sekmesinde bir AI ile ya da hepsiyle konuşur, dosya, node ve ekran görüntüsü ekler, cevaplarını biçimli okursun. Orada seni dinlemesini istediğin AI mesajlarını hemen alır.
+- Aynı editörde çalışan AI'lar (örneğin Claude Code ve Cursor) ne değiştireceklerini birbirlerine söyleyebilir. Panelin My apps sekmesinde bir AI ile ya da hepsiyle konuşur, dosya, node ve ekran görüntüsü ekler, cevaplarını biçimli okursun. Orada seni dinlemesini istediğin AI mesajlarını hemen alır.
+- **Wingman AI** (0.5.0'dan itibaren): panelin içinde hazır gelen bir AI, ayrıca bir AI uygulaması gerekmez. [OpenCode](https://opencode.ai) (açık kaynak) üzerinde çalışır ve hesap istemeyen ücretsiz bir modelle başlar; istersen kendi API anahtarını kullanırsın. Bilgisayarında OpenCode yoksa, düğmeye basınca panel indirir.
 - Araçlar gruplar halindedir (20 grupta 127 araç: sahne, inspector, script, animasyon, tilemap, arayüz, 3D, shader, ses, export, oyunu oynama...). AI sadece ihtiyacı olan grupları açar.
 
 ## İzin modları

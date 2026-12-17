@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them" width="880">
+  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them in the right dock" width="880">
 </p>
 
 <p align="center"><sub>
@@ -66,7 +66,8 @@
 - インストールされている Godot のバージョンに付属するドキュメントと、GDExtension のクラスを読みます。
 - インスペクターの隣のタブにある Godot Wingman パネルには、AI が行ったすべての変更が一覧で表示されます。スクリプト、シーン、リソース、設定を、選んだ手順より前の状態に戻すことができます。
 - Ctrl+Z を押したとき、手作業で何かを変更したとき、またはパネルから戻したときは、AI は次の手順でそれを知らされます。そのため、もう存在しない状態の上で作業を続けることはありません。
-- 同じエディタで動く AI（例：Claude Code と Cursor）は、次に何を変更するかを互いに伝えられます。パネルの Chat タブでは、1 つの AI またはすべての AI と話し、ファイル、ノード、スクリーンショットを添付し、書式付きの返答を読めます。そこで話を聞くよう頼んだ AI には、メッセージがすぐに届きます。
+- 同じエディタで動く AI（例：Claude Code と Cursor）は、次に何を変更するかを互いに伝えられます。パネルの My apps タブでは、1 つの AI またはすべての AI と話し、ファイル、ノード、スクリーンショットを添付し、書式付きの返答を読めます。そこで話を聞くよう頼んだ AI には、メッセージがすぐに届きます。
+- **Wingman AI**（0.5.0 から）：パネルに組み込まれた AI で、別の AI アプリは必要ありません。[OpenCode](https://opencode.ai)（オープンソース）上で動き、アカウント不要の無料モデルから始まります。自分の API キーも使えます。OpenCode がコンピュータにない場合は、ボタンを押すとパネルがダウンロードします。
 - ツールはグループごとにまとめられています（20 グループ、127 ツール：シーン、インスペクター、スクリプト、アニメーション、タイルマップ、UI、3D、シェーダー、オーディオ、エクスポート、ゲームの実行…）。AI は必要なグループだけを有効にします。
 
 ## 権限モード

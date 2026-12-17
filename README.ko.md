@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them" width="880">
+  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them in the right dock" width="880">
 </p>
 
 <p align="center"><sub>
@@ -66,7 +66,8 @@
 - 설치된 Godot 버전의 문서와 GDExtension 클래스를 읽습니다.
 - 인스펙터 옆 탭에 있는 Godot Wingman 패널은 AI가 한 모든 변경을 목록으로 보여 줍니다. 스크립트, 씬, 리소스, 설정을 원하는 단계 이전 상태로 되돌릴 수 있습니다.
 - Ctrl+Z를 누르거나, 직접 무언가를 바꾸거나, 패널에서 되돌리면 AI는 다음 단계에서 이를 알게 됩니다. 그래서 더 이상 존재하지 않는 상태를 기준으로 작업을 계속하지 않습니다.
-- 같은 편집기에서 작업하는 AI들(예: Claude Code와 Cursor)은 서로에게 무엇을 바꿀지 알릴 수 있습니다. 패널의 Chat 탭에서 AI 하나 또는 모두와 대화하고, 파일, 노드, 스크린샷을 첨부하고, 서식이 적용된 답변을 읽을 수 있습니다. 그곳에서 듣고 있으라고 요청한 AI는 메시지를 바로 받습니다.
+- 같은 편집기에서 작업하는 AI들(예: Claude Code와 Cursor)은 서로에게 무엇을 바꿀지 알릴 수 있습니다. 패널의 My apps 탭에서 AI 하나 또는 모두와 대화하고, 파일, 노드, 스크린샷을 첨부하고, 서식이 적용된 답변을 읽을 수 있습니다. 그곳에서 듣고 있으라고 요청한 AI는 메시지를 바로 받습니다.
+- **Wingman AI**(0.5.0부터): 패널에 내장된 AI로, 별도의 AI 앱이 필요 없습니다. [OpenCode](https://opencode.ai)(오픈 소스)에서 동작하며 계정이 필요 없는 무료 모델로 시작합니다. 자신의 API 키를 쓸 수도 있습니다. 컴퓨터에 OpenCode가 없으면 버튼을 눌렀을 때 패널이 내려받습니다.
 - 도구는 그룹으로 나뉩니다. 20개 그룹에 120개 도구가 있습니다(씬, 인스펙터, 스크립트, 애니메이션, 타일맵, UI, 3D, 셰이더, 오디오, 내보내기, 게임 플레이 등). AI는 필요한 그룹만 켭니다.
 
 ## 권한 모드

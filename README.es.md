@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them" width="880">
+  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them in the right dock" width="880">
 </p>
 
 <p align="center"><sub>
@@ -66,7 +66,8 @@ Más detalles en el [README en inglés](README.md) y en la [guía de instalació
 - Lee la documentación de la versión de Godot instalada y las clases de tus GDExtensions.
 - El panel de Godot Wingman, una pestaña junto al Inspector, muestra cada cambio que hizo la IA y puede devolver scripts, escenas, recursos y ajustes al estado que tenían antes del paso que elijas.
 - Cuando presionas Ctrl+Z, cambias algo a mano o vuelves atrás desde el panel, la IA se entera en su siguiente paso; así no sigue trabajando sobre un estado que ya no existe.
-- Varias IA que trabajan en el mismo editor (por ejemplo, Claude Code y Cursor) pueden avisarse entre sí qué van a cambiar. En la pestaña Chat del panel hablas con una IA o con todas, adjuntas archivos, nodos y capturas de pantalla, y lees sus respuestas con formato. Una IA a la que le pides que te escuche allí recibe tus mensajes al instante.
+- Varias IA que trabajan en el mismo editor (por ejemplo, Claude Code y Cursor) pueden avisarse entre sí qué van a cambiar. En la pestaña My apps del panel hablas con una IA o con todas, adjuntas archivos, nodos y capturas de pantalla, y lees sus respuestas con formato. Una IA a la que le pides que te escuche allí recibe tus mensajes al instante.
+- **Wingman AI**, desde la 0.5.0: una IA integrada en el panel, para la que no necesitas ninguna aplicación de IA. Funciona sobre [OpenCode](https://opencode.ai) (código abierto) y empieza con un modelo gratuito sin cuenta; también puedes usar tu propia clave de API. Si OpenCode no está en tu equipo, el panel lo descarga cuando pulsas el botón.
 - Las herramientas están en grupos (127 herramientas en 20 grupos: escena, inspector, script, animación, tilemap, interfaz, 3D, shader, audio, exportación, jugar el juego...). La IA activa solo los grupos que necesita.
 
 ## Modos de permiso
