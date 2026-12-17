@@ -4,7 +4,7 @@ Paste these into the store form. Images load from the GitHub repo, so they show 
 
 ## Summary (limit 500, this one is 361)
 
-Let your AI use the Godot editor. Claude, Codex, Cursor, Windsurf, GitHub Copilot or any MCP app builds scenes, writes and checks scripts, plays your game with real key presses and fixes the bugs it finds. You watch every change in a panel, chat with your AI inside Godot and undo any step. Free and open source, runs on your computer, no account, no telemetry.
+Let your AI use the Godot editor. Claude, Codex, Cursor, Windsurf, GitHub Copilot or any MCP app builds scenes, writes and checks scripts, plays your game with real key presses and fixes the bugs it finds. You watch every change in a panel, chat with your AI inside Godot and undo any step. Free and open source, runs on your computer, no account, usage counts only if you say yes.
 
 ## Description
 
@@ -14,7 +14,7 @@ Let your AI use the Godot editor. Claude, Codex, Cursor, Windsurf, GitHub Copilo
 
 Godot Wingman connects the AI app you already use to your open Godot editor. Ask in plain words, *"add a double jump to the player"* or *"the game crashes when I pick up a coin, find out why"*, and watch the AI do it in front of you: it builds the scene, writes the script, runs the game, plays it and reads the errors.
 
-No new subscription, no account, no telemetry. It runs on your computer and works with **Claude, Codex, Cursor, Windsurf, GitHub Copilot** and other apps that speak MCP.
+No new subscription, no account, usage counts only if you say yes. It runs on your computer and works with **Claude, Codex, Cursor, Windsurf, GitHub Copilot** and other apps that speak MCP.
 
 ![Talk to your AI without leaving Godot](https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/docs/asset-store/description/chat.png)
 

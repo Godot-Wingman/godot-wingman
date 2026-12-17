@@ -27,7 +27,7 @@
   <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></a>
   <a href="https://github.com/Godot-Wingman/godot-wingman/stargazers"><img alt="Stars" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/stars.svg"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></a>
-  <img alt="No telemetry" src="docs/images/badges/telemetry.svg">
+  <img alt="Telemetry: opt-in" src="docs/images/badges/telemetry.svg">
 </p>
 
 <p align="center">
@@ -89,7 +89,7 @@
 
 ## 개인정보 보호
 
-Godot Wingman은 내 컴퓨터에서 실행되며, 나나 내 프로젝트에 관한 어떤 정보도 어디로도 보내지 않습니다. 계정 없음, 클라우드 없음, **데이터 수집(텔레메트리) 없음**.
+Godot Wingman은 내 컴퓨터에서 실행됩니다. 계정도 클라우드도 없습니다. 전송될 수 있는 것은 **익명 사용 횟수뿐이며, Godot에서 한 번 동의한 경우에만** 전송됩니다. 어떤 도구가 몇 번, 몇 개의 오류와 함께 실행되었는지이며 프로젝트, 파일, 프롬프트는 절대 전송하지 않습니다. [전송되는 내용 전체](docs/TELEMETRY.md).
 
 새 버전을 알려 주기 위해, 하루에 최대 한 번 GitHub에서 Godot Wingman 릴리스 목록을 내려받습니다. 브라우저에서 릴리스 페이지를 여는 것과 같으며, 아무것도 전송되지 않습니다. `--no-update-check`로 끌 수 있습니다. 새 버전이 나오면 AI가 알려 주고, 원하면 설치합니다. 또는 `godot-wingman update`를 실행할 수 있습니다.
 

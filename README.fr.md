@@ -27,7 +27,7 @@
   <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></a>
   <a href="https://github.com/Godot-Wingman/godot-wingman/stargazers"><img alt="Stars" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/stars.svg"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></a>
-  <img alt="No telemetry" src="docs/images/badges/telemetry.svg">
+  <img alt="Telemetry: opt-in" src="docs/images/badges/telemetry.svg">
 </p>
 
 <p align="center">
@@ -89,7 +89,7 @@ Les principaux tests de bout en bout utilisent un projet GDScript. Chaque nuit, 
 
 ## Confidentialité
 
-Godot Wingman fonctionne sur votre ordinateur et n'envoie rien sur vous ou sur votre projet, où que ce soit : pas de compte, pas de cloud, **aucune collecte de données**.
+Godot Wingman fonctionne sur votre ordinateur : pas de compte, pas de cloud. La seule chose qu'il peut envoyer, ce sont des **compteurs d'usage anonymes, et seulement si vous dites oui** une fois dans Godot : quels outils ont tourné, combien de fois et avec combien d'erreurs, jamais votre projet, vos fichiers ni vos prompts. [Ce qui est envoyé exactement](docs/TELEMETRY.md).
 
 Pour vous prévenir des nouvelles versions, il télécharge au plus une fois par jour la liste des versions de Godot Wingman depuis GitHub. C'est comme ouvrir la page des versions dans un navigateur. Rien n'est envoyé. Vous pouvez désactiver cette vérification avec `--no-update-check`. Quand une nouvelle version sort, l'IA vous le dit et peut l'installer si vous êtes d'accord. Vous pouvez aussi lancer `godot-wingman update`.
 

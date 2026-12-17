@@ -27,7 +27,7 @@
   <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></a>
   <a href="https://github.com/Godot-Wingman/godot-wingman/stargazers"><img alt="Stars" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/stars.svg"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></a>
-  <img alt="No telemetry" src="docs/images/badges/telemetry.svg">
+  <img alt="Telemetry: opt-in" src="docs/images/badges/telemetry.svg">
 </p>
 
 <p align="center">
@@ -89,7 +89,7 @@ Ana uçtan uca testler bir GDScript projesiyle yapılıyor. Her gece ve her sür
 
 ## Gizlilik
 
-Godot Wingman senin bilgisayarında çalışır ve senin ya da projen hakkında hiçbir yere veri göndermez: hesap yok, bulut yok, **veri toplama yok**.
+Godot Wingman senin bilgisayarında çalışır: hesap yok, bulut yok. Gönderebileceği tek şey **anonim kullanım sayılarıdır, o da yalnızca Godot içinde bir kez evet dersen**: hangi araçların kaç kez ve kaç hatayla çalıştığı. Projen, dosyaların ve yazdıkların asla gönderilmez. [Tam olarak ne gönderiliyor](docs/TELEMETRY.md).
 
 Yeni sürümleri haber vermek için günde en fazla bir kez GitHub'dan Godot Wingman sürüm listesini indirir; tarayıcıda sürümler sayfasını açmak gibidir, hiçbir şey gönderilmez. `--no-update-check` ile kapatılır. Yeni sürüm çıkınca AI sana söyler, istersen kurar; ya da `godot-wingman update` çalıştırırsın.
 

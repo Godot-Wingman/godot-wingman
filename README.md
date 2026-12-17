@@ -32,7 +32,7 @@
   <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></a>
   <a href="https://github.com/Godot-Wingman/godot-wingman/stargazers"><img alt="Stars" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/stars.svg"></a>
   <a href="LICENSE"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></a>
-  <img alt="No telemetry" src="docs/images/badges/telemetry.svg">
+  <img alt="Telemetry: opt-in" src="docs/images/badges/telemetry.svg">
 </p>
 
 <p align="center">
@@ -106,7 +106,7 @@ The main end-to-end tests use a GDScript project. Every night, and before each r
 
 ## Privacy
 
-Godot Wingman runs on your computer and sends nothing about you or your project anywhere: no accounts, no cloud, **no telemetry**.
+Godot Wingman runs on your computer: no accounts, no cloud. The only thing it can send are **anonymous usage counts, and only if you say yes** once in Godot: which tools ran, how often and with how many errors, never your project, files or prompts. [Exactly what is sent](docs/TELEMETRY.md).
 
 To tell you about new versions, it downloads the list of Godot Wingman releases from GitHub at most once a day, like opening the releases page in a browser. Nothing is sent with it. Turn it off with `--no-update-check`.
 
