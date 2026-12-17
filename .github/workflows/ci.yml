@@ -39,8 +39,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Oldest supported version (log capture needs 4.5), the previous one and the newest.
-        godot-version: ["4.5.2-stable", "4.6.3-stable", "4.7.2-stable"]
+        # Oldest supported version (log capture needs 4.5) and every newer minor version.
+        godot-version: ["4.5.2-stable", "4.6.3-stable", "4.7.2-stable", "4.8-stable"]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -69,11 +69,11 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Virtual screen and software graphics drivers
         run: sudo apt-get update && sudo apt-get install --yes xvfb mesa-vulkan-drivers libgl1-mesa-dri
-      - name: Download Godot 4.7.2
+      - name: Download Godot 4.8
         run: |
-          file_name="Godot_v4.7.2-stable_linux.x86_64"
+          file_name="Godot_v4.8-stable_linux.x86_64"
           curl --fail --location --silent --show-error \
-            "https://github.com/godotengine/godot/releases/download/4.7.2-stable/${file_name}.zip" \
+            "https://github.com/godotengine/godot/releases/download/4.8-stable/${file_name}.zip" \
             --output godot.zip
           unzip -q godot.zip -d "$RUNNER_TEMP/godot"
           chmod +x "$RUNNER_TEMP/godot/${file_name}"
