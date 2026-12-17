@@ -29,14 +29,14 @@ Updating? Update the program too: `godot-wingman update`.
   - `add_gridmap`: a GridMap of colored blocks, filled with boxes of cells.
   - `add_particles`: fire, smoke, sparks, rain, snow, dust or an explosion, undone in one step.
   - `bake_navigation`: bakes a 2D or 3D navigation region and reports the polygon count.
-- **Say how you pay for your AI** with `godot-wingman billing api` or `billing subscription`. With an API key, AIs listen to the Godot chat only when you ask them to, and stop after about 15 quiet minutes.
-- **Anonymous usage counts, off until you say yes:** version, operating system, Godot version, AI app name, and how often each tool ran and failed. Never project names, paths, prompts, content or your IP address. Turn it on or off under Privacy in the panel. [What is sent](docs/TELEMETRY.md)
+- **Say how you pay for your AI** with `godot-wingman billing api` or `billing subscription` (or `GODOT_WINGMAN_BILLING`). With an API key, AIs listen to the Godot chat only when you ask them to, and stop after about 15 quiet minutes.
+- **Anonymous usage counts, off until you say yes:** version, operating system, Godot version, AI app name, and how often each tool ran and failed. Never project names, paths, prompts, content or your IP address. The addon asks once, and closing that window counts as No. Turn it on or off under Privacy in the panel or with `godot-wingman telemetry on|off`; `GODOT_WINGMAN_NO_TELEMETRY=1` or `DO_NOT_TRACK=1` always wins. The counts go to our own Cloudflare Worker (`wingman-stats.albis.dev`, code in `telemetry-worker/`). [What is sent](docs/TELEMETRY.md)
 
 ### Changed
 
 - The panel moved from the bottom of the editor to the right dock. A gear opens the settings: your AI apps, Wingman AI and privacy.
 - **My apps** has one chip per connected AI, and **Everyone** writes to all of them. Questions that need your OK appear above the chat with Allow and Deny.
-- AIs keep listening after a task, so a message typed in the panel reaches an idle AI, if the AI follows that instruction.
+- AIs keep listening after a task, so a message typed in the panel reaches an idle AI, if the AI follows that instruction. `wait_for_person_message` now waits 45 seconds per call by default instead of 280, which several AI apps cut off.
 - On first use, the Wingman tab is brought to the front so you can find it.
 
 ### Fixed
@@ -49,7 +49,7 @@ Updating? Update the program too: `godot-wingman update`.
 ### Security
 
 - `activity.log` records only the time, the AI, the tool and the result, no longer scripts or node names.
-- Linux and macOS: the file with the connection token is readable by its owner only.
+- Linux and macOS: the file with the connection token is readable by its owner only and written atomically, and the token is compared in constant time.
 
 ### For developers
 
