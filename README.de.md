@@ -95,7 +95,7 @@ Um dich über neue Versionen zu informieren, lädt es höchstens einmal am Tag d
 
 Dein KI-Client ist eine andere Sache: Alles, was die KI über Godot Wingman liest (Code, Szenen, Screenshots, Fehler), geht an das KI-Modell, das du verwendest, und gilt nach den Regeln dieses Anbieters. Damit alles auf deinem Computer bleibt, muss auch das Modell auf deinem eigenen Computer laufen.
 
-Godot 4.5 oder neuer ist nötig. Jede Änderung wird mit Godot 4.5.2, 4.6.3 und 4.7.2 getestet.
+Godot 4.5 oder neuer ist nötig. Jede Änderung wird mit Godot 4.5.2, 4.6.3, 4.7.2 und 4.8 getestet.
 
 ## Lizenz
 

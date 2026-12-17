@@ -95,7 +95,7 @@ Para avisarte de nuevas versiones, descarga como máximo una vez al día la list
 
 El cliente de IA es otro tema: lo que la IA lee a través de Godot Wingman (código, escenas, capturas de pantalla, errores) va al modelo de IA que uses, según las reglas de ese proveedor. Solo un modelo que funcione en tu propia computadora mantiene todo en local.
 
-Se necesita Godot 4.5 o superior. Cada cambio se prueba con Godot 4.5.2, 4.6.3 y 4.7.2.
+Se necesita Godot 4.5 o superior. Cada cambio se prueba con Godot 4.5.2, 4.6.3, 4.7.2 y 4.8.
 
 ## Licencia
 

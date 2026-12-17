@@ -95,7 +95,7 @@ Yeni sürümleri haber vermek için günde en fazla bir kez GitHub'dan Godot Win
 
 AI istemcin ise ayrı bir konu: AI'ın Godot Wingman üzerinden okuduğu her şey (kod, sahneler, ekran görüntüleri, hatalar) kullandığın AI modeline, o sağlayıcının kurallarıyla gider. Her şeyin bilgisayarında kalması için modelin de kendi bilgisayarında çalışması gerekir.
 
-Godot 4.5 veya üstü gerekir. Her değişiklik Godot 4.5.2, 4.6.3 ve 4.7.2 ile test edilir.
+Godot 4.5 veya üstü gerekir. Her değişiklik Godot 4.5.2, 4.6.3, 4.7.2 ve 4.8 ile test edilir.
 
 ## Lisans
 

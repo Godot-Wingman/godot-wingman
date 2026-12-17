@@ -95,7 +95,7 @@ Pour vous prévenir des nouvelles versions, il télécharge au plus une fois par
 
 Votre client IA est un sujet à part : ce que l'IA lit via Godot Wingman (code, scènes, captures d'écran, erreurs) est envoyé au modèle d'IA que vous utilisez, selon les règles de ce fournisseur. Seul un modèle qui tourne sur votre propre ordinateur garde tout en local.
 
-Godot 4.5 ou plus récent est requis. Chaque modification est testée avec Godot 4.5.2, 4.6.3 et 4.7.2.
+Godot 4.5 ou plus récent est requis. Chaque modification est testée avec Godot 4.5.2, 4.6.3, 4.7.2 et 4.8.
 
 ## Licence
 

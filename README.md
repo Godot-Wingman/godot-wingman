@@ -125,7 +125,7 @@ Your AI client is a different matter: what the AI reads through Godot Wingman (c
    It downloads the newest release, checks it, and adds it to the AI apps it finds (Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent). Installing by hand and other clients: **[installation guide](docs/INSTALL.md)**.
 2. Restart your AI app and ask: *"Create a new Godot game in C:/games/my-game"*, or *"Open my Godot project at C:/games/my-game and show me the main scene."*
 
-The AI creates or opens the project, installs the addon, opens the editor and connects. Requires **Godot 4.5 or newer**. Every change is tested with Godot 4.5.2, 4.6.3 and 4.7.2.
+The AI creates or opens the project, installs the addon, opens the editor and connects. Requires **Godot 4.5 or newer**. Every change is tested with Godot 4.5.2, 4.6.3, 4.7.2 and 4.8.
 
 **Updating:** when a new version is out, the AI tells you and installs it if you agree. You can also run `godot-wingman update`.
 
