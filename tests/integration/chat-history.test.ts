@@ -31,5 +31,5 @@ describe("chat history", () => {
       .map((line) => JSON.parse(line) as { text: string });
     expect(archived.length).toBeGreaterThanOrEqual(15);
     expect(archived.some((message) => message.text === "history test message 1")).toBe(true);
-  });
+  }, 60_000); // 215 calls one after another: several seconds, and longer on a busy computer.
 });
