@@ -1,7 +1,7 @@
 /**
  * Starts a backend program, hands its output over line by line and stops it with everything it started.
  */
-import { spawn as spawnChildProcess } from "node:child_process";
+import { spawn as spawnChildProcess, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 
@@ -139,7 +139,8 @@ export function killProcessTree(processId: number | undefined): void {
     return;
   }
   if (process.platform === "win32") {
-    spawnChildProcess("taskkill", ["/PID", String(processId), "/T", "/F"], {
+    // Waited for: the host ends right after stopping its programs, and must not end first.
+    spawnSync("taskkill", ["/PID", String(processId), "/T", "/F"], {
       stdio: "ignore",
       windowsHide: true,
     });

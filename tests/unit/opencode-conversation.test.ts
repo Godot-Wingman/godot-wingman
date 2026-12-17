@@ -16,6 +16,11 @@ const SESSION = "ses_1";
 class FakeOpenCode implements OpenCodeConnection {
   readonly requests: { method: string; path: string; body: unknown }[] = [];
   isStopped = false;
+  mcpServers: Record<string, { status: string }> = {
+    godot_wingman: { status: "connected" },
+    "godot-wingman": { status: "disabled" },
+    "my files": { status: "connected" },
+  };
   startOptions: OpenCodeServerOptions | null = null;
   private onEvent: (event: unknown) => void = () => {};
   private onClosed: (reason: string) => void = () => {};
@@ -29,6 +34,9 @@ class FakeOpenCode implements OpenCodeConnection {
     this.requests.push({ method, path, body });
     if (method === "POST" && path === "/session") {
       return Promise.resolve({ status: 200, data: { id: SESSION } });
+    }
+    if (method === "GET" && path === "/mcp") {
+      return Promise.resolve({ status: 200, data: this.mcpServers });
     }
     if (method === "GET" && path === "/session/ses_gone") {
       return Promise.resolve({ status: 404, data: null });
@@ -239,5 +247,21 @@ describe("Wingman AI conversation", () => {
     expect(matchesWildcard("git status --short", "git status *")).toBe(true);
     expect(matchesWildcard("git push", "git status *")).toBe(false);
     expect(matchesWildcard("anything at all", "*")).toBe(true);
+  });
+});
+
+describe("Wingman AI and the person's own OpenCode settings", () => {
+  test("only Wingman's own tool server stays, and it is stopped at once", async () => {
+    const { server, conversation } = startConversation();
+    conversation.sendMessage("hello");
+    await Bun.sleep(0);
+    await Bun.sleep(0);
+    const disconnected = server.requests.filter((request) => request.path.endsWith("/disconnect"));
+    expect(disconnected.map((request) => request.path)).toEqual(["/mcp/my%20files/disconnect"]);
+    const configuration = JSON.parse(server.startOptions?.environment.OPENCODE_CONFIG_CONTENT ?? "{}");
+    expect(configuration.mcp["godot-wingman"].enabled).toBe(false);
+    expect(server.startOptions?.environment.GODOT_WINGMAN_APP_NAME).toBe("wingman-ai");
+    conversation.stop();
+    expect(server.isStopped).toBe(true);
   });
 });

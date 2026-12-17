@@ -33,9 +33,16 @@ export const startOpenCodeServer: ConnectOpenCode = async (options) => {
   }
   const password = crypto.randomUUID();
   let processHandle: HarnessProcess | null = null;
+  // Also when this program ends while OpenCode is still starting, or without stopping it.
+  const stopProgram = () => {
+    process.off("exit", stopProgram);
+    processHandle?.kill();
+    processHandle = null;
+  };
+  process.on("exit", stopProgram);
   const baseUrl = await new Promise<string>((resolve, reject) => {
     const timer = setTimeout(() => {
-      processHandle?.kill();
+      stopProgram();
       reject(new Error("OpenCode did not start in time."));
     }, START_TIMEOUT_MILLISECONDS);
     processHandle = startHarnessProcess({
@@ -57,7 +64,7 @@ export const startOpenCodeServer: ConnectOpenCode = async (options) => {
     });
   });
 
-  return openCodeConnection(baseUrl, password, () => processHandle?.kill());
+  return openCodeConnection(baseUrl, password, stopProgram);
 };
 
 /** The HTTP side alone, for a server that is already running. */

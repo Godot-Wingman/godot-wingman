@@ -7,6 +7,8 @@ import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 import { startHarnessConversation } from "../../server/src/harness/harness-conversations.ts";
 import type { HarnessBackendName, HarnessEvent } from "../../server/src/harness/harness-types.ts";
+import { HOME_OVERRIDE_ENVIRONMENT_VARIABLE } from "../../server/src/product.ts";
+import { startTestEditor } from "../helpers/test-editor.ts";
 
 const isLive = process.env.GODOT_WINGMAN_LIVE_HARNESS !== undefined;
 const serverEntryPoint = join(import.meta.dir, "..", "..", "server", "src", "main.ts");
@@ -139,4 +141,55 @@ describe.skipIf(!isLive)("harness host program", () => {
       .join(" ");
     expect(answer).toContain("Godot Wingman");
   }, 180_000);
+});
+
+describe.skipIf(!isLive)("Wingman AI and a real editor", () => {
+  test("connects to the editor once, as Wingman AI, and leaves no program running", async () => {
+    const editor = await startTestEditor();
+    if (!editor) return;
+    type Connection = { name: string };
+    const readNames = async () =>
+      (await editor.requestEditor<{ connections: Connection[] }>("get_session_state")).connections.map(
+        (connection) => connection.name,
+      );
+    const namesBefore = await readNames();
+    const host = Bun.spawn(["bun", serverEntryPoint, "harness-host"], {
+      stdin: "pipe",
+      stdout: "pipe",
+      stderr: "ignore",
+      env: { ...process.env, [HOME_OVERRIDE_ENVIRONMENT_VARIABLE]: editor.homeDirectory },
+    });
+    try {
+      const send = (message: unknown) => {
+        host.stdin.write(`${JSON.stringify(message)}\n`);
+        host.stdin.flush();
+      };
+      send({ type: "start", conversationId: "c1", backend: "opencode", projectPath: editor.projectPath });
+      send({
+        type: "send",
+        conversationId: "c1",
+        text: "Call the get_editor_state tool once, then answer OK. Do nothing else.",
+      });
+      const decoder = new TextDecoder();
+      const reader = host.stdout.getReader();
+      let output = "";
+      while (!output.includes('"turn_finished"') && !output.includes('"error"')) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        output += decoder.decode(value);
+      }
+      expect(output).toContain('"turn_finished"');
+      expect(output).toContain("get_editor_state");
+      expect((await readNames()).filter((name) => !namesBefore.includes(name))).toEqual(["Wingman AI"]);
+
+      // What the panel does when the editor closes.
+      send({ type: "shutdown" });
+      await host.exited;
+      await Bun.sleep(2000);
+      expect(await readNames()).toEqual(namesBefore);
+    } finally {
+      host.kill();
+      await editor.stop();
+    }
+  }, 240_000);
 });

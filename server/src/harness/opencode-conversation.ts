@@ -7,6 +7,8 @@
  * - OpenCode's own tools (files, shell) ask through OpenCode. This class answers by the current mode,
  *   so a change of mode takes effect at once, also in the middle of a turn.
  */
+
+import { PRODUCT_NAME } from "../product.ts";
 import type {
   HarnessConversation,
   HarnessConversationOptions,
@@ -22,6 +24,11 @@ export const DEFAULT_OPENCODE_MODEL = "opencode/deepseek-v4.1-flash-free";
 export const WINGMAN_AI_APP_NAME = "wingman-ai";
 
 const MCP_SERVER_NAME = "godot_wingman";
+/**
+ * So that any Godot Wingman started under Wingman AI counts as Wingman AI, also one the person has in
+ * their own OpenCode settings under another name.
+ */
+const SERVER_ENVIRONMENT = { GODOT_WINGMAN_APP_NAME: WINGMAN_AI_APP_NAME, GODOT_WINGMAN_BILLING: "api" };
 /** Chat tools of the panel's "My apps" tab: Wingman AI has its own chat and must not wait in theirs. */
 const UNUSED_WINGMAN_TOOLS = ["wait_for_person_message", "reply_to_person"];
 const SESSION_RULES = [
@@ -35,11 +42,10 @@ const SESSION_RULES = [
 export function openCodeConfiguration(wingmanServerCommand: string[]): Record<string, unknown> {
   return {
     mcp: {
-      [MCP_SERVER_NAME]: {
-        type: "local",
-        command: wingmanServerCommand,
-        environment: { GODOT_WINGMAN_APP_NAME: WINGMAN_AI_APP_NAME, GODOT_WINGMAN_BILLING: "api" },
-      },
+      [MCP_SERVER_NAME]: { type: "local", command: wingmanServerCommand, environment: SERVER_ENVIRONMENT },
+      // The entry `godot-wingman setup` or the person wrote into their own OpenCode settings:
+      // a second copy of every Godot tool, which the panel's mode for Wingman AI would not cover.
+      [PRODUCT_NAME]: { type: "local", command: wingmanServerCommand, enabled: false },
     },
     tools: Object.fromEntries(UNUSED_WINGMAN_TOOLS.map((tool) => [`${MCP_SERVER_NAME}_${tool}`, false])),
   };
@@ -56,6 +62,8 @@ export class OpenCodeConversation implements HarnessConversation {
   private mode: HarnessPermissionMode;
   private sessionId: string | undefined;
   private server: Promise<Server> | null = null;
+  /** Set as soon as the program runs, so stop() can end it at once. */
+  private connection: OpenCodeConnection | null = null;
   private isStopped = false;
   private isAnswering = false;
   /** Questions the person has not answered yet, by request id. */
@@ -137,7 +145,8 @@ export class OpenCodeConversation implements HarnessConversation {
     this.isStopped = true;
     this.isAnswering = false;
     this.openQuestions.clear();
-    void this.server?.then((server) => server.connection.stop()).catch(() => {});
+    this.connection?.stop();
+    this.connection = null;
     this.server = null;
   }
 
@@ -168,6 +177,7 @@ export class OpenCodeConversation implements HarnessConversation {
       projectPath: this.options.projectPath,
       environment: {
         ...this.options.environment,
+        ...SERVER_ENVIRONMENT,
         OPENCODE_CONFIG_CONTENT: JSON.stringify(openCodeConfiguration(this.options.wingmanServerCommand)),
       },
     });
@@ -175,7 +185,9 @@ export class OpenCodeConversation implements HarnessConversation {
       connection.stop();
       throw new Error("The conversation was stopped.");
     }
+    this.connection = connection;
     try {
+      await this.disconnectOtherMcpServers(connection);
       const sessionId = await this.openSession(connection);
       const translator = new OpenCodeEventTranslator(sessionId);
       connection.listen(
@@ -192,6 +204,22 @@ export class OpenCodeConversation implements HarnessConversation {
     } catch (error) {
       connection.stop();
       throw error;
+    }
+  }
+
+  /**
+   * The person's own MCP servers are for their own OpenCode: their tools would change things
+   * without Wingman AI ever asking.
+   */
+  private async disconnectOtherMcpServers(connection: OpenCodeConnection): Promise<void> {
+    const response = await connection.request("GET", "/mcp");
+    if (response.status !== 200 || typeof response.data !== "object" || response.data === null) {
+      throw new Error(`OpenCode could not list its tool servers (HTTP ${response.status}).`);
+    }
+    for (const [name, server] of Object.entries(response.data as Record<string, { status?: string }>)) {
+      if (name !== MCP_SERVER_NAME && server.status !== "disabled") {
+        await connection.request("POST", `/mcp/${encodeURIComponent(name)}/disconnect`);
+      }
     }
   }
 
