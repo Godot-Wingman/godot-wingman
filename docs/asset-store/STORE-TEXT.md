@@ -26,7 +26,7 @@ Your AI, working inside the Godot editor. It builds scenes, writes and checks GD
 
 **Your own AI app.** Claude Code, Claude Desktop, Codex, Cursor, Windsurf, GitHub Copilot in VS Code, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent and other apps that speak MCP.
 
-**No AI app? Wingman AI is built in.** Open the **Wingman AI** tab and type. It starts with a free model that needs no account, or uses your own API key. It shows every step it takes and can ask before each change.
+**No AI app? Wingman AI is built in.** Open the **Wingman AI** tab and type. It starts with a free model that needs no account, or uses your own API key. The free models belong to OpenCode, which sets a usage limit. It shows every step it takes and can ask before each change.
 
 ![Talk to your AI without leaving Godot](https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/docs/asset-store/description/chat.png)
 
