@@ -71,7 +71,7 @@ The AI does not stop at writing code. It runs your game, holds keys, clicks, ste
 ## Good to know
 
 - **Price:** free and open source (AGPL-3.0). Your AI app has its own price, as before.
-- **Privacy:** anonymous usage counts are sent only if you say yes. What your AI reads goes to its model's provider; Wingman AI sends your messages to the provider of the model you pick.
+- **Privacy:** anonymous usage counts are sent only if you say yes. What your AI reads goes to its model's provider; Wingman AI sends your messages to the provider of the model you pick, and free models may keep your messages or train on them.
 - **Downloads:** Wingman AI runs on [OpenCode](https://opencode.ai) (open source). If it is not on your computer, the panel downloads it from OpenCode's GitHub releases only when you press the button, and checks it first.
 - **Your games:** the add-on is an editor tool and is never included in exported games, so what you make is yours, under any license.
 - **Versions:** Godot 4.5 and newer, tested up to 4.8. GDScript and C#. Windows, macOS and Linux.
