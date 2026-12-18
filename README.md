@@ -85,7 +85,9 @@ Godot Wingman works inside the open Godot editor, through an addon:
 - **You and the AI stay in step.** When you press Ctrl+Z, change something by hand or go back in the panel, the AI is told with its next step, so it does not keep working on a state that is gone.
 - **Several AIs, one editor.** AIs working in the same editor (for example Claude Code and Cursor) can tell each other what they are about to change. On the panel's My apps tab you talk to one AI or to all of them, attach files, nodes and screenshots, and read their answers with formatting. An AI you ask to listen to you there gets your messages right away.
 - **Wingman AI**, from 0.5.0: an AI built into the panel, so you do not need an AI app of your own. It runs on [OpenCode](https://opencode.ai) (open source) and starts with a free model that needs no account; you can also use your own API key. If OpenCode is not on your computer, the panel downloads it when you press the button. See [the installation guide](docs/INSTALL.md#wingman-ai-the-ai-built-into-the-panel).
-- **Small context.** 127 tools in 20 toolsets: scene, inspector, script, project settings, signals, resources, file system, viewport, playing the game, input, live game inspection, debugging, animation, tile maps, UI, 3D, shaders, audio and export. The AI turns on only the groups it needs. See the [changelog](CHANGELOG.md).
+- **Small context.** 127 tools in 20 toolsets: scene, inspector, script, project settings, signals, resources, file system, viewport, playing the game, input, live game inspection, debugging, animation, tile maps, UI, 3D, shaders, audio and export. The AI turns on only the groups it needs. Every tool is listed in [docs/TOOLS.md](docs/TOOLS.md). See also the [changelog](CHANGELOG.md).
+
+Looking at other Godot MCP servers too? [How they differ](docs/COMPARISON.md), with sources and dates.
 
 ## Permission modes
 
