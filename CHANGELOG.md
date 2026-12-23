@@ -47,6 +47,7 @@ Updating? Update the program too: `godot-wingman update`.
 - 3D: `look_at` keeps the scale, collision shapes fit stretched meshes, and `generate_collision` refuses a falling body that would leave its model behind.
 - A new camera is the one the game uses, and a baked navigation can be undone.
 - `render_view` shows changes that are not saved yet.
+- `set_main_screen` also opens the Asset Store, the new name of AssetLib in Godot 4.7, and says so when the editor did not switch.
 - An audio bus can send to a bus on its right: the other bus is moved, because Godot only allows a bus on the left.
 - Many smaller ones: containers that place their controls (a note says so), groups that start with `_`, plugins in nested folders, nodes added inside an instance in `get_scene_tree`, and `global_position` in `add_node`.
 

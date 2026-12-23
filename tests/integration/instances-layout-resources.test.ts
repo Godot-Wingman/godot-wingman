@@ -181,12 +181,13 @@ describe("Control layout", () => {
   });
   test("set_main_screen switches to Game", async () => {
     await json("set_main_screen", { screen: "Game" });
-    const info = await runInEditor(
-      "return editor.get_editor_main_screen().get_children().map(func(c):return [c.name,c.visible])",
+    // From Godot 4.8 on, the main screens are docks.
+    const isGameShown = await runInEditor(
+      `if editor.has_method("get_dock_by_name"):
+	return editor.call("get_dock_by_name", "Game").is_visible_in_tree()
+return editor.get_editor_main_screen().get_children().any(func(screen): return "Wrapper" in screen.name and screen.visible)`,
     );
-    expect(info.some(([name, isVisible]: [string, boolean]) => name.includes("Wrapper") && isVisible)).toBe(
-      true,
-    );
+    expect(isGameShown).toBe(true);
     await ok("set_main_screen", { screen: "2D" });
   });
   test("set_properties undo reverts size and position with anchor preset", async () => {

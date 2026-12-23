@@ -39,7 +39,11 @@ beforeAll(async () => {
 }, 240_000);
 afterAll(async () => {
   await probe?.editor.stop();
-  Object.assign(process.env, oldTemp);
+  // Assigning undefined would store the text "undefined".
+  for (const [name, value] of Object.entries(oldTemp)) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
 }, 30_000);
 
 const file = (name: string) => join(probe.editor.projectPath, name);
