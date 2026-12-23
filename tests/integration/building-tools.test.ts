@@ -421,6 +421,13 @@ describe("export", () => {
     // The chat is kept in .godot/godot_wingman/chat.json and must stay out of the game.
     await editor.requestEditor("send_chat_message_as_person", { to: -1, text: "chat-marker-48151623" });
     await editor.callTool("get_editor_state");
+    // Checkpoints must stay out too, also when the person exports every .json and .bin file.
+    await callAndExpectSuccess("save_checkpoint", { name: "checkpoint-marker-2342" });
+    const presetsFile = join(editor.projectPath, "export_presets.cfg");
+    const presetsText = await Bun.file(presetsFile).text();
+    expect(presetsText).toContain('include_filter=""');
+    await Bun.write(presetsFile, presetsText.replace('include_filter=""', 'include_filter="*.json, *.bin"'));
+    await Bun.write(join(editor.projectPath, "included.json"), "{}");
     const report = JSON.parse(
       await callAndExpectSuccess("export_project", {
         preset: "Linux",
@@ -442,6 +449,9 @@ describe("export", () => {
     expect(packText).not.toContain("GodotWingmanGameBridge");
     expect(packText).not.toContain("chat-marker-48151623");
     expect(packText).not.toContain("chat.json");
+    expect(packText).toContain("included.json");
+    expect(packText).not.toContain("checkpoint-marker-2342");
+    expect(packText).not.toContain(".wingman");
   }, 180_000);
 
   test("export_project explains missing export templates", async () => {
@@ -524,7 +534,7 @@ describe("3d", () => {
     expect(explosion.class).toBe("GPUParticles3D");
     const explosionProperties = await callAndExpectSuccess("get_properties", {
       node_path: "Boom",
-      properties: ["amount", "one_shot", "process_material", "draw_pass_1"],
+      names: ["amount", "one_shot", "process_material", "draw_pass_1"],
     });
     expect(explosionProperties).toContain("one_shot: bool = true");
     expect(explosionProperties).toContain("amount: int");
@@ -601,7 +611,7 @@ describe("3d", () => {
     expect(follow.class).toBe("Camera2D");
     const camera = await callAndExpectSuccess("get_properties", {
       node_path: "Hero/Camera",
-      properties: ["zoom", "limit_right", "position_smoothing_enabled"],
+      names: ["zoom", "limit_right", "position_smoothing_enabled"],
     });
     expect(camera).toContain("limit_right: int");
     expect(camera).toContain("position_smoothing_enabled: bool = true");

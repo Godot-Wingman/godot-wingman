@@ -16,7 +16,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { BUNDLE_ASSET_NAME, type ServerLaunchCommand } from "../installation.ts";
+import type { ServerLaunchCommand } from "../installation.ts";
 import { getOperatingSystemDataDirectory } from "../paths.ts";
 import { PRODUCT_NAME } from "../product.ts";
 
@@ -282,17 +282,21 @@ function describeLaunch(launch: ServerLaunchCommand): LaunchEntry {
   return launch.args.length > 0 ? { command, args: launch.args.map(toForwardSlashes) } : { command };
 }
 
+/** The options the server itself takes (main.ts). */
+const SERVER_OPTION_PATTERN = /^--(mode|toolsets|project|images|no-update-check)(=|$)/;
+
 /**
- * The server options (like "--mode", "confirm") of an existing entry, without the path
- * of a bundle, so switching between the bundle and the executable keeps them.
+ * The server options (like "--mode", "confirm") of an existing entry: everything from the
+ * first one on. What comes before only starts the program (a bundle, "run main.ts"), so
+ * switching between the ways to start it keeps the options and nothing else.
  */
 function findServerOptions(existingArguments: unknown): string[] {
   if (!Array.isArray(existingArguments)) {
     return [];
   }
-  return existingArguments.filter(
-    (argument): argument is string => typeof argument === "string" && !argument.endsWith(BUNDLE_ASSET_NAME),
-  );
+  const texts = existingArguments.filter((argument): argument is string => typeof argument === "string");
+  const firstOption = texts.findIndex((argument) => SERVER_OPTION_PATTERN.test(argument));
+  return firstOption === -1 ? [] : texts.slice(firstOption);
 }
 
 function withServerOptions(launchEntry: LaunchEntry, serverOptions: string[]): LaunchEntry {
@@ -427,13 +431,22 @@ async function setUpTomlClient(
       ...(currentLaunchLines.find((line) => line.startsWith("args"))?.matchAll(/"((?:[^"\\]|\\.)*)"/g) ?? []),
     ].map((match) => match[1] ?? "");
     const launchLines = describeInToml(withServerOptions(launchEntry, findServerOptions(currentArguments)));
-    if (currentLaunchLines.join("\n") === launchLines.join("\n")) {
+    // A section written by an older version may lack them; a value the person chose stays.
+    const missingLines = extraLines.filter((extraLine) => {
+      const key = extraLine.split("=")[0]?.trim() ?? "";
+      return !bodyLines.some((line) => line.split("=")[0]?.trim() === key);
+    });
+    if (currentLaunchLines.join("\n") === launchLines.join("\n") && missingLines.length === 0) {
       return step("already set up", configFile);
     }
     if (checkOnly) {
       return step("would update", configFile);
     }
-    const newBody = [...launchLines, ...bodyLines.filter((line) => !isLaunchLine(line))].join("\n");
+    const newBody = [
+      ...launchLines,
+      ...missingLines,
+      ...bodyLines.filter((line) => !isLaunchLine(line)),
+    ].join("\n");
     await saveWithBackup(configFile, text.slice(0, bodyStart) + newBody + text.slice(bodyEnd));
     return step("updated", configFile);
   }
@@ -637,24 +650,58 @@ async function setUpClaudeCode(options: SetupOptions): Promise<SetupStep> {
       ? step("already set up", "claude mcp get")
       : step("would add", "claude mcp add --scope user");
   }
+  // Server options like "--mode" and environment variables of the entry are the person's
+  // choices, so the new entry keeps them.
+  const existingEntry = await readClaudeCodeEntry(options);
+  const wantedEntry = {
+    command: options.launch.command,
+    args: [...options.launch.args, ...findServerOptions(existingEntry?.args)],
+    env: existingEntry?.env,
+  };
+  const describeStart = (entry: ClaudeCodeEntry) =>
+    JSON.stringify([entry.command, ...(entry.args ?? [])].map(toForwardSlashes));
+  if (existingEntry && describeStart(existingEntry) === describeStart(wantedEntry)) {
+    return step("already set up", "claude mcp");
+  }
+  const addEntry = (entry: ClaudeCodeEntry) =>
+    runClaudeCommand([
+      ...["mcp", "add", "--scope", "user", PRODUCT_NAME],
+      ...Object.entries(entry.env ?? {}).flatMap(([name, value]) => ["-e", `${name}=${value}`]),
+      ...["--", entry.command, ...(entry.args ?? [])],
+    ]);
   // Removing first lets a new install replace an entry that starts it in another way.
   const removeExitCode = await runClaudeCommand(["mcp", "remove", "--scope", "user", PRODUCT_NAME]);
   if (removeExitCode === null) {
     return step("skipped", "not installed (no claude command)");
   }
-  const exitCode = await runClaudeCommand([
-    "mcp",
-    "add",
-    "--scope",
-    "user",
-    PRODUCT_NAME,
-    "--",
-    options.launch.command,
-    ...options.launch.args,
-  ]);
-  return exitCode === 0
-    ? step(removeExitCode === 0 ? "updated" : "added", "claude mcp add --scope user")
-    : step("failed", "claude mcp add did not work; check with: claude mcp list");
+  if ((await addEntry(wantedEntry)) === 0) {
+    return step(removeExitCode === 0 ? "updated" : "added", "claude mcp add --scope user");
+  }
+  if (existingEntry) {
+    await addEntry(existingEntry);
+  }
+  return step("failed", "claude mcp add did not work; check with: claude mcp list");
+}
+
+interface ClaudeCodeEntry {
+  command: string;
+  args?: string[];
+  env?: Record<string, string>;
+}
+
+/** Our entry in Claude Code's user settings, which `claude mcp add --scope user` writes. */
+async function readClaudeCodeEntry(options: SetupOptions): Promise<ClaudeCodeEntry | undefined> {
+  const environment = options.environment ?? process.env;
+  const folder = environment.CLAUDE_CONFIG_DIR ?? options.homeDirectory ?? homedir();
+  try {
+    const settings = JSON.parse(await readFile(join(folder, ".claude.json"), "utf8")) as {
+      mcpServers?: Record<string, ClaudeCodeEntry>;
+    };
+    const entry = settings.mcpServers?.[PRODUCT_NAME];
+    return typeof entry?.command === "string" ? entry : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Returns null when the claude command is not installed. */

@@ -64,7 +64,22 @@ describe("telemetry worker", () => {
       "claude-code",
       "get_status",
     ]);
-    expect(dataPoints[0]?.doubles).toEqual([3, 1, 40]);
+    expect(dataPoints[0]?.doubles).toEqual([3, 1, 40, 0]);
+  });
+
+  test("stores refused calls as their own number", async () => {
+    await post({ ...validReport, tools: { add_node: { calls: 4, errors: 1, refused: 2 } } });
+    expect(dataPoints[0]?.doubles).toEqual([4, 1, 40, 2]);
+    expect(
+      (await post({ ...validReport, tools: { add_node: { calls: 1, errors: 0, refused: -1 } } })).status,
+    ).toBe(400);
+  });
+
+  test("accepts a report about every tool there is", async () => {
+    const tools = Object.fromEntries(
+      Array.from({ length: 140 }, (_, index) => [`tool_${index}`, { calls: 1, errors: 0 }]),
+    );
+    expect((await post({ ...validReport, tools })).status).toBe(200);
   });
 
   test("accepts a missing Godot version", async () => {
@@ -122,7 +137,7 @@ describe("the real client against the worker", () => {
         getGodotVersion: async () => "4.7.2.stable.mono.official.2a4be4b66",
         knownToolNames: () => ["get_status"],
       });
-      telemetry.recordToolCall("get_status", true);
+      await telemetry.recordToolCall("get_status", "ok");
       await telemetry.flush();
     } finally {
       receiver.stop(true);

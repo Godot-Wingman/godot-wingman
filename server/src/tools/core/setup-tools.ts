@@ -67,7 +67,7 @@ export const getStatusTool = defineTool({
       `Other toolsets: ${toolsets
         .filter((toolset) => !toolset.enabled)
         .map((toolset) => toolset.name)
-        .join(", ")} (see list_toolsets, enable with toggle_toolsets)`,
+        .join(", ")} (list_toolsets names the tools in each, toggle_toolsets enables them)`,
     );
     return textResult(lines.join("\n"));
   },
@@ -101,7 +101,7 @@ export const createProjectTool = defineTool({
       .optional()
       .describe("Open the editor without a window (automation). Default: false."),
   },
-  access: "setup",
+  access: "write",
   async run(input, context) {
     const godot = await findBestGodotExecutable(input.godot_executable);
     if (!godot) {
@@ -152,7 +152,7 @@ export const launchEditorTool = defineTool({
   name: "launch_editor",
   title: "Open project in Godot",
   description:
-    "Opens a Godot project in the editor and waits until the AI connection is ready. Installs or updates the addon in the project automatically. If the project is already open, it just selects it. The first opening of a big project can take minutes while Godot imports assets.",
+    "Opens a Godot project in the editor and waits until the AI connection is ready. Installs or updates the addon in the project automatically. If the project is already open, it just selects it. A project that is open in Godot without the Godot Wingman addon cannot be seen and would open a second time: ask the person to close it first. The first opening of a big project can take minutes while Godot imports assets.",
   inputShape: {
     project_path: z.string().describe("Folder that contains project.godot."),
     godot_executable: z
@@ -207,7 +207,7 @@ export const installAddonTool = defineTool({
   inputShape: {
     project_path: z.string().describe("Folder that contains project.godot."),
   },
-  access: "setup",
+  access: "write",
   async run(input, context) {
     const installResult = await installAddon(resolve(input.project_path));
     const runningEditor = findRegistrationForProject(await context.editors.listEditors(), input.project_path);
@@ -232,9 +232,10 @@ export const updateGodotWingmanTool = defineTool({
   name: "update_godot_wingman",
   title: "Update Godot Wingman",
   description:
-    "Downloads the newest Godot Wingman release from GitHub, checks its SHA-256 checksum and installs it in place of this program. Only call it when the person agreed to update. The new version runs after the person restarts the AI app (or reconnects the MCP server); then launch_editor updates the addon in the project.",
+    "Downloads the newest Godot Wingman release from GitHub, checks its SHA-256 checksum and installs it in place of this program. Only call it when the person agreed to update. Godot also asks them first, in every permission mode, so a project must be open. The new version runs after the person restarts the AI app (or reconnects the MCP server); then launch_editor updates the addon in the project.",
   inputShape: {},
-  access: "setup",
+  access: "write",
+  alwaysAsk: true,
   async run() {
     const outcome = await installNewestRelease();
     return textResult(outcome.message);
@@ -269,7 +270,7 @@ export const listToolsetsTool = defineTool({
   name: "list_toolsets",
   title: "List toolsets",
   description:
-    "Lists every group of tools with a description and whether it is enabled. Tools are grouped so that only the ones you need take up space; enable a group with toggle_toolsets when you need it.",
+    "Lists every group of tools with a description, whether it is enabled and the names of its tools. Look here when you are not sure which tools exist. Tools are grouped so that only the ones you need take up space; enable a group with toggle_toolsets when you need it.",
   inputShape: {},
   access: "read",
   async run(_input, context) {
@@ -279,7 +280,7 @@ export const listToolsetsTool = defineTool({
         toolset.hiddenToolNames.length > 0
           ? ` (hidden by read-only mode: ${toolset.hiddenToolNames.join(", ")})`
           : "";
-      return `- ${toolset.name} [${state}, ${toolset.toolNames.length} tools]: ${toolset.description}${hiddenNote}`;
+      return `- ${toolset.name} [${state}]: ${toolset.description}${hiddenNote}\n  Tools: ${toolset.toolNames.join(", ")}`;
     });
     const profileLines = Object.entries(TOOLSET_PROFILES).map(
       ([profileName, profile]) => `- ${profileName}: ${profile.description}`,

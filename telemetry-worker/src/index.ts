@@ -11,7 +11,7 @@ interface Env {
 }
 
 const MAXIMUM_BODY_BYTES = 20_000;
-const MAXIMUM_TOOLS_PER_REPORT = 120;
+const MAXIMUM_TOOLS_PER_REPORT = 200;
 const TOOL_NAME_PATTERN = /^[a-z][a-z0-9_]{0,63}$/;
 const SHORT_TEXT_PATTERN = /^[A-Za-z0-9._+ -]{1,40}$/;
 const IDENTIFIER_PATTERN = /^[0-9a-f-]{36}$/;
@@ -19,6 +19,7 @@ const IDENTIFIER_PATTERN = /^[0-9a-f-]{36}$/;
 interface ToolCount {
   calls: number;
   errors: number;
+  refused: number;
 }
 
 interface Report {
@@ -68,10 +69,12 @@ function readReport(body: unknown): Report | null {
     if (!TOOL_NAME_PATTERN.test(name) || typeof countRecord !== "object" || countRecord === null) {
       return null;
     }
-    if (!isCount(countRecord.calls) || !isCount(countRecord.errors)) {
+    // Older versions do not send "refused".
+    const refused = countRecord.refused ?? 0;
+    if (!isCount(countRecord.calls) || !isCount(countRecord.errors) || !isCount(refused)) {
       return null;
     }
-    tools.push([name, { calls: countRecord.calls, errors: countRecord.errors }]);
+    tools.push([name, { calls: countRecord.calls, errors: countRecord.errors, refused }]);
   }
   if (tools.length === 0 || tools.length > MAXIMUM_TOOLS_PER_REPORT) {
     return null;
@@ -122,7 +125,7 @@ export default {
           report.aiClient,
           toolName,
         ],
-        doubles: [count.calls, count.errors, report.enabledToolCount],
+        doubles: [count.calls, count.errors, report.enabledToolCount, count.refused],
       });
     }
     return new Response("ok");

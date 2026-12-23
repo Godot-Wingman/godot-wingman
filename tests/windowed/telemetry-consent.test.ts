@@ -7,13 +7,17 @@ import { join } from "node:path";
 import { startTestEditor, type TestEditor } from "../helpers/test-editor.ts";
 
 const isEnabled = process.env.GODOT_WINGMAN_WINDOWED === "1";
+/** Instead of the 10 minutes after the first AI connects. */
+const QUESTION_DELAY_SECONDS = 15;
 let editor: TestEditor | null = null;
 
 beforeAll(async () => {
   if (!isEnabled) {
     return;
   }
+  process.env.GODOT_WINGMAN_TELEMETRY_DELAY_SECONDS = String(QUESTION_DELAY_SECONDS);
   editor = await startTestEditor({ windowed: true, askTelemetryQuestion: true });
+  delete process.env.GODOT_WINGMAN_TELEMETRY_DELAY_SECONDS;
 }, 300_000);
 
 afterAll(async () => {
@@ -39,7 +43,41 @@ describe("first run", () => {
   }, 60_000);
 });
 
+const IS_QUESTION_OPEN = [
+  "for child in editor.get_base_control().get_children():",
+  '\tif child is ConfirmationDialog and child.visible and child.title.begins_with("Help improve"):',
+  "\t\treturn true",
+  "return false",
+].join("\n");
+
 describe("telemetry question", () => {
+  test("comes a while after the first AI connected, not at the start", async () => {
+    if (!editor) return;
+    expect(await runInEditor<boolean>(editor, IS_QUESTION_OPEN)).toBe(false);
+    await Bun.sleep((QUESTION_DELAY_SECONDS + 2) * 1000);
+    expect(await runInEditor<boolean>(editor, IS_QUESTION_OPEN)).toBe(true);
+  }, 60_000);
+
+  test("cannot be answered by accident while the person types or clicks in the editor", async () => {
+    if (!editor) return;
+    const state = await runInEditor<{ yesFocused: boolean; noFocused: boolean } | null>(
+      editor,
+      [
+        "for child in editor.get_base_control().get_children():",
+        '\tif child is ConfirmationDialog and child.visible and child.title.begins_with("Help improve"):',
+        '\t\tvar state := {"yesFocused": child.get_ok_button().has_focus(), "noFocused": child.get_cancel_button().has_focus()}',
+        "\t\t# What happens when the person clicks back into the editor.",
+        "\t\tchild.get_parent().get_window().focus_entered.emit()",
+        "\t\treturn state",
+        "return null",
+      ].join("\n"),
+    );
+    expect(state).toEqual({ yesFocused: false, noFocused: false });
+    await Bun.sleep(500);
+    expect(await runInEditor<boolean>(editor, IS_QUESTION_OPEN)).toBe(true);
+    expect(await Bun.file(join(editor.homeDirectory, "telemetry.json")).exists()).toBe(false);
+  }, 60_000);
+
   test("is shown once, fits on the screen, and nothing is saved before the person answers", async () => {
     if (!editor) return;
     const dialog = await runInEditor<{ title: string; fits: boolean; ok: string; cancel: string } | null>(
@@ -75,16 +113,7 @@ describe("telemetry question", () => {
       enabled?: boolean;
     };
     expect(saved.enabled).toBe(true);
-    const stillOpen = await runInEditor<boolean>(
-      editor,
-      [
-        "for child in editor.get_base_control().get_children():",
-        '\tif child is ConfirmationDialog and child.visible and child.title.begins_with("Help improve"):',
-        "\t\treturn true",
-        "return false",
-      ].join("\n"),
-    );
-    expect(stillOpen).toBe(false);
+    expect(await runInEditor<boolean>(editor, IS_QUESTION_OPEN)).toBe(false);
   }, 60_000);
 
   test("the settings window shows the answer and changes it", async () => {

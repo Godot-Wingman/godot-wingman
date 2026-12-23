@@ -9,7 +9,7 @@ import { nodePathField, propertyValuesField, resourcePathField } from "../shared
 const layerField = nodePathField.describe("Path of the TileMapLayer node.");
 const cellField = z.array(z.number().int()).length(2).describe("Cell coordinates [x, y].");
 const rectangleShape = z
-  .object({ from: cellField, to: cellField })
+  .strictObject({ from: cellField, to: cellField })
   .describe("Both corners are included: from [0, 0] to [9, 0] is 10 cells.");
 const tileChoiceShape = {
   atlas: z
@@ -64,7 +64,7 @@ export const setTilesTool = defineEditorTool({
     'Places and erases tiles on a TileMapLayer, in one undo step. Example (a floor and two blocks): {"node_path": "Ground", "rectangles": [{"from": [0, 10], "to": [29, 10], "atlas": [1, 0]}], "cells": [{"cell": [5, 9], "atlas": [2, 0]}, {"cell": [6, 9], "atlas": [2, 0]}]}. Cell [0, 0] is at the layer\'s origin; y grows downwards.',
   inputShape: {
     node_path: layerField,
-    cells: z.array(z.object({ cell: cellField, ...tileChoiceShape })).optional(),
+    cells: z.array(z.strictObject({ cell: cellField, ...tileChoiceShape })).optional(),
     rectangles: z
       .array(rectangleShape.extend(tileChoiceShape))
       .optional()
@@ -186,12 +186,12 @@ export const setThemeOverridesTool = defineEditorTool({
 });
 
 /** One node of build_ui. Children have the same shape (checked by the addon). */
-const uiNodeShape = z.object({
+const uiNodeShape = z.strictObject({
   type: z.string().describe('Node class ("Button", "VBoxContainer"...) or a scene path.'),
   name: z.string().optional(),
   properties: propertyValuesField.optional(),
   layout_preset: layoutPresetField.optional(),
-  theme_overrides: z.object(themeOverrideShape).optional(),
+  theme_overrides: z.strictObject(themeOverrideShape).optional(),
   children: z
     .array(z.record(z.string(), z.unknown()))
     .optional()

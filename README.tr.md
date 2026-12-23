@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them in the right dock" width="880">
+  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel in the right dock: a chat with Claude Code and the change it made" width="880">
 </p>
 
 <p align="center"><sub>
@@ -65,10 +65,12 @@ Ayrıntılar için [İngilizce README](README.md) ve [kurulum rehberi](docs/INST
 - Oyunu gerçek input ile oynar: tuşu basılı tutma, zamanlama, kare kare ilerletme, "şu olana kadar bekle".
 - Kurulu Godot sürümünün kendi dokümantasyonunu ve GDExtension sınıflarını okur.
 - Godot Wingman paneli (Denetçi'nin yanındaki bir sekme) AI'ın yaptığı her değişikliği listeler; script, sahne, kaynak ve ayarları istediğin adımdan önceki haline döndürebilir.
+- Checkpoint'ler, oyunlardaki kayıtlar gibi: bir şeyler değiştikçe 10 dakikada bir ve oyunu her çalıştırmadan önce kendiliğinden kaydedilir, sen ya da AI isim vererek de kaydedebilirsiniz ("Boss savaşı çalışıyor"). Godot'yu kapatsan da panelden istediğine dönersin. Dönmeden önce o anki hal de kaydedilir. Görseller, sesler ve modeller dahil değildir.
+- AI'ın her değişikliği paneldeki sohbette tek satırdır. Tıklayınca eski ve yeni kodu (sahnede düğümleri) görürsün, istersen o değişiklikten öncesine dönersin.
 - Sen Ctrl+Z'ye bastığında, elle bir şey değiştirdiğinde ya da panelden geri döndüğünde AI bunu bir sonraki adımında öğrenir; artık var olmayan bir hal üzerinde çalışmaya devam etmez.
 - Aynı editörde çalışan AI'lar (örneğin Claude Code ve Cursor) ne değiştireceklerini birbirlerine söyleyebilir. Panelin My apps sekmesinde bir AI ile ya da hepsiyle konuşur, dosya, node ve ekran görüntüsü ekler, cevaplarını biçimli okursun. Orada seni dinlemesini istediğin AI mesajlarını hemen alır.
 - **Wingman AI** (0.5.0'dan itibaren): panelin içinde hazır gelen bir AI, ayrıca bir AI uygulaması gerekmez. [OpenCode](https://opencode.ai) (açık kaynak) üzerinde çalışır ve hesap istemeyen ücretsiz bir modelle başlar; istersen kendi API anahtarını kullanırsın. Bilgisayarında OpenCode yoksa, düğmeye basınca panel indirir.
-- Araçlar gruplar halindedir (20 grupta 127 araç: sahne, inspector, script, animasyon, tilemap, arayüz, 3D, shader, ses, export, oyunu oynama...). AI sadece ihtiyacı olan grupları açar.
+- Araçlar gruplar halindedir (20 grupta 130 araç: sahne, inspector, script, animasyon, tilemap, arayüz, 3D, shader, ses, export, oyunu oynama...). AI sadece ihtiyacı olan grupları açar.
 
 ## İzin modları
 

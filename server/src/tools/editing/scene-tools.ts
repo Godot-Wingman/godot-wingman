@@ -2,7 +2,8 @@
  * The "scene" toolset: the scene tree and its nodes, like the Scene dock.
  */
 import { z } from "zod";
-import { defineEditorTool } from "../../mcp/tool-definition.ts";
+import { describeUnknownFields, findUnknownFields } from "../../mcp/input-schema.ts";
+import { defineEditorTool, defineTool, errorResult, jsonResult } from "../../mcp/tool-definition.ts";
 import {
   nodePathField,
   optionalNodePathField,
@@ -36,7 +37,10 @@ export const saveSceneTool = defineEditorTool({
   name: "save_scene",
   title: "Save scene",
   description: "Saves the open scene (Ctrl+S). Pass path to save it under a new name (Save As).",
-  inputShape: { path: resourcePathField.optional() },
+  inputShape: {
+    path: resourcePathField.optional(),
+    overwrite: z.boolean().optional().describe("Let path replace another existing file. Default: false."),
+  },
   access: "write",
   editorMethod: "save_scene",
 });
@@ -136,17 +140,38 @@ export const selectNodesTool = defineEditorTool({
   editorMethod: "select_nodes",
 });
 
-export const batchEditTool = defineEditorTool({
+/** The fields each batch_edit action takes: those of the tool with the same name. */
+const BATCH_ACTION_SHAPES: Record<string, z.ZodRawShape> = {
+  add_node: addNodeTool.inputShape,
+  delete_nodes: deleteNodesTool.inputShape,
+  duplicate_node: duplicateNodeTool.inputShape,
+  move_node: moveNodeTool.inputShape,
+  rename_node: renameNodeTool.inputShape,
+  set_properties: { node_path: nodePathField, properties: propertyValuesField },
+};
+
+export const batchEditTool = defineTool({
   name: "batch_edit",
   title: "Several scene edits at once",
   description:
-    'Runs several scene operations in one call, in order, to save round trips. Each operation has "action" plus the same fields as the matching tool: add_node, delete_nodes, duplicate_node, move_node, rename_node, set_properties (node_path + properties). Stops at the first error unless stop_on_error is false. Example: {"operations": [{"action": "add_node", "type": "Sprite2D", "name": "Coin"}, {"action": "set_properties", "node_path": "Coin", "properties": {"position": [64, 32]}}]}',
+    'Runs several scene operations in one call, in order, to save round trips. Each operation has "action" plus the same fields as the matching tool: add_node, delete_nodes, duplicate_node, move_node, rename_node, set_properties (node_path + properties). Stops at the first error unless stop_on_error is false. The result counts completed, failed and skipped operations; completed ones stay when a later one fails. Example: {"operations": [{"action": "add_node", "type": "Sprite2D", "name": "Coin"}, {"action": "set_properties", "node_path": "Coin", "properties": {"position": [64, 32]}}]}',
   inputShape: {
     operations: z.array(z.record(z.string(), z.unknown())).min(1),
     stop_on_error: z.boolean().optional(),
   },
   access: "write",
-  editorMethod: "batch_edit",
+  async run(input, context) {
+    for (const [index, { action, ...fields }] of input.operations.entries()) {
+      const shape = BATCH_ACTION_SHAPES[String(action)];
+      const unknownNames = shape ? findUnknownFields(fields, shape) : [];
+      if (shape && unknownNames.length > 0) {
+        return errorResult(`operations[${index}] (${action}): ${describeUnknownFields(unknownNames, shape)}`);
+      }
+    }
+    const summary = await context.editors.request<{ failed?: number }>("batch_edit", input);
+    // Part of the batch may have run, so the answer stays; it is just not a success.
+    return { ...jsonResult(summary), isError: (summary.failed ?? 0) > 0 };
+  },
 });
 
 export const SCENE_TOOLS = [

@@ -12,6 +12,7 @@ import {
 } from "./building/shader-audio-export-tools.ts";
 import { SPATIAL_TOOLS } from "./building/spatial-tools.ts";
 import { TILEMAP_TOOLS, UI_TOOLS } from "./building/tilemap-and-ui-tools.ts";
+import { goBackToCheckpointTool, listCheckpointsTool, saveCheckpointTool } from "./core/checkpoint-tools.ts";
 import {
   executeEditorScriptTool,
   getEditorStateTool,
@@ -43,7 +44,7 @@ export const ALL_TOOLSETS: Toolset[] = [
     name: "core",
     title: "Core",
     description:
-      "Status, opening projects, toolset switching, running GDScript in the editor, logs and errors, editor screenshots, Godot documentation and guides. Always enabled.",
+      "Status, opening projects, toolset switching, checkpoints, running GDScript in the editor, logs and errors, editor screenshots, Godot documentation and guides. Always enabled.",
     alwaysEnabled: true,
     tools: [
       getStatusTool,
@@ -57,6 +58,9 @@ export const ALL_TOOLSETS: Toolset[] = [
       executeEditorScriptTool,
       getLogsTool,
       takeEditorScreenshotTool,
+      saveCheckpointTool,
+      listCheckpointsTool,
+      goBackToCheckpointTool,
       tellOtherAisTool,
       replyToPersonTool,
       waitForPersonMessageTool,

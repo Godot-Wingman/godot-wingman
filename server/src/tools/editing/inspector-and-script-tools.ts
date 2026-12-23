@@ -2,8 +2,10 @@
  * The "inspector" toolset (node properties and groups) and the "script" toolset
  * (creating, reading, editing, checking and attaching scripts).
  */
+
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { defineEditorTool } from "../../mcp/tool-definition.ts";
+import { defineEditorTool, defineTool, jsonResult, type ToolContext } from "../../mcp/tool-definition.ts";
 import { nodePathField, propertyValuesField, resourcePathField } from "../shared-schemas.ts";
 
 export const getPropertiesTool = defineEditorTool({
@@ -56,7 +58,23 @@ export const setGroupsTool = defineEditorTool({
 
 export const INSPECTOR_TOOLS = [getPropertiesTool, setPropertiesTool, resetPropertiesTool, setGroupsTool];
 
-export const createScriptTool = defineEditorTool({
+/**
+ * Creates or edits a script. A script Godot cannot parse is reported as an error, so an
+ * AI that only looks at the error flag does not take it for done. C# results have no
+ * "valid" field: C# is checked when the project is built.
+ */
+async function writeScript(context: ToolContext, method: string, input: object): Promise<CallToolResult> {
+  const result = await context.editors.request<{ valid?: boolean; reverted?: boolean }>(method, input);
+  if (result.valid !== false) {
+    return jsonResult(result);
+  }
+  const note = result.reverted
+    ? "The change was undone, because Godot cannot parse the new code. The file is as it was before."
+    : "The file was written, but Godot cannot parse it. Fix it with edit_script.";
+  return { ...jsonResult({ note, ...result }), isError: true };
+}
+
+export const createScriptTool = defineTool({
   name: "create_script",
   title: "Create script",
   description:
@@ -69,7 +87,7 @@ export const createScriptTool = defineEditorTool({
     overwrite: z.boolean().optional(),
   },
   access: "write",
-  editorMethod: "create_script",
+  run: (input, context) => writeScript(context, "create_script", input),
 });
 
 export const readScriptTool = defineEditorTool({
@@ -86,11 +104,11 @@ export const readScriptTool = defineEditorTool({
   editorMethod: "read_script",
 });
 
-export const editScriptTool = defineEditorTool({
+export const editScriptTool = defineTool({
   name: "edit_script",
   title: "Edit script",
   description:
-    "Changes a script and checks it with Godot's parser. Three ways: (1) old_text + new_text replaces an exact piece of text (must be unique unless replace_all); (2) start_line + end_line + new_text replaces those lines; (3) content replaces the whole file. The open Script editor is updated too. Read the script first so old_text matches exactly, including tabs.",
+    "Changes a script and checks it with Godot's parser. Three ways: (1) old_text + new_text replaces an exact piece of text (must be unique unless replace_all); (2) start_line + end_line + new_text replaces those lines; (3) content replaces the whole file. The open Script editor is updated too. Read the script first so old_text matches exactly, including tabs. If Godot cannot parse the result, the call is an error and the file is kept, unless revert_on_error is true.",
   inputShape: {
     path: resourcePathField,
     old_text: z.string().optional(),
@@ -99,9 +117,13 @@ export const editScriptTool = defineEditorTool({
     start_line: z.number().int().min(1).optional(),
     end_line: z.number().int().min(0).optional(),
     content: z.string().optional(),
+    revert_on_error: z
+      .boolean()
+      .optional()
+      .describe("Undo the edit when Godot cannot parse the result. Default: false."),
   },
   access: "write",
-  editorMethod: "edit_script",
+  run: (input, context) => writeScript(context, "edit_script", input),
 });
 
 export const validateScriptTool = defineEditorTool({

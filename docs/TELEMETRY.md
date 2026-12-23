@@ -2,7 +2,8 @@
 
 Godot Wingman can count how the MCP is used, so we can see what works on which computers
 and AI apps and what does not. **It is off until you say yes.** The addon asks once, with a
-window. Closing the window counts as "No".
+window, about 10 minutes after an AI app first connects. Closing the window counts as "No".
+Nothing is counted before you say yes.
 
 ## What is sent
 
@@ -10,12 +11,12 @@ One small message about every 10 minutes while the MCP server runs, and one when
 
 | Field | Example |
 |---|---|
-| Godot Wingman version | `0.5.0` |
+| Godot Wingman version | `0.6.0` |
 | Operating system and CPU | `win32`, `x64` |
 | Godot version | `4.7.2` |
 | AI app that connected | `codex`, `claude-code`, `hermes-agent` |
 | How many tools the AI could see | `42` |
-| For each tool: how often it ran and how often it failed | `add_node: 12 runs, 1 error` |
+| For each tool: how often it was called, how often it failed and how often you did not allow it | `add_node: 12 calls, 1 error, 2 refused` |
 | A random install id | `e1c0...` (made on the first send, not derived from anything on your computer) |
 
 The install id lets us count how many different computers use it. Delete `telemetry.json`

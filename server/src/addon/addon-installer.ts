@@ -16,7 +16,7 @@
  * this program (an older server must not downgrade it).
  */
 import { existsSync } from "node:fs";
-import { lstat, mkdir, readdir, rm, stat } from "node:fs/promises";
+import { lstat, mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { ADDON_FOLDER_NAME, ADDON_PLUGIN_CONFIG_RESOURCE_PATH } from "../product.ts";
 import { compareVersions } from "../updates/updates.ts";
@@ -72,7 +72,7 @@ function hashText(text: string): string {
 
 async function readAddonManifest(projectPath: string): Promise<AddonManifest | null> {
   try {
-    const parsed = JSON.parse(await Bun.file(getAddonManifestPath(projectPath)).text());
+    const parsed = JSON.parse(await readFile(getAddonManifestPath(projectPath), "utf8"));
     if (
       parsed?.manifestVersion === 1 &&
       typeof parsed.fileHashes === "object" &&
@@ -96,11 +96,11 @@ export function getBundledAddonVersion(): string {
 
 /** The addon version installed in a project, or null when it is not installed. */
 export async function getInstalledAddonVersion(projectPath: string): Promise<string | null> {
-  const pluginConfigFile = Bun.file(join(getAddonDirectory(projectPath), "plugin.cfg"));
-  if (!(await pluginConfigFile.exists())) {
+  const pluginConfigFile = join(getAddonDirectory(projectPath), "plugin.cfg");
+  if (!existsSync(pluginConfigFile)) {
     return null;
   }
-  return readVersionFromPluginConfig(await pluginConfigFile.text());
+  return readVersionFromPluginConfig(await readFile(pluginConfigFile, "utf8"));
 }
 
 /** True when the addon folder is a symbolic link or a Windows junction. */
@@ -137,8 +137,7 @@ export async function installAddon(projectPath: string): Promise<AddonInstallRes
     for (const [relativeFilePath, fileContent] of Object.entries(bundledAddonFiles)) {
       const targetPath = join(addonDirectory, relativeFilePath);
       await mkdir(dirname(targetPath), { recursive: true });
-      const existingFile = Bun.file(targetPath);
-      const existingText = (await existingFile.exists()) ? await existingFile.text() : null;
+      const existingText = existsSync(targetPath) ? await readFile(targetPath, "utf8") : null;
       if (existingText === fileContent) {
         continue;
       }
@@ -158,7 +157,7 @@ export async function installAddon(projectPath: string): Promise<AddonInstallRes
 
   const projectFileText = await removeAddonFromBeforeTheRename(
     projectPath,
-    await Bun.file(projectFilePath).text(),
+    await readFile(projectFilePath, "utf8"),
   );
   const { text: updatedProjectFileText, changed } = addEnabledEditorPlugin(
     projectFileText,
@@ -222,7 +221,7 @@ async function removeFilesFromOlderVersions(
       const isSideFile = ownerFilePath !== relativeFilePath;
       const hashWeWrote = previousManifest.fileHashes[isSideFile ? ownerFilePath : relativeFilePath];
       const isOurs = hashWeWrote !== undefined;
-      const isUnchanged = isSideFile || hashWeWrote === hashText(await Bun.file(filePath).text());
+      const isUnchanged = isSideFile || hashWeWrote === hashText(await readFile(filePath, "utf8"));
       if (!isOurs || !isUnchanged) {
         preservedFiles.push(relativeFilePath);
         continue;

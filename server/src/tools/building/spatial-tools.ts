@@ -190,7 +190,7 @@ export const addGridmapTool = defineEditorTool({
     position: vector3Field.optional(),
     items: z
       .array(
-        z.object({
+        z.strictObject({
           name: z.string().optional(),
           shape: z
             .enum(["box", "sphere", "capsule", "cylinder", "plane", "prism", "torus", "quad"])
@@ -206,7 +206,7 @@ export const addGridmapTool = defineEditorTool({
       .describe('Default: one grey box called "Block".'),
     fills: z
       .array(
-        z.object({
+        z.strictObject({
           from: z.array(z.number().int()).length(3),
           to: z.array(z.number().int()).length(3),
           item: z.number().int().min(0).optional(),
@@ -216,7 +216,7 @@ export const addGridmapTool = defineEditorTool({
       .describe("Boxes of cells to fill, in grid coordinates. At most 20000 cells per call."),
     cells: z
       .array(
-        z.object({
+        z.strictObject({
           position: z.array(z.number().int()).length(3),
           item: z.number().int().min(0).optional(),
           orientation: z.number().int().min(0).max(23).optional(),

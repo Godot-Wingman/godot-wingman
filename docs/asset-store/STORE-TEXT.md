@@ -42,13 +42,14 @@ The AI does not stop at writing code. It runs your game, holds keys, clicks, ste
 
 - Scene and Inspector changes go through Godot's undo history, so Ctrl+Z works.
 - One button takes the project back to how it was before any step.
+- Checkpoints, like the saves of a game: one every 10 minutes while something changes and one before every run of the game, plus the ones you or your AI save with a name. Compare any two of them.
 - Per AI: **Full access**, **Ask first** (Allow or Deny each change) or **Read-only**.
 - When you undo or edit by hand, the AI is told, so it does not overwrite your work.
 - Several AIs can work in the same editor and tell each other what they are changing.
 
 ## What the AI can do
 
-127 tools, switched on in groups so the AI's context stays small.
+130 tools, switched on in groups so the AI's context stays small.
 
 - **Scenes:** nodes, Inspector properties, signals, resources, groups, autoloads.
 - **Scripts:** write and edit GDScript and C#. GDScript is checked by Godot's own parser before it is saved.

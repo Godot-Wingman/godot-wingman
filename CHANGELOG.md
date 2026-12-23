@@ -4,6 +4,89 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-23
+
+**Checkpoints, a simpler panel, and a fix for new installs that did not start.**
+
+Updating? Update the program too: `godot-wingman update`. If 0.5.0 never connected for you, run the [install command](https://github.com/Godot-Wingman/godot-wingman#readme) again.
+
+### Highlights
+
+- **New installs start.** On a computer that never had Godot Wingman before, 0.5.0 could close right after it was started, so the AI app never got a connection. Seen on Windows with Bun 1.4.5.
+- **Points, colors and lists arrive in Godot.** A polygon, line or collision shape written as `[[x, y], ...]` became a list of zeros while the tool said "ok".
+- **Checkpoints, like the saves of a game.** One is saved every 10 minutes while something changes and one before every run of the game, and you or your AI can save one with a name. Go back to any of them, or compare two.
+- **See what the AI changed.** Every change is one line in the panel's chat. Click it for the old and the new code, or the nodes of a scene, and to go back to before it. The Checkpoints tab keeps the changes of the last 30 days, with a folder for each day.
+- **A simpler panel.** Fewer boxes, colors and buttons. The app you talk to is a name at the top; a click shows the others.
+- **Going back also takes back scene changes that were not saved to disk.** Before, nodes an AI had added stayed in the open scene.
+- **The first change in a big project is no longer stuck.** In a test project with 10,000 small files it took about 17 seconds before, and under 2 seconds now.
+- **Broken scripts are reported as errors**, and `edit_script` can undo them.
+- **Read-only and Ask first now cover `install_addon`, `create_project` and `update_godot_wingman`.** `launch_editor` still installs the addon when it opens a project, in every mode.
+
+### Added
+
+- Checkpoints:
+  - Three new tools, 130 in total: `save_checkpoint`, `list_checkpoints` and `go_back_to_checkpoint`. Going back always asks you first, also with full access, and shows which files change.
+  - The Checkpoints tab (before: Changes) has the list: save one with a name, go back to one, compare it with the project now or with another one, rename or delete it.
+  - Between the checkpoints it lists what the AIs changed, with the old and the new code. Every day is a folder, and the list is still there after you close Godot.
+  - The state before is saved first, so going back can be undone. This is also so for "Go back to before this step" in the panel.
+  - The newest 10 of each automatic kind (every 10 minutes, before a run) are kept. Named ones stay until you delete them.
+  - They are in the project's `.wingman` folder, which Git ignores and which is never exported. Images, sounds and models are not included.
+- The chats of the panel show every change of an AI as one line, like `player.gd +1 −1` or `main.tscn 1 node`. A click opens the old and the new lines, or the nodes and their properties, with "Open file" and "Go back to before this". Wingman AI's steps show it too.
+
+### Changed
+
+- The panel: flat tabs instead of buttons in colored frames, one name instead of a row of app buttons, the permission mode inside the message box, and your messages in a plain grey box. When an app does not read your message by itself, the chat says so and what to do.
+- The "Clear list" button is gone: the list of changes keeps itself to 30 days.
+- A tool refuses fields it does not know and names the ones it takes. Before, it ignored them and said "ok".
+- A game the AI started goes on after a script error, and the error comes back as `new_errors` in the next answer. Before, the game froze until somebody pressed Continue in Godot.
+- The panel says which part is old when its version and the program's differ, and has a button that updates the program.
+- "Connect AI apps" shows the apps you have first, has an Install button, and notices by itself when the program is installed.
+- Opening or creating a scene shows the 2D or 3D view that fits it. A new scene with a `Control` root fills the screen, as in Godot's own menu.
+- `get_properties` shows the settings of a resource inside the scene, such as the size of a collision shape.
+- `edit_script` and `create_script` report a script Godot cannot parse as an error. The file is kept, unless `edit_script` is called with `revert_on_error`.
+- `install_addon` and `create_project` follow the permission modes. In Ask first they need an open editor to ask you in.
+- `update_godot_wingman` asks you in every permission mode, so it needs an open editor.
+- `list_toolsets` names every tool, also in toolsets that are not enabled.
+- In the panel's chat, an AI's answer has the full width and no box around it, and Send is an arrow. The chat stays where you are reading when something new arrives.
+- The question before going back says what happens with which files, and has "Go back" and "Cancel" instead of "Allow" and "Deny".
+- The telemetry question comes about 10 minutes after an AI first connects, and does not block the editor.
+- Telemetry counts calls you did not allow apart from errors, and counts nothing before you say yes.
+
+### Fixed
+
+- `doctor`, `telemetry` and `install` no longer stop halfway without a message when a settings file does not exist yet.
+- Lists for typed arrays like `Array[Vector2]` or `Array[PackedScene]` are converted item by item. Before, the property stayed empty.
+- `{"type": "RectangleShape2D", "size": [32, 48]}` sets the size. Before, only settings inside `properties` were used.
+- Setting `anchors_preset` moves the control.
+- A word where a number belongs is an error instead of a zero.
+- The connection works when all ports from 6550 to 6599 are taken.
+- After Godot crashed, `launch_editor` opens the project again instead of looking for the closed editor.
+- `move_file` keeps open scenes, the main scene and the loaded files right, and refuses to move a scene with unsaved changes.
+- `call_game_method` converts the arguments to the types the method takes, and says so when they do not fit.
+- `list_files` can continue a long list with `offset`, `list_autoloads` gives the file of each autoload, and `validate_script` refuses files that are not scripts.
+- `reimport_files` waits for a new image instead of now and then calling it "not importable".
+- Codex setup adds the longer time limit to an older entry too.
+- Going back takes back changes in open scenes that were not saved to disk, also in scenes open in another tab.
+- Go back no longer deletes a file that was over 2 MB and became smaller, no longer brings back old content for a file changed twice within one second, and reports files it cannot bring back instead of emptying them.
+- The editor no longer stutters while Wingman AI writes a long answer, and its chat stays where you are reading.
+- The Allow button on an AI's card in the panel no longer also answers an open "Go back" question.
+- Several tool calls sent at once by one AI no longer show it as several AIs in the panel.
+- A tool that broke down inside Godot is reported as failed, not as a success with no result.
+- `batch_edit` that stops partway is reported as failed, and says how many operations ran, failed and were skipped.
+- `attach_script` refuses a file that is not a script.
+- Changes of an AI in a binary scene (`.scn`) are in the list of changes too. What changed cannot be shown there, and going back does not undo it.
+- `move_file` no longer rewrites references to other files or folders whose names only start the same (`res://ui` and `res://ui_old`). `delete_file` no longer counts those as uses.
+- `save_scene` with a path checks that the scene was saved, and replaces another file only with `overwrite`.
+- `get_scene_tree` and `get_game_tree` give the total number of nodes and say when the list is cut.
+- Writing a file right after a move, or of a kind Godot does not list, no longer takes 20 seconds.
+- Claude Code setup keeps your server options (like `--mode read-only`) and environment variables.
+- A `wait_until` step that times out is `WAIT_TIMED_OUT`, an unknown input action lists the actions that exist, and the `input_sequence` example is valid JSON.
+
+### Security
+
+- The file, script, scene and resource tools only take paths inside the project. `read_file` and `read_script` could read any text file on the computer, also in read-only mode.
+- `write_file`, `move_file` and `delete_file` leave the project file, the addon and the `.godot` and `.wingman` folders alone. `write_file` does not replace an open scene with unsaved changes.
+
 ## [0.5.0] - 2026-12-17
 
 **An AI built into Godot, and a new panel on the right side of the editor.**

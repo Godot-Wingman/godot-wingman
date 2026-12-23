@@ -47,7 +47,7 @@ describe("seeing the editor", () => {
 
   test("render_view renders the open scene", async () => {
     if (!editor) return;
-    const render = await editor.callTool("render_view", { max_size: 480 });
+    const render = await editor.callTool("render_view", { width: 480, height: 270 });
     expect(render.isError).toBe(false);
     expect(render.imageCount).toBe(1);
   }, 30_000);

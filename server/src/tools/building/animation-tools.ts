@@ -11,7 +11,7 @@ const animationNameField = z
   .string()
   .describe('Animation name, e.g. "walk". Animations in a named library are "library/walk".');
 
-const keyShape = z.object({
+const keyShape = z.strictObject({
   time: z.number().min(0).describe("Seconds from the start."),
   value: z
     .unknown()
@@ -25,7 +25,7 @@ const keyShape = z.object({
     .describe("Easing to the next key: 1 linear, <1 ease out, >1 ease in, negative in-out."),
 });
 
-const trackShape = z.object({
+const trackShape = z.strictObject({
   path: z
     .string()
     .describe(
@@ -110,7 +110,7 @@ export const editAnimationTool = defineEditorTool({
     ...animationEditShape,
     remove_tracks: z.array(z.string()).optional().describe("Paths of tracks to remove."),
     remove_keys: z
-      .array(z.object({ path: z.string(), type: z.string().optional(), time: z.number() }))
+      .array(z.strictObject({ path: z.string(), type: z.string().optional(), time: z.number() }))
       .optional(),
   },
   access: "write",
@@ -153,7 +153,7 @@ export const setupAnimationStateMachineTool = defineEditorTool({
       .describe("The AnimationPlayer whose animations the states play."),
     states: z
       .array(
-        z.object({
+        z.strictObject({
           name: z.string(),
           animation: z.string().optional().describe("Default: the state name."),
           position: z.array(z.number()).length(2).optional().describe("Position in the graph."),
@@ -162,7 +162,7 @@ export const setupAnimationStateMachineTool = defineEditorTool({
       .optional(),
     transitions: z
       .array(
-        z.object({
+        z.strictObject({
           from: z.string().describe('A state, or "Start".'),
           to: z.string().describe('A state, or "End".'),
           switch_mode: z.enum(["immediate", "sync", "at_end"]).optional(),

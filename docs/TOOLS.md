@@ -1,14 +1,14 @@
 # Tools
 
-Godot Wingman has 127 tools in 20 toolsets. This page is generated from the code (`bun run scripts/generate-tools-doc.ts`), so it always matches the version it ships with.
+Godot Wingman has 130 tools in 20 toolsets. This page is generated from the code (`bun run scripts/generate-tools-doc.ts`), so it always matches the version it ships with.
 
 Only some toolsets are visible at the start, to save the AI's context: `core`, `scene`, `inspector`, `script`, `project`. The AI turns the others on with `toggle_toolsets` when the task needs them, or you start the server with `--toolsets`.
 
-Access: **read** only looks, **write** changes the project or editor (undoable with Ctrl+Z in most cases), **setup** installs or starts things. In `read-only` permission mode only read and setup tools are visible. A tool marked destructive can delete or overwrite something that is hard to undo. A `?` after an argument means it is optional.
+Access: **read** only looks, **write** changes the project or editor (undoable with Ctrl+Z in most cases), **setup** opens the editor. In `read-only` permission mode only read and setup tools are visible. `update_godot_wingman` asks you in every mode. A tool marked destructive can delete or overwrite something that is hard to undo. A `?` after an argument means it is optional.
 
 | Toolset | Tools | On at start |
 |---|---|---|
-| [Core](#core) | 18 | yes |
+| [Core](#core) | 21 | yes |
 | [Scene](#scene) | 12 | yes |
 | [Inspector](#inspector) | 4 | yes |
 | [Scripts](#script) | 5 | yes |
@@ -31,28 +31,31 @@ Access: **read** only looks, **write** changes the project or editor (undoable w
 
 ## core
 
-Status, opening projects, toolset switching, running GDScript in the editor, logs and errors, editor screenshots, Godot documentation and guides. Always enabled.
+Status, opening projects, toolset switching, checkpoints, running GDScript in the editor, logs and errors, editor screenshots, Godot documentation and guides. Always enabled.
 
 | Tool | What it does | Arguments | Access |
 |---|---|---|---|
 | `get_status` | Shows which Godot editors are running with the addon, which one the tools use, the permission mode and the enabled toolsets. | none | read |
-| `create_project` | Creates a new, empty Godot project in a folder (new or empty), like "Create" in the Godot project manager, then opens it in the editor with the addon. | `project_path`, `name`?, `renderer`?, `allow_non_empty_folder`?, `open_editor`?, `godot_executable`?, `headless`? | setup |
+| `create_project` | Creates a new, empty Godot project in a folder (new or empty), like "Create" in the Godot project manager, then opens it in the editor with the addon. | `project_path`, `name`?, `renderer`?, `allow_non_empty_folder`?, `open_editor`?, `godot_executable`?, `headless`? | write |
 | `launch_editor` | Opens a Godot project in the editor and waits until the AI connection is ready. | `project_path`, `godot_executable`?, `headless`?, `wait_seconds`? | setup |
-| `install_addon` | Copies the Godot Wingman addon into a project (res://addons/godot_wingman) and enables it in project.godot. | `project_path` | setup |
+| `install_addon` | Copies the Godot Wingman addon into a project (res://addons/godot_wingman) and enables it in project.godot. | `project_path` | write |
 | `select_editor` | Chooses which running Godot editor the tools talk to, when several projects are open. | `project_path` | read |
-| `list_toolsets` | Lists every group of tools with a description and whether it is enabled. | none | read |
+| `list_toolsets` | Lists every group of tools with a description, whether it is enabled and the names of its tools. | none | read |
 | `toggle_toolsets` | Turns groups of tools on or off. | `enable`?, `disable`?, `profile`? | read |
 | `get_editor_state` | Returns what is going on in the editor: the open scene and all open scenes, unsaved scenes, selected nodes, whether the game is running, the main scene, the Godot version, and whether C# and GDExtensions are available. | none | read |
 | `execute_editor_script` | Runs GDScript inside the Godot editor and returns the result. | `code`, `timeout_seconds`? | write |
 | `get_logs` | Reads the editor's Output panel: printed messages, warnings and errors with file, line and stack trace. | `levels`?, `search`?, `from_id`?, `limit`? | read |
 | `take_editor_screenshot` | Takes a picture of the editor so you can see what a person would see. | `view`?, `max_size`?, `format`? | read |
+| `save_checkpoint` | Saves how the project is now, like saving a game: scripts, scenes (also changes not saved to disk yet), resources and settings. | `name` | write |
+| `list_checkpoints` | The saved checkpoints of this project, newest first: id, name, who made it, when, and the first files that changed since the checkpoint before it. | none | read |
+| `go_back_to_checkpoint` | Puts the project back to how it was at a checkpoint: changed files get their old content, text files made later are deleted, open scenes are reloaded. | `checkpoint_id` | write, destructive |
 | `tell_other_ais` | Sends a short message to the other AIs connected to this Godot editor (for example Claude Code and Cursor working on the same game), so you do not change the same things at the same time or undo each other's work. | `message` | read |
 | `reply_to_person` | Writes to the person in the chat of the Godot Wingman panel in the editor. | `message`, `files`? | read |
 | `wait_for_person_message` | Waits until the person writes to you in the chat of the Godot Wingman panel, and returns their message (with attached pictures, files and nodes). | `timeout_seconds`? | read |
 | `get_class_docs` | Returns the documentation of a Godot class for the exact Godot version in use: description, properties, methods with signatures, signals, enums. | `class_name`, `member`?, `language`? | read |
 | `search_docs` | Searches class names, methods, properties and signals of the installed Godot version. | `query`, `limit`? | read |
 | `get_guide` | Returns a short guide on how to do things well with these tools. | `topic` | read |
-| `update_godot_wingman` | Downloads the newest Godot Wingman release from GitHub, checks its SHA-256 checksum and installs it in place of this program. | none | setup |
+| `update_godot_wingman` | Downloads the newest Godot Wingman release from GitHub, checks its SHA-256 checksum and installs it in place of this program. | none | write |
 
 ## scene
 
@@ -62,7 +65,7 @@ The scene tree: open, create and save scenes; add, delete, duplicate, move, rena
 |---|---|---|---|
 | `get_scene_tree` | Shows the node tree of the open scene, one node per line, indented by depth: "Name (Class) script=... | `node_path`?, `max_depth`? | read |
 | `open_scene` | Opens a scene file in the editor and makes it the edited scene. | `path` | read |
-| `save_scene` | Saves the open scene (Ctrl+S). | `path`? | write |
+| `save_scene` | Saves the open scene (Ctrl+S). | `path`?, `overwrite`? | write |
 | `create_scene` | Creates a new scene file with one root node and opens it. | `path`, `root_type`?, `root_name`?, `overwrite`? | write |
 | `close_scene` | Closes the open scene tab. | `discard_changes`? | write |
 | `add_node` | Adds a node to the open scene (undoable). | `type`, `parent_path`?, `name`?, `properties`?, `index`? | write |
@@ -92,7 +95,7 @@ Create, read, edit, check and attach GDScript and C# scripts. Every change is ch
 |---|---|---|---|
 | `create_script` | Creates a GDScript (.gd) or C# (.cs) file, checks it with Godot's parser and can attach it to a node. | `path`, `content`?, `base_type`?, `attach_to`?, `overwrite`? | write |
 | `read_script` | Reads a script with line numbers (number, tab, line). | `path`, `start_line`?, `end_line`? | read |
-| `edit_script` | Changes a script and checks it with Godot's parser. | `path`, `old_text`?, `new_text`?, `replace_all`?, `start_line`?, `end_line`?, `content`? | write |
+| `edit_script` | Changes a script and checks it with Godot's parser. | `path`, `old_text`?, `new_text`?, `replace_all`?, `start_line`?, `end_line`?, `content`?, `revert_on_error`? | write |
 | `validate_script` | Checks a GDScript file with Godot's parser and returns the problems with line numbers. | `path` | read |
 | `attach_script` | Attaches a script file to a node (undoable). | `node_path`, `script_path` | write |
 
@@ -139,7 +142,7 @@ List, read, write, search, move (with reference updates) and delete project file
 
 | Tool | What it does | Arguments | Access |
 |---|---|---|---|
-| `list_files` | Lists project files with their resource type, like the FileSystem dock. | `path`?, `filter`?, `recursive`?, `limit`? | read |
+| `list_files` | Lists project files with their resource type, like the FileSystem dock. | `path`?, `filter`?, `recursive`?, `limit`?, `offset`? | read |
 | `read_file` | Reads a text file of the project (.tscn, .tres, .json, .cfg, .gdshader...). | `path` | read |
 | `write_file` | Writes a text file in the project (data like .json or .cfg, shaders, docs) and tells the editor about it. | `path`, `content` | write |
 | `search_project` | Searches the text of scripts, scenes and other text files. | `query`, `regex`?, `file_filter`?, `limit`? | read |

@@ -5,8 +5,8 @@
  * deletes it when it stops. If an editor crashes, its file stays behind; we detect
  * that by checking whether the process still exists and delete the stale file.
  */
-import { readdir, rm } from "node:fs/promises";
-import { join } from "node:path";
+import { readdir, readFile, rm } from "node:fs/promises";
+import { basename, join } from "node:path";
 import { z } from "zod";
 import { getEditorRegistryDirectory, normalizePathForComparison } from "../paths.ts";
 import { LEGACY_BRIDGE_PROTOCOL } from "../product.ts";
@@ -83,7 +83,7 @@ export function findRegistrationForProject(
 
 async function readRegistrationFile(filePath: string): Promise<EditorRegistration | null> {
   try {
-    const fileContent: unknown = await Bun.file(filePath).json();
+    const fileContent: unknown = JSON.parse(await readFile(filePath, "utf8"));
     const parsed = registryFileSchema.safeParse(fileContent);
     if (!parsed.success) {
       return null;
@@ -105,6 +105,41 @@ async function readRegistrationFile(filePath: string): Promise<EditorRegistratio
     };
   } catch {
     // The editor may be writing the file right now; it will be complete next time.
+    return null;
+  }
+}
+
+/**
+ * After a crash the process id can belong to another program, so the editor looks alive
+ * but nothing answers. True when that happened; the file it left behind is then deleted.
+ */
+export async function forgetIfCrashed(registration: EditorRegistration): Promise<boolean> {
+  const programName = await readProgramName(registration.processId);
+  if (programName === null) {
+    return false;
+  }
+  // Linux cuts this name after 15 characters.
+  const COMPARED_LENGTH = 15;
+  const shorten = (name: string) =>
+    basename(name.replaceAll("\\", "/")).toLowerCase().slice(0, COMPARED_LENGTH);
+  if (shorten(programName) === shorten(registration.godotExecutable)) {
+    return false;
+  }
+  await rm(join(getEditorRegistryDirectory(), `${registration.processId}.json`), { force: true });
+  return true;
+}
+
+/** Name of the program behind a process id, or null when the system does not tell. */
+async function readProgramName(processId: number): Promise<string | null> {
+  const command =
+    process.platform === "win32"
+      ? ["tasklist", "/FI", `PID eq ${processId}`, "/FO", "CSV", "/NH"]
+      : ["ps", "-p", String(processId), "-o", "comm="];
+  try {
+    const output = await new Response(Bun.spawn(command, { stdout: "pipe", stderr: "ignore" }).stdout).text();
+    const name = process.platform === "win32" ? /^"([^"]+)"/m.exec(output)?.[1] : output.trim();
+    return name ? name : null;
+  } catch {
     return null;
   }
 }

@@ -3,6 +3,7 @@
  * (buses and sound files), the import option tools of the "filesystem" toolset, and the
  * "export" toolset (presets, templates and building the game).
  */
+import { existsSync, statSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { dirname, isAbsolute, resolve } from "node:path";
 import { z } from "zod";
@@ -28,7 +29,7 @@ export const writeShaderTool = defineEditorTool({
     path: resourcePathField.describe("Must end in .gdshader."),
     code: z.string().optional(),
     template: z.enum(["canvas_item", "spatial", "particles", "sky", "fog"]).optional(),
-    assign_to: z.object({ node_path: nodePathField, property: z.string().optional() }).optional(),
+    assign_to: z.strictObject({ node_path: nodePathField, property: z.string().optional() }).optional(),
   },
   access: "write",
   editorMethod: "write_shader",
@@ -73,7 +74,7 @@ export const editAudioBusesTool = defineEditorTool({
   inputShape: {
     operations: z
       .array(
-        z.object({
+        z.strictObject({
           action: z.enum(["add", "remove", "set", "add_effect", "remove_effect"]),
           bus: z.string(),
           rename: z.string().optional(),
@@ -242,13 +243,12 @@ export const exportProjectTool = defineTool({
       .split(/\r?\n/)
       .filter((line) => line.trim() !== "");
     const errorLines = outputLines.filter((line) => /\bERROR\b|error:/i.test(line));
-    const outputFile = Bun.file(absoluteOutputPath);
-    const outputExists = await outputFile.exists();
+    const outputExists = existsSync(absoluteOutputPath);
     const report = {
       preset: preset.name,
       platform: preset.platform,
       output: absoluteOutputPath,
-      output_size_bytes: outputExists ? outputFile.size : null,
+      output_size_bytes: outputExists ? statSync(absoluteOutputPath).size : null,
       exit_code: exitCode,
       errors: errorLines.slice(-20),
       log_tail: outputLines.slice(-OUTPUT_TAIL_LINE_COUNT),

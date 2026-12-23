@@ -37,7 +37,7 @@ Built with AI assistance: the code, tests and docs were written with Claude Code
 The store wants images of at least 1280x720.
 
 - Thumbnail (1920x1080): `docs/asset-store/thumbnail.webp` (the store prefers .webp, max 600 KB; `thumbnail.png` is the same image), made from `docs/asset-store/source/thumbnail.html` and a real capture of the editor.
-- Screenshots: `docs/images/editor.png` (My apps tab), `docs/asset-store/changes.png` (Changes tab), `docs/images/game-coins.png`, `docs/images/game-double-jump.png`
+- Screenshots: `docs/images/editor.png` (My apps tab), `docs/asset-store/changes.png` (Checkpoints tab), `docs/images/game-coins.png`, `docs/images/game-double-jump.png`
 
 ## Versions
 

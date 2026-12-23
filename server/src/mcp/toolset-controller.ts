@@ -11,8 +11,9 @@ import { readFileSync, statSync } from "node:fs";
 import { extname } from "node:path";
 import type { McpServer, RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { type EditorNotice, EditorRequestError } from "../godot/editor-connection.ts";
+import { type EditorConnection, type EditorNotice, EditorRequestError } from "../godot/editor-connection.ts";
 import type { UsageTelemetry } from "../telemetry/telemetry.ts";
+import { toStrictInputSchema } from "./input-schema.ts";
 import type { PermissionMode } from "./permission-mode.ts";
 import { errorResult, errorToResult, type ToolContext, type WingmanTool } from "./tool-definition.ts";
 
@@ -56,6 +57,8 @@ interface EditorAuthorization {
   activity_id: number;
   mode: string;
   reason: string;
+  /** Refused because of what the AI sent, before anybody was asked. */
+  invalid_input?: boolean;
 }
 
 interface Authorization {
@@ -64,6 +67,10 @@ interface Authorization {
   hint?: string;
   /** Id of the entry in the editor's activity list, when the editor recorded the call. */
   activityId?: number;
+  /** The editor that recorded it: the tool itself may switch to another (create_project). */
+  editor?: EditorConnection;
+  /** The person or the permission mode said no (not: the editor could not be asked). */
+  refused?: boolean;
 }
 
 export class ToolsetController {
@@ -87,7 +94,7 @@ export class ToolsetController {
           {
             title: tool.title,
             description: tool.description,
-            inputSchema: tool.inputShape,
+            inputSchema: toStrictInputSchema(tool.inputShape),
             annotations: {
               title: tool.title,
               readOnlyHint: tool.access === "read",
@@ -196,8 +203,9 @@ export class ToolsetController {
    */
   private async runTool(tool: WingmanTool, input: Record<string, unknown>): Promise<CallToolResult> {
     const context = this.getContext();
-    const result = await this.runToolWithPermission(tool, input, context);
-    this.options.telemetry?.recordToolCall(tool.name, result.isError !== true);
+    const { result, refused } = await this.runToolWithPermission(tool, input, context);
+    const outcome = refused ? "refused" : result.isError === true ? "failed" : "ok";
+    await this.options.telemetry?.recordToolCall(tool.name, outcome);
     const resultWithNotices = addNotices(result, context.editors.takeNotices());
     if (!resultWithNotices.content.some((item) => item.type === "image")) {
       return resultWithNotices;
@@ -228,14 +236,17 @@ export class ToolsetController {
     tool: WingmanTool,
     input: Record<string, unknown>,
     context: ToolContext,
-  ): Promise<CallToolResult> {
+  ): Promise<{ result: CallToolResult; refused?: boolean }> {
     try {
       if (tool.access !== "write") {
-        return await tool.run(input, context);
+        return { result: await tool.run(input, context) };
       }
       const authorization = await this.authorize(tool, input, context);
       if (!authorization.allowed) {
-        return errorResult(authorization.reason, authorization.hint);
+        return {
+          result: errorResult(authorization.reason, authorization.hint),
+          refused: authorization.refused,
+        };
       }
       let result: CallToolResult;
       try {
@@ -243,12 +254,12 @@ export class ToolsetController {
       } catch (error) {
         result = errorToResult(error);
       }
-      if (authorization.activityId !== undefined) {
-        await this.reportFinished(authorization.activityId, result, context);
+      if (authorization.activityId !== undefined && authorization.editor) {
+        await this.reportFinished(authorization.activityId, result, authorization.editor);
       }
-      return result;
+      return { result };
     } catch (error) {
-      return errorToResult(error);
+      return { result: errorToResult(error) };
     }
   }
 
@@ -259,23 +270,30 @@ export class ToolsetController {
   ): Promise<Authorization> {
     const timeoutSeconds = this.options.confirmationTimeoutSeconds ?? DEFAULT_CONFIRMATION_TIMEOUT_SECONDS;
     try {
-      const answer = await context.editors.request<EditorAuthorization>(
+      const editor = await context.editors.getConnection();
+      const answer = await editor.request<EditorAuthorization>(
         "authorize_tool_call",
         {
           tool: tool.name,
           title: tool.title,
           input,
-          server_mode: this.permissionMode,
+          // "confirm" makes the editor ask; older addons do not know always_ask.
+          server_mode: tool.alwaysAsk ? "confirm" : this.permissionMode,
+          always_ask: tool.alwaysAsk === true,
           client: this.options.getAiClientName?.() ?? "AI",
           timeout_seconds: timeoutSeconds,
         },
         (timeoutSeconds + 15) * 1000,
       );
       if (answer.allowed) {
-        return { allowed: true, reason: "", activityId: answer.activity_id };
+        return { allowed: true, reason: "", activityId: answer.activity_id, editor };
+      }
+      if (answer.invalid_input) {
+        return { allowed: false, reason: answer.reason };
       }
       return {
         allowed: false,
+        refused: true,
         reason: answer.reason,
         hint:
           answer.mode === "read-only"
@@ -290,7 +308,8 @@ export class ToolsetController {
   /**
    * The editor could not answer: it is not running, or its addon is older than this
    * server. In "full" mode the tool runs anyway (and reports its own error if it needs
-   * the editor). In "confirm" mode nothing may run without the person's approval.
+   * the editor). In "confirm" mode, and for a tool that always asks, nothing may run
+   * without the person's approval.
    */
   private async authorizeWithoutEditor(
     tool: WingmanTool,
@@ -298,7 +317,7 @@ export class ToolsetController {
     context: ToolContext,
     error: unknown,
   ): Promise<Authorization> {
-    if (this.permissionMode !== "confirm") {
+    if (this.permissionMode !== "confirm" && !tool.alwaysAsk) {
       return { allowed: true, reason: "" };
     }
     const isOlderAddon = error instanceof EditorRequestError && error.code === "UNKNOWN_METHOD";
@@ -308,15 +327,23 @@ export class ToolsetController {
         ? { allowed: true, reason: "" }
         : {
             allowed: false,
+            refused: true,
             reason: "The person at the Godot editor denied this change (permission mode: confirm).",
             hint: "Explain what you want to do and why, or ask them what they would like instead.",
           };
     }
     const message = error instanceof Error ? error.message : String(error);
+    if (tool.alwaysAsk) {
+      return {
+        allowed: false,
+        reason: `"${tool.name}" needs the person's approval in the Godot editor, but the editor could not be reached: ${message}`,
+        hint: "Call launch_editor to open a project first, or the person can run `godot-wingman update` in a terminal.",
+      };
+    }
     return {
       allowed: false,
       reason: `Permission mode "confirm" needs the Godot editor to ask the person, but the editor could not be reached: ${message}`,
-      hint: "Call get_status, or launch_editor to open the project.",
+      hint: "Call get_status, or launch_editor to open the project (it also installs the addon). Otherwise ask the person to do this step.",
     };
   }
 
@@ -349,10 +376,10 @@ ${JSON.stringify(input, null, 2)}`,
   private async reportFinished(
     activityId: number,
     result: CallToolResult,
-    context: ToolContext,
+    editor: EditorConnection,
   ): Promise<void> {
     const firstText = result.content.find((item) => item.type === "text");
-    await context.editors
+    await editor
       .request(
         "finish_tool_call",
         {

@@ -40,7 +40,7 @@ lines.push(
 );
 lines.push("");
 lines.push(
-  "Access: **read** only looks, **write** changes the project or editor (undoable with Ctrl+Z in most cases), **setup** installs or starts things. In `read-only` permission mode only read and setup tools are visible. A tool marked destructive can delete or overwrite something that is hard to undo. A `?` after an argument means it is optional.",
+  "Access: **read** only looks, **write** changes the project or editor (undoable with Ctrl+Z in most cases), **setup** opens the editor. In `read-only` permission mode only read and setup tools are visible. `update_godot_wingman` asks you in every mode. A tool marked destructive can delete or overwrite something that is hard to undo. A `?` after an argument means it is optional.",
 );
 lines.push("");
 lines.push("| Toolset | Tools | On at start |");

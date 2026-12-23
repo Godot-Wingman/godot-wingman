@@ -9,7 +9,8 @@
  * Classes added by GDExtensions (for example Rust code) are not in this file; the
  * live editor's ClassDB knows them (see the get_class_docs tool).
  */
-import { mkdir, mkdtemp, rm } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getCacheDirectory } from "../paths.ts";
@@ -270,7 +271,7 @@ export class ApiDocumentation {
     }
     const { executable, version } = await this.findGodot();
     const dumpFilePath = await ensureApiDumpFile(executable, version);
-    const dump = (await Bun.file(dumpFilePath).json()) as ApiDump;
+    const dump = JSON.parse(await readFile(dumpFilePath, "utf8")) as ApiDump;
 
     const classes = new Map<string, DumpClass>();
     for (const classEntry of [...dump.builtin_classes, ...dump.classes]) {
@@ -409,7 +410,7 @@ async function ensureApiDumpFile(godotExecutable: string, godotVersion: string):
   const safeVersionName = versionMatch ? `${versionMatch[1]}-${versionMatch[2] ?? "custom"}` : "unknown";
   const cacheDirectory = join(getCacheDirectory(), "api");
   const dumpFilePath = join(cacheDirectory, `${safeVersionName}.json`);
-  if (await Bun.file(dumpFilePath).exists()) {
+  if (existsSync(dumpFilePath)) {
     return dumpFilePath;
   }
 
@@ -424,11 +425,11 @@ async function ensureApiDumpFile(godotExecutable: string, godotVersion: string):
     });
     await dumpProcess.exited;
     const producedFilePath = join(workingDirectory, "extension_api.json");
-    if (!(await Bun.file(producedFilePath).exists())) {
+    if (!existsSync(producedFilePath)) {
       throw new Error(`Godot (${godotExecutable}) did not produce the API documentation file.`);
     }
     // Copy instead of rename: the temp folder may be on another drive.
-    await Bun.write(dumpFilePath, Bun.file(producedFilePath));
+    await copyFile(producedFilePath, dumpFilePath);
   } finally {
     await rm(workingDirectory, { recursive: true, force: true });
   }

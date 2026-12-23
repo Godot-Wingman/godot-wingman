@@ -2,16 +2,17 @@
  * Anonymous usage counts, sent only when the person said yes (see docs/TELEMETRY.md).
  *
  * What is sent: the version, the operating system, the Godot version, the name of the
- * AI app, and for each tool how many times it ran and how many of those failed.
+ * AI app, and for each tool how many times it was called, how many of those failed and
+ * how many the person did not allow.
  * What is never sent: project names, file paths, prompts, scene or game content, the
  * tool input or output, or the IP address (this code does not read it).
  *
  * The consent lives in telemetry.json in the product home folder. The Godot addon asks
  * once and writes it, `godot-wingman telemetry on|off` changes it. Without a "yes" nothing
- * is ever sent.
+ * is counted or sent.
  */
 import { randomUUID } from "node:crypto";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { arch, platform } from "node:os";
 import { dirname } from "node:path";
 import { z } from "zod";
@@ -52,7 +53,7 @@ export type TelemetryFile = z.infer<typeof telemetryFileSchema>;
 
 export async function readTelemetryFile(): Promise<TelemetryFile> {
   try {
-    const content: unknown = await Bun.file(getTelemetryFilePath()).json();
+    const content: unknown = JSON.parse(await readFile(getTelemetryFilePath(), "utf8"));
     const parsedFile = telemetryFileSchema.safeParse(content);
     return parsedFile.success ? parsedFile.data : {};
   } catch {
@@ -79,7 +80,12 @@ export function isTelemetryDisabledByEnvironment(
 export interface TelemetryToolCount {
   calls: number;
   errors: number;
+  /** Not allowed by the person or the permission mode. Left out when there were none. */
+  refused?: number;
 }
+
+/** "refused": the person or the permission mode did not allow it, so it did not run. */
+export type ToolCallOutcome = "ok" | "failed" | "refused";
 
 /** The whole message that is sent. Documented in docs/TELEMETRY.md. */
 export interface UsageReport {
@@ -116,14 +122,20 @@ export class UsageTelemetry {
     this.flushTimer.unref?.();
   }
 
-  recordToolCall(toolName: string, succeeded: boolean): void {
-    if (!this.options.knownToolNames().includes(toolName)) {
+  /** Counts the call, only when the person has already said yes. Never throws. */
+  async recordToolCall(toolName: string, outcome: ToolCallOutcome): Promise<void> {
+    if (!this.options.knownToolNames().includes(toolName) || isTelemetryDisabledByEnvironment()) {
+      return;
+    }
+    if ((await readTelemetryFile()).enabled !== true) {
       return;
     }
     const count = this.counts.get(toolName) ?? { calls: 0, errors: 0 };
     count.calls += 1;
-    if (!succeeded) {
+    if (outcome === "failed") {
       count.errors += 1;
+    } else if (outcome === "refused") {
+      count.refused = (count.refused ?? 0) + 1;
     }
     this.counts.set(toolName, count);
   }

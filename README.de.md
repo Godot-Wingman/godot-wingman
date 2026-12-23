@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel: two connected AIs and a chat with one of them in the right dock" width="880">
+  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel in the right dock: a chat with Claude Code and the change it made" width="880">
 </p>
 
 <p align="center"><sub>
@@ -65,10 +65,12 @@ Details stehen im [englischen README](README.md) und im [Installationsleitfaden]
 - Sie spielt das Spiel mit echten Eingaben: Tasten gedrückt halten, Timing, Bild für Bild weiterlaufen lassen und „warten, bis etwas eintritt“.
 - Sie liest die Dokumentation der installierten Godot-Version und die Klassen deiner GDExtensions.
 - Das Godot-Wingman-Panel, ein Tab neben dem Inspektor, listet jede Änderung der KI auf. Es kann Skripte, Szenen, Ressourcen und Einstellungen auf den Stand vor einem beliebigen Schritt zurücksetzen.
+- Checkpoints, wie Spielstände: Alle 10 Minuten wird automatisch gespeichert, solange sich etwas ändert, und vor jedem Start des Spiels, und du oder die KI könnt einen mit Namen speichern („Bosskampf funktioniert“). Im Panel kehrst du zu jedem davon zurück, auch nachdem Godot geschlossen war. Vorher wird der aktuelle Stand gespeichert. Bilder, Töne und Modelle sind nicht enthalten.
+- Jede Änderung der KI ist eine Zeile im Chat des Panels. Ein Klick zeigt den alten und den neuen Code oder die Nodes der Szene, und du kannst zum Stand davor zurückkehren.
 - Wenn du Strg+Z drückst, selbst etwas änderst oder im Panel zurückgehst, erfährt die KI das mit ihrem nächsten Schritt. Sie arbeitet dann nicht weiter an einem Zustand, den es nicht mehr gibt.
 - KIs, die im selben Editor arbeiten (zum Beispiel Claude Code und Cursor), können einander sagen, was sie ändern wollen. Im Tab „My apps“ des Panels schreibst du einer KI oder allen, hängst Dateien, Nodes und Screenshots an und liest ihre formatierten Antworten. Eine KI, die du bittest, dir dort zuzuhören, bekommt deine Nachrichten sofort.
 - **Wingman AI**, ab 0.5.0: eine ins Panel eingebaute KI, für die du keine eigene KI-App brauchst. Sie läuft auf [OpenCode](https://opencode.ai) (Open Source) und startet mit einem kostenlosen Modell ohne Konto; du kannst auch deinen eigenen API-Schlüssel verwenden. Ist OpenCode nicht auf deinem Rechner, lädt das Panel es auf Knopfdruck herunter.
-- Die Werkzeuge sind in Gruppen geordnet: 127 Werkzeuge in 20 Gruppen (Szene, Inspector, Skript, Animation, Tilemap, Oberfläche, 3D, Shader, Audio, Export, Spiel spielen ...). Die KI schaltet nur die Gruppen ein, die sie braucht.
+- Die Werkzeuge sind in Gruppen geordnet: 130 Werkzeuge in 20 Gruppen (Szene, Inspector, Skript, Animation, Tilemap, Oberfläche, 3D, Shader, Audio, Export, Spiel spielen ...). Die KI schaltet nur die Gruppen ein, die sie braucht.
 
 ## Berechtigungsmodi
 

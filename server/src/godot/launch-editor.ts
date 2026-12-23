@@ -4,7 +4,7 @@
  */
 import { spawn } from "node:child_process";
 import { closeSync, existsSync, openSync } from "node:fs";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { type AddonInstallResult, getProjectFilePath, installAddon } from "../addon/addon-installer.ts";
 import { getProductHomeDirectory } from "../paths.ts";
@@ -12,6 +12,7 @@ import { updateSettings } from "../settings.ts";
 import {
   type EditorRegistration,
   findRegistrationForProject,
+  forgetIfCrashed,
   readEditorRegistrations,
 } from "./editor-registry.ts";
 import { findBestGodotExecutable, getWindowedVariant } from "./find-godot-executable.ts";
@@ -57,7 +58,7 @@ export async function launchEditor(options: LaunchEditorOptions): Promise<Launch
   }
 
   const runningRegistration = findRegistrationForProject(await readEditorRegistrations(), projectPath);
-  if (runningRegistration) {
+  if (runningRegistration && !(await forgetIfCrashed(runningRegistration))) {
     return {
       registration: runningRegistration,
       alreadyRunning: true,
@@ -125,7 +126,7 @@ async function waitForEditorRegistration(
 async function describeLogTail(logFilePath: string): Promise<string> {
   const LINES_TO_SHOW = 40;
   try {
-    const logLines = (await Bun.file(logFilePath).text()).trim().split("\n");
+    const logLines = (await readFile(logFilePath, "utf8")).trim().split("\n");
     const lastLines = logLines.slice(-LINES_TO_SHOW).join("\n");
     return lastLines ? `\nLast lines from Godot (${logFilePath}):\n${lastLines}` : "";
   } catch {

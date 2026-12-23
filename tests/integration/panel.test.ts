@@ -36,6 +36,12 @@ session.add_connection(901, {"ai_client": "claude-code"})
 session.add_connection(902, {"ai_client": "wingman-ai"})
 await editor.get_base_control().get_tree().process_frame
 var with_app: Array = button_texts.call()
+dock._app_picker.open_list()
+await editor.get_base_control().get_tree().process_frame
+var choices := []
+for button in dock._app_picker._list.find_children("*", "Button", true, false):
+	choices.append(button.text)
+dock._app_picker._popup.hide()
 var events: Array = session.messages.map(func(message): return message["text"])
 var settings_texts := []
 for label in dock.find_children("*", "LineEdit", true, false):
@@ -51,7 +57,7 @@ for page in 3:
 window.hide()
 dock.queue_free()
 session.shut_down()
-return {"empty": empty, "with_app": with_app, "events": events, "names": settings_texts, "app_ids": app_ids, "heights": heights}
+return {"empty": empty, "with_app": with_app, "choices": choices, "events": events, "names": settings_texts, "app_ids": app_ids, "heights": heights}
 `;
 
 describe("the panel", () => {
@@ -63,6 +69,7 @@ describe("the panel", () => {
       result: {
         empty: string[];
         with_app: string[];
+        choices: string[];
         events: string[];
         names: string[];
         app_ids: number[];
@@ -71,10 +78,10 @@ describe("the panel", () => {
     };
     expect(result.empty).toContain("Connect AI apps");
     expect(result.empty).not.toContain("Everyone");
-    expect(result.with_app).toContain("Everyone");
+    // The name of the app the person talks to; the others are in the list behind it.
     expect(result.with_app).toContain("Claude Code");
-    expect(result.with_app).toContain("+ Connect");
-    expect(result.with_app).not.toContain("Wingman AI");
+    expect(result.with_app).not.toContain("Everyone");
+    expect(result.choices).toEqual(["Claude Code", "Everyone", "+ Connect another app"]);
     expect(result.app_ids).toEqual([901]);
     // No settings page may stretch the window (wrapping text once made it three screens tall).
     expect(result.heights).toEqual([0, 0, 0]);
@@ -100,8 +107,7 @@ var dock = dock_script.new(session, "0.0.0")
 editor.get_base_control().add_child(dock)
 var ai = dock._wingman_ai
 var view = dock._wingman_page
-dock._tab_bar.current_tab = 1
-dock._show_tab(1)
+dock.open_tab(1)
 ai.program_override = {"command": "${bunPath}", "arguments": PackedStringArray(["${fakeHost}"]), "version": "0.1.0"}
 var old_problem: String = ai.get_program_problem()
 ai.program_override["version"] = "0.5.0"
@@ -217,4 +223,33 @@ return outcome
     expect(result.started).toBe(true);
     expect(result.percent).toBe(50);
   }, 90_000);
+});
+
+describe("the version notice", () => {
+  test("names the part that is behind: the program, the running AI app or the panel", async () => {
+    if (!editor) return;
+    const outcome = await editor.callTool("execute_editor_script", {
+      code: `
+var notice := load("res://addons/godot_wingman/ui/version_notice.gd")
+return {
+	"same": notice.describe("0.6.0", "0.6.0", PackedStringArray(["0.6.0", ""])),
+	"no_program": notice.describe("0.6.0", "", PackedStringArray()),
+	"only_panel_updated": notice.describe("0.6.0", "0.5.0", PackedStringArray(["0.5.0"])),
+	"app_not_restarted": notice.describe("0.6.0", "0.6.0", PackedStringArray(["0.5.0", "0.5.0"])),
+	"only_program_updated": notice.describe("0.6.0", "0.10.0", PackedStringArray(["0.10.0"])),
+}`,
+    });
+    expect(outcome.isError ? outcome.text : "").toBe("");
+    const { result } = JSON.parse(outcome.texts[0] ?? "{}") as {
+      result: Record<string, { text: string; is_program_old: boolean }>;
+    };
+    expect(result.same?.text).toBe("");
+    expect(result.no_program?.text).toBe("");
+    expect(result.only_panel_updated?.is_program_old).toBe(true);
+    expect(result.only_panel_updated?.text).toContain("Update the program, then restart your AI app.");
+    expect(result.app_not_restarted?.is_program_old).toBe(false);
+    expect(result.app_not_restarted?.text).toContain("older Godot Wingman 0.5.0. Restart that app");
+    expect(result.only_program_updated?.is_program_old).toBe(false);
+    expect(result.only_program_updated?.text).toContain("then restart Godot");
+  });
 });

@@ -6,7 +6,7 @@ Tool counts are not directly comparable: some projects count every action as a t
 
 | Project | License | Godot version | What you need to run it | Tools (as the README states) | Usage data |
 |---|---|---|---|---|---|
-| **Godot Wingman** (this project) | AGPL-3.0 | 4.5 and newer, tested with 4.5.2, 4.6.3, 4.7.2 and 4.8 | The install script sets everything up (it uses Bun, or a single standalone program). No Node, Python or uv | 127 tools in 20 toolsets, most switched on only when needed ([list](TOOLS.md)) | Sent only if you say yes once; [exactly what](TELEMETRY.md) |
+| **Godot Wingman** (this project) | AGPL-3.0 | 4.5 and newer, tested with 4.5.2, 4.6.3, 4.7.2 and 4.8 | The install script sets everything up (it uses Bun, or a single standalone program). No Node, Python or uv | 130 tools in 20 toolsets, most switched on only when needed ([list](TOOLS.md)) | Sent only if you say yes once; [exactly what](TELEMETRY.md) |
 | [hi-godot/godot-ai](https://github.com/hi-godot/godot-ai) | MIT | 4.7 or later | uv (runs a Python server) | See its tools page | Collected unless you turn it off |
 | [NPGameDev/godot-mcp-toolkit](https://github.com/NPGameDev/godot-mcp-toolkit) | MIT | 4.2 and newer | Node.js 22 or newer | 150+ operations; the starting tool list costs about 8,800 tokens | None (it checks GitHub once a day for updates) |
 | [satelliteoflove/godot-mcp](https://github.com/satelliteoflove/godot-mcp) | MIT | 4.5 and newer | Node.js 20 or newer | 21 tools, 86 actions | Not stated |

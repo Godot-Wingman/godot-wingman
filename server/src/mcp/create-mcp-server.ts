@@ -78,7 +78,10 @@ export function createMcpServer(options: CreateServerOptions): CreatedServer {
     getAiClientName,
     getEnabledToolCount: () =>
       toolsets.list().reduce((total, toolset) => total + (toolset.enabled ? toolset.toolNames.length : 0), 0),
-    getGodotVersion: async () => (await readEditorRegistrations())[0]?.godotVersion ?? null,
+    getGodotVersion: async () => {
+      const usedEditor = await editors.getActiveRegistration().catch(() => null);
+      return (usedEditor ?? (await readEditorRegistrations())[0])?.godotVersion ?? null;
+    },
     knownToolNames: () => availableToolsets.flatMap((toolset) => toolset.tools.map((tool) => tool.name)),
   });
   const toolsets = new ToolsetController(

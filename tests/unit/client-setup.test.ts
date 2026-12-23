@@ -117,6 +117,17 @@ test("Claude Code replaces an existing entry with its own commands", async () =>
   expect(outcomeOf(await runSetup(0), "Claude Code")).toBe("updated");
 });
 
+test("a Codex section from before the longer time limit gets it, once", async () => {
+  await mkdir(join(home, ".codex"));
+  const configFile = join(home, ".codex", "config.toml");
+  await runSetup(null, BUNDLE_LAUNCH);
+  const section = await readFile(configFile, "utf8");
+  await writeFile(configFile, section.replace("tool_timeout_sec = 300\n", ""));
+  expect(outcomeOf(await runSetup(null, BUNDLE_LAUNCH), "Codex")).toBe("updated");
+  expect((await readFile(configFile, "utf8")).match(/tool_timeout_sec = 300/g)).toHaveLength(1);
+  expect(outcomeOf(await runSetup(null, BUNDLE_LAUNCH), "Codex")).toBe("already set up");
+});
+
 test("switching to the bundle updates existing entries and keeps their other settings", async () => {
   await mkdir(join(home, ".codex"));
   await mkdir(join(home, ".cursor"));
@@ -420,4 +431,80 @@ test("Hermes Agent: a file that cannot be changed safely is left alone", async (
   await writeFile(join(hermesHome, "config.yaml"), original);
   expect((await runHermesSetup(hermesHome))[0]?.outcome).toBe("failed");
   expect(await readFile(join(hermesHome, "config.yaml"), "utf8")).toBe(original);
+});
+
+/** Runs the Claude Code setup with a fake `claude`; `addExitCodes` answer the adds in turn. */
+async function setUpClaudeWithEntry(
+  entry: Record<string, unknown>,
+  addExitCodes: number[] = [0],
+): Promise<{ commands: string[][]; outcome: string | undefined }> {
+  await writeFile(join(home, ".claude.json"), JSON.stringify({ mcpServers: { "godot-wingman": entry } }));
+  const commands: string[][] = [];
+  const steps = await setUpAiClients({
+    launch: BUNDLE_LAUNCH,
+    homeDirectory: home,
+    applicationDataDirectory: applicationData,
+    localApplicationDataDirectory: join(home, "LocalAppData"),
+    environment: {},
+    runClaudeCommand: async (commandArguments) => {
+      commands.push(commandArguments);
+      return commandArguments[1] === "add" ? (addExitCodes.shift() ?? 0) : 0;
+    },
+    findCommand: () => null,
+    findProgramFolders: () => [],
+    onlyClientId: "claude-code",
+  });
+  return { commands, outcome: outcomeOf(steps, "Claude Code") };
+}
+
+const OLD_ENTRY = {
+  type: "stdio",
+  command: "C:/Tools/godot-wingman.exe",
+  args: ["--mode", "read-only"],
+  env: { A: "1" },
+};
+
+test("an entry that runs the source code keeps only the server options", async () => {
+  await mkdir(join(home, ".cursor"));
+  await writeFile(
+    join(home, ".cursor", "mcp.json"),
+    JSON.stringify({
+      mcpServers: {
+        "godot-wingman": { command: "bun", args: ["run", "C:/code/server/src/main.ts", "--mode", "confirm"] },
+      },
+    }),
+  );
+  await runSetup();
+  const cursorConfig = JSON.parse(await readFile(join(home, ".cursor", "mcp.json"), "utf8"));
+  expect(cursorConfig.mcpServers["godot-wingman"]).toEqual({
+    command: "C:/Tools/godot-wingman.exe",
+    args: ["--mode", "confirm"],
+  });
+});
+
+test("Claude Code keeps the server options and environment of its entry", async () => {
+  const { commands, outcome } = await setUpClaudeWithEntry(OLD_ENTRY);
+  expect(outcome).toBe("updated");
+  expect(commands.at(-1)).toEqual([
+    ...["mcp", "add", "--scope", "user", "godot-wingman", "-e", "A=1"],
+    ...["--", BUN, BUNDLE, "--mode", "read-only"],
+  ]);
+});
+
+test("Claude Code leaves an entry that already starts it this way", async () => {
+  const { commands, outcome } = await setUpClaudeWithEntry({
+    command: "C:/Users/me/.bun/bin/bun.exe",
+    args: ["C:/Users/me/AppData/Local/Programs/godot-wingman/godot-wingman.js", "--mode", "confirm"],
+  });
+  expect(outcome).toBe("already set up");
+  expect(commands).toEqual([]);
+});
+
+test("Claude Code gets its old entry back when the new one cannot be added", async () => {
+  const { commands, outcome } = await setUpClaudeWithEntry(OLD_ENTRY, [1, 0]);
+  expect(outcome).toBe("failed");
+  expect(commands.at(-1)).toEqual([
+    ...["mcp", "add", "--scope", "user", "godot-wingman", "-e", "A=1"],
+    ...["--", "C:/Tools/godot-wingman.exe", "--mode", "read-only"],
+  ]);
 });

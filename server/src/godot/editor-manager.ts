@@ -18,12 +18,14 @@ import {
 import {
   type EditorRegistration,
   findRegistrationForProject,
+  forgetIfCrashed,
   readEditorRegistrations,
 } from "./editor-registry.ts";
 
 export class EditorManager {
   /** Open connections, keyed by the editor's process id. */
   private readonly connectionsByProcessId = new Map<number, EditorConnection>();
+  private readonly openingByProcessId = new Map<number, Promise<EditorConnection>>();
   private selectedProjectPath: string | null = null;
   private pendingNotices: EditorNotice[] = [];
 
@@ -49,11 +51,32 @@ export class EditorManager {
       return existingConnection;
     }
 
-    existingConnection?.close();
+    // Calls that arrive together share the connection being opened. Without this each one
+    // opens its own, and the editor shows one AI several times.
+    let opening = this.openingByProcessId.get(registration.processId);
+    if (!opening) {
+      existingConnection?.close();
+      opening = this.openConnection(registration).finally(() => {
+        this.openingByProcessId.delete(registration.processId);
+      });
+      this.openingByProcessId.set(registration.processId, opening);
+    }
+    return opening;
+  }
+
+  private async openConnection(registration: EditorRegistration): Promise<EditorConnection> {
     const connection = new EditorConnection(registration, this.describeClient, (notices) => {
       this.pendingNotices.push(...notices);
     });
-    await connection.open();
+    try {
+      await connection.open();
+    } catch (error) {
+      if (await forgetIfCrashed(registration)) {
+        // Look again without it: another editor, or a clear "no editor is running".
+        return this.getConnection();
+      }
+      throw error;
+    }
     this.connectionsByProcessId.set(registration.processId, connection);
     return connection;
   }
@@ -86,6 +109,12 @@ export class EditorManager {
   }
 
   closeAll(): void {
+    for (const opening of this.openingByProcessId.values()) {
+      opening.then(
+        (connection) => connection.close(),
+        () => {},
+      );
+    }
     for (const connection of this.connectionsByProcessId.values()) {
       connection.close();
     }

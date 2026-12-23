@@ -5,7 +5,7 @@
  * guard it:
  * - "read":  only looks (scene tree, logs, screenshots, docs).
  * - "write": changes the project or the editor (can usually be undone with Ctrl+Z).
- * - "setup": installs the addon or starts the editor; allowed in every mode because
+ * - "setup": only opens the editor (launch_editor); allowed in every mode because
  *            nothing else works without it.
  */
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -38,6 +38,8 @@ export interface WingmanTool {
   access: ToolAccess;
   /** Deletes or overwrites something in a way that may be hard to undo. */
   destructive: boolean;
+  /** The person is asked in every permission mode, also with full access. */
+  alwaysAsk?: boolean;
   run(input: Record<string, unknown>, context: ToolContext): Promise<CallToolResult>;
 }
 
@@ -48,6 +50,7 @@ interface ToolDefinitionInput<Shape extends z.ZodRawShape> {
   inputShape: Shape;
   access: ToolAccess;
   destructive?: boolean;
+  alwaysAsk?: boolean;
   run(input: z.infer<z.ZodObject<Shape>>, context: ToolContext): Promise<CallToolResult>;
 }
 
@@ -85,7 +88,7 @@ export function errorResult(message: string, hint?: string, details?: unknown): 
   if (hint) {
     lines.push(`Hint: ${hint}`);
   }
-  if (details !== undefined && details !== null) {
+  if (details !== undefined && details !== null && !(Array.isArray(details) && details.length === 0)) {
     lines.push(`Details: ${JSON.stringify(details)}`);
   }
   return { content: [{ type: "text", text: lines.join("\n") }], isError: true };
@@ -121,6 +124,7 @@ interface EditorToolDefinitionInput<Shape extends z.ZodRawShape> {
   inputShape: Shape;
   access: ToolAccess;
   destructive?: boolean;
+  alwaysAsk?: boolean;
   /** Name of the request handler in the Godot addon. */
   editorMethod: string;
   timeoutSeconds?: number;

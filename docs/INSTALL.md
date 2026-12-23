@@ -226,7 +226,7 @@ Example for Claude Desktop with confirmation and the playtesting tools:
 
 The same options can be set with the environment variables `GODOT_WINGMAN_MODE`, `GODOT_WINGMAN_TOOLSETS`, `GODOT_WINGMAN_PROJECT` and `GODOT_WINGMAN_NO_UPDATE_CHECK=1`.
 
-The permission mode can also be chosen in Godot, for each connected AI: open the **Godot Wingman** panel (a tab next to the Inspector) and choose it under the chat on the **My apps** tab (click the app's chip first) or behind the gear, under **AI apps**. Each AI app keeps its mode for the project on your computer; apps that connect for the first time get the mode set there under **New apps start with**. If it differs from `--mode`, the stricter of the two applies.
+The permission mode can also be chosen in Godot, for each connected AI: open the **Godot Wingman** panel (a tab next to the Inspector) and choose it in the message box on the **My apps** tab (pick the app at the top first) or behind the gear, under **AI apps**. Each AI app keeps its mode for the project on your computer; apps that connect for the first time get the mode set there under **New apps start with**. If it differs from `--mode`, the stricter of the two applies.
 
 ## Updating
 
@@ -246,11 +246,11 @@ More than one AI app can work in the same editor at once. The Godot Wingman pane
 
 No AI app is needed for the **Wingman AI** tab. It runs on [OpenCode](https://opencode.ai) (open source). Press **Start**: if OpenCode is not on your computer yet, the button says **Download and start** with the size, fetches version 1.19.6 from OpenCode's GitHub releases into Godot Wingman's data folder and checks it against a fixed checksum before it runs. It needs the Godot Wingman program, version 0.5.0 or newer.
 
-It starts with a free model that needs no account. The other choices are in the box under the chat; your own API key (OpenRouter, Anthropic, OpenAI or Google) goes in under the gear and is stored in Godot Wingman's data folder, never in your project. What happens to your messages depends on the model and its provider: the panel links to where that is written.
+It starts with a free model that needs no account. Click its name at the top of the tab for the other choices; your own API key (OpenRouter, Anthropic, OpenAI or Google) goes in under the gear and is stored in Godot Wingman's data folder, never in your project. What happens to your messages depends on the model and its provider: the panel links to where that is written.
 
 ## Talking to the AIs in Godot
 
-The **My apps** tab of the Godot Wingman panel lets you write to every AI or to one of them (click its chip at the top), attach project files, folders, selected nodes, a screenshot of the editor or files from your computer (also by dragging them from the FileSystem and Scene docks), and read their answers with formatting and code blocks. Each message shows who wrote it to whom, when, and whether the AI has read it.
+The **My apps** tab of the Godot Wingman panel lets you write to every AI or to one of them (click the name at the top to pick another), attach project files, folders, selected nodes, a screenshot of the editor or files from your computer (also by dragging them from the FileSystem and Scene docks), and read their answers with formatting and code blocks. Under each of your messages you see whether the AI has read it, and when. In the chat with **Everyone**, each message also shows who wrote it to whom.
 
 An MCP server cannot wake up an AI that is waiting for you in its own app. So Godot Wingman tells every AI to keep listening after it finishes a task: it calls `wait_for_person_message` again and again (each call waits 45 seconds, then says there is no message yet) and answers in the panel with `reply_to_person`. Its settings card says **Listening** while it waits. An AI that does not follow this reads your message the next time it uses Godot; ask it once in its own app, for example "Listen to me in the Godot Wingman chat." An AI that listens keeps working in its own app, so it uses its tokens while it waits. Tell it to stop listening, or write to it in its own app, when you are done.
 
@@ -259,6 +259,22 @@ If you pay per use with an API key, tell Godot Wingman with `godot-wingman billi
 The chat is kept in the project's `.godot/godot_wingman/chat.json`. Godot does not export the `.godot` folder's own files, so the chat never ends up in your game. The panel shows the newest 200 messages; older ones are moved to `chat-history.jsonl` in the same folder and are never deleted by the addon.
 
 When you press Ctrl+Z, change something by hand, or go back to an earlier step in the panel, every connected AI is told with its next tool result.
+
+## Checkpoints
+
+A checkpoint is a saved state of your project, like the saves of a game.
+
+- **By itself:** every 10 minutes while something changes, and before a change by an AI when the last one is older than that. The newest 10 are kept.
+- **Before the game runs:** one is saved every time you or an AI start the game, if something changed since the last one. The newest 10 of these are kept as well.
+- **With a name:** type one in the **Checkpoints** tab of the panel and press **Save**, or ask your AI, for example "save a checkpoint, the boss fight works". These stay until you delete them.
+- **Going back:** click a checkpoint in the **Checkpoints** tab, then **Go back here**. You can also rename or delete it there. Or ask your AI to go back to one. Godot shows which files change and asks you first, also with full access. The state before is saved as a checkpoint too, so you can return to it.
+- **Comparing:** click a checkpoint, then **Compare**, and choose the project now or another checkpoint. You see every file that is different, with its old and new code.
+
+The **Checkpoints** tab also lists what the AIs changed, between the checkpoints. Every day is a folder; click a change for the old and the new code. The list goes back 30 days.
+
+A checkpoint has the text files of your project up to 2 MB each: scripts, scenes, resources, settings and import options. Changes in open scenes are included even if you did not save them. Images, sounds, models, binary scenes and resources (`.scn`, `.res`), and unsaved text in the Script editor are not included. It does not replace version control such as Git.
+
+They are kept in the `.wingman` folder of your project. Git ignores that folder, and it never ends up in your game. You can delete it when Godot is closed; the checkpoints and the list of changes are then gone.
 
 ## Godot not found?
 
@@ -277,4 +293,4 @@ Then use `bun` as the command and `["run", "/path/to/godot-wingman/server/src/ma
 
 ## Uninstalling
 
-Delete the executable and remove it from your AI client. In a project, delete `res://addons/godot_wingman` and turn the plugin off in Project Settings → Plugins. Godot Wingman's own files (editor registry, documentation cache) live in `%APPDATA%\godot-wingman` (Windows), `~/Library/Application Support/godot-wingman` (macOS) or `~/.local/share/godot-wingman` (Linux).
+Delete the executable and remove it from your AI client. In a project, delete `res://addons/godot_wingman` and turn the plugin off in Project Settings → Plugins. Delete the `.wingman` folder too if you do not need its checkpoints. Godot Wingman's own files (editor registry, documentation cache) live in `%APPDATA%\godot-wingman` (Windows), `~/Library/Application Support/godot-wingman` (macOS) or `~/.local/share/godot-wingman` (Linux).

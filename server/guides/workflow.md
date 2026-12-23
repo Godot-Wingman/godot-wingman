@@ -21,12 +21,13 @@ Godot changes between versions. Do not guess method names.
 - Prefer the specific tools (add_node, set_properties, create_script...). They use the editor's undo history, so the person can press Ctrl+Z.
 - When no tool fits, use `execute_editor_script` and go through `undo_redo` for scene changes.
 - Save scenes when a step is complete.
+- When something works, and before a big or risky change, call `save_checkpoint` with a name the person understands ("Boss fight works").
 
 ## 4. Verify every step
 
 - After writing a script: check `get_logs` with levels ["error", "script_error"] for parse errors.
 - After visual changes: take a screenshot.
-- After gameplay changes: run the game and play it (play and input toolsets), then read the errors.
+- After gameplay changes: run the game and play it (play and input toolsets). Errors of the running game come back as `new_errors` in the answers; the game goes on after them.
 - Levels: `get_tiles` draws a TileMapLayer as text, cheaper than a screenshot.
 - Menus and HUDs: `get_ui_layout` lists controls with zero size or off screen.
 - 3D placement: `get_bounds` gives sizes in meters; `render_view` shows the result.

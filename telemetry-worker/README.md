@@ -33,6 +33,7 @@ Cloudflare dashboard -> Workers & Pages -> Analytics Engine, or the SQL API. Col
 | double1 | calls in this report |
 | double2 | errors in this report |
 | double3 | tools the AI could see |
+| double4 | calls the person did not allow (0 before 0.6.0) |
 
 Example: calls and errors per tool.
 

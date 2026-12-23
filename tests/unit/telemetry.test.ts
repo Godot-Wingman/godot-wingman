@@ -50,7 +50,7 @@ afterEach(async () => {
 describe("usage telemetry", () => {
   test("sends nothing when the person was never asked", async () => {
     const telemetry = createTelemetry();
-    telemetry.recordToolCall("get_status", true);
+    await telemetry.recordToolCall("get_status", "ok");
     await telemetry.flush();
     expect(receivedReports).toHaveLength(0);
   });
@@ -58,7 +58,7 @@ describe("usage telemetry", () => {
   test("sends nothing when the person said no", async () => {
     await writeTelemetryFile({ enabled: false });
     const telemetry = createTelemetry();
-    telemetry.recordToolCall("get_status", true);
+    await telemetry.recordToolCall("get_status", "ok");
     await telemetry.flush();
     expect(receivedReports).toHaveLength(0);
   });
@@ -66,9 +66,9 @@ describe("usage telemetry", () => {
   test("sends counts after a yes, with a random id that stays the same", async () => {
     await writeTelemetryFile({ enabled: true });
     const telemetry = createTelemetry();
-    telemetry.recordToolCall("get_status", true);
-    telemetry.recordToolCall("get_status", false);
-    telemetry.recordToolCall("add_node", true);
+    await telemetry.recordToolCall("get_status", "ok");
+    await telemetry.recordToolCall("get_status", "failed");
+    await telemetry.recordToolCall("add_node", "ok");
     await telemetry.flush();
 
     expect(receivedReports).toHaveLength(1);
@@ -94,17 +94,34 @@ describe("usage telemetry", () => {
       ].sort(),
     );
 
-    telemetry.recordToolCall("get_status", true);
+    await telemetry.recordToolCall("get_status", "ok");
     await telemetry.flush();
     expect(receivedReports).toHaveLength(2);
     expect(receivedReports[1]?.installId).toBe(report?.installId);
     expect((await readTelemetryFile()).installId).toBe(report?.installId);
   });
 
+  test("counts nothing that happened before the yes", async () => {
+    const telemetry = createTelemetry();
+    await telemetry.recordToolCall("get_status", "ok");
+    await writeTelemetryFile({ enabled: true });
+    await telemetry.flush();
+    expect(receivedReports).toHaveLength(0);
+  });
+
+  test("counts a refused call apart from a failed one", async () => {
+    await writeTelemetryFile({ enabled: true });
+    const telemetry = createTelemetry();
+    await telemetry.recordToolCall("add_node", "refused");
+    await telemetry.recordToolCall("add_node", "failed");
+    await telemetry.flush();
+    expect(receivedReports[0]?.tools).toEqual({ add_node: { calls: 2, errors: 1, refused: 1 } });
+  });
+
   test("ignores tool names it does not know", async () => {
     await writeTelemetryFile({ enabled: true });
     const telemetry = createTelemetry();
-    telemetry.recordToolCall("a secret project name", true);
+    await telemetry.recordToolCall("a secret project name", "ok");
     await telemetry.flush();
     expect(receivedReports).toHaveLength(0);
   });
@@ -113,7 +130,7 @@ describe("usage telemetry", () => {
     await writeTelemetryFile({ enabled: true });
     process.env.GODOT_WINGMAN_NO_TELEMETRY = "1";
     const telemetry = createTelemetry();
-    telemetry.recordToolCall("get_status", true);
+    await telemetry.recordToolCall("get_status", "ok");
     await telemetry.flush();
     expect(receivedReports).toHaveLength(0);
     expect(isTelemetryDisabledByEnvironment({ DO_NOT_TRACK: "1" })).toBe(true);
@@ -124,7 +141,7 @@ describe("usage telemetry", () => {
     await writeTelemetryFile({ enabled: true });
     process.env[TELEMETRY_URL_ENVIRONMENT_VARIABLE] = "http://127.0.0.1:1/v1/usage";
     const telemetry = createTelemetry();
-    telemetry.recordToolCall("get_status", true);
+    await telemetry.recordToolCall("get_status", "ok");
     await telemetry.flush();
   });
 
