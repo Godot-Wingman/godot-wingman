@@ -133,4 +133,20 @@ describe("playing in a window", () => {
     expect(screenshot.imageCount).toBe(1);
     await editor.callTool("stop_game");
   }, 120_000);
+
+  test("capture_frames takes pictures at the times it names", async () => {
+    if (!editor) return;
+    await editor.callTool("run_game");
+    const capture = await editor.callTool("capture_frames", {
+      count: 3,
+      interval_seconds: 0.2,
+      max_size: 256,
+    });
+    await editor.callTool("stop_game");
+    expect(capture.imageCount).toBe(3);
+    const times = capture.texts.map((text) => Number(/t = ([\d.]+)s/.exec(text)?.[1]));
+    expect(times[0]).toBe(0);
+    expect(times[1]).toBeGreaterThanOrEqual(0.2);
+    expect(times[2]).toBeGreaterThanOrEqual(0.4);
+  }, 120_000);
 });

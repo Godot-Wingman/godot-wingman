@@ -18,6 +18,9 @@ import {
 } from "../../mcp/tool-definition.ts";
 import { propertyValuesField } from "../shared-schemas.ts";
 
+/** Waits that count frames are given time for a game that hardly moves; a fast one answers sooner. */
+const SLOWEST_FRAMES_PER_SECOND = 5;
+
 const gameNodePathField = z
   .string()
   .describe(
@@ -168,7 +171,7 @@ export const waitGameTool = defineGameTool({
   },
   access: "read",
   gameMethod: "wait",
-  timeoutSeconds: (input) => (input.seconds ?? (input.frames ?? 60) / 30) + 5,
+  timeoutSeconds: (input) => (input.seconds ?? (input.frames ?? 60) / SLOWEST_FRAMES_PER_SECOND) + 5,
 });
 
 export const PLAY_TOOLS = [
@@ -193,11 +196,11 @@ function estimateSequenceSeconds(steps: Record<string, unknown>[]): number {
       Number(step.seconds ?? 0) +
       (Number(drag?.seconds) || 0) +
       Number(step.wait_seconds ?? 0) +
-      Number(step.wait_frames ?? 0) / 30 +
+      Number(step.wait_frames ?? 0) / SLOWEST_FRAMES_PER_SECOND +
       (step.wait_until === undefined ? 0 : Number(step.timeout_seconds ?? 10)) +
       0.1;
     if (typeof step.type_text === "string") {
-      totalSeconds += step.type_text.length / 30;
+      totalSeconds += step.type_text.length / SLOWEST_FRAMES_PER_SECOND;
     }
   }
   return totalSeconds;
@@ -296,7 +299,7 @@ export const typeTextTool = defineTool({
         context,
         "play_input",
         { steps: [{ type_text: input.text }] },
-        input.text.length / 30 + 15,
+        input.text.length / SLOWEST_FRAMES_PER_SECOND + 15,
       ),
     );
   },

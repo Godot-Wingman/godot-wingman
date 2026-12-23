@@ -204,8 +204,12 @@ for (const scene of ["menu.tscn", "menu_with_camera.tscn"]) {
       expect(elements.find((element) => element.path.endsWith("Off"))?.disabled).toBe(true);
       for (const name of ["Plain", "Moved"]) {
         const rect = elements.find((element) => element.path.endsWith(name))?.rect ?? "";
-        const [left = 0, top = 0, width = 0, height = 0] = (rect.match(/-?[\d.]+(?=[,)])/g) ?? []).map(Number);
-        const clicked = await editor.callTool("mouse_click", { position: [left + width / 2, top + height / 2] });
+        const [left = 0, top = 0, width = 0, height = 0] = (rect.match(/-?[\d.]+(?=[,)])/g) ?? []).map(
+          Number,
+        );
+        const clicked = await editor.callTool("mouse_click", {
+          position: [left + width / 2, top + height / 2],
+        });
         expect(clicked.isError).toBe(false);
       }
       expect(await runGameCode<string[]>(editor, "return scene.clicked")).toEqual(["Plain", "Moved"]);
@@ -216,7 +220,10 @@ for (const scene of ["menu.tscn", "menu_with_camera.tscn"]) {
       await runGameCode(editor, "scene.mouse_presses.clear()\nreturn true");
       await editor.callTool("mouse_click", { position: [400, 30], button: "right" });
       await editor.callTool("mouse_click", { position: [410, 30], double: true });
-      const presses = await runGameCode<[number, number, number, boolean][]>(editor, "return scene.mouse_presses");
+      const presses = await runGameCode<[number, number, number, boolean][]>(
+        editor,
+        "return scene.mouse_presses",
+      );
       expect(presses[0]?.slice(2)).toEqual([2, false]);
       expect(presses.at(-1)?.slice(2)).toEqual([1, true]);
     });
@@ -225,7 +232,9 @@ for (const scene of ["menu.tscn", "menu_with_camera.tscn"]) {
       if (!editor) return;
       await editor.callTool("click_ui_element", { node_path: "Screen/Name" });
       await editor.callTool("type_text", { text: "Ada, Işık & Çınar 42!" });
-      expect(await runGameCode<string>(editor, 'return node("Screen/Name").text')).toBe("Ada, Işık & Çınar 42!");
+      expect(await runGameCode<string>(editor, 'return node("Screen/Name").text')).toBe(
+        "Ada, Işık & Çınar 42!",
+      );
       await editor.callTool("click_ui_element", { node_path: "Screen/Story" });
       await editor.callTool("type_text", { text: "one\ntwo" });
       expect(await runGameCode<string>(editor, 'return node("Screen/Story").text')).toBe("one\ntwo");

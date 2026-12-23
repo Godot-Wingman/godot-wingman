@@ -175,7 +175,9 @@ export const disconnectSignalTool = defineEditorTool({
     method: z.string(),
     to_node: nodePathField
       .optional()
-      .describe("Node that receives the signal. Needed when several nodes have a connected method of this name."),
+      .describe(
+        "Node that receives the signal. Needed when several nodes have a connected method of this name.",
+      ),
   },
   access: "write",
   editorMethod: "disconnect_signal",
