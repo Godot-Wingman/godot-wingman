@@ -34,7 +34,7 @@ Your AI, working inside the Godot editor. It builds scenes, writes and checks GD
 
 The AI does not stop at writing code. It runs your game, holds keys, clicks, steps frame by frame, takes screenshots and reads the errors, then fixes what it finds.
 
-![The AI playing a platformer it built](https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/docs/images/gameplay.gif)
+![A game played through Godot Wingman: a town, a merchant and a forest](https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/docs/images/gameplay.gif)
 
 ## You stay in control
 

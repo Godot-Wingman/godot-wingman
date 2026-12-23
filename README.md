@@ -66,11 +66,13 @@ A real session: three requests, and screenshots taken through Godot Wingman alon
 |---|---|---|
 | <img src="docs/images/level.png" alt="A tile level built in the 2D editor"> | <img src="docs/images/game-coins.png" alt="The running game: the player jumps to coins, the score reads 3 of 9"> | <img src="docs/images/game-double-jump.png" alt="The running game: the player in a double jump"> |
 
+<p align="center"><sub>Game art: <a href="https://kenney.nl/assets/pixel-platformer">Pixel Platformer</a> by Kenney (CC0).</sub></p>
+
 <p align="center">
-  <img src="docs/images/gameplay.gif" alt="The finished demo game: the player runs, jumps, collects coins and double-jumps over a gap" width="640">
+  <img src="docs/images/gameplay.gif" alt="A game played through Godot Wingman: the player crosses a town square, talks to a merchant and fells trees in a forest" width="640">
 </p>
 
-<p align="center"><sub>The finished game, played through Godot Wingman frame by frame (step_frames, input events, take_game_screenshot).<br>Game art: <a href="https://kenney.nl/assets/pixel-platformer">Pixel Platformer</a> by Kenney (CC0).</sub></p>
+<p align="center"><sub>A bigger game: the author's own, played with key presses and clicks sent through Godot Wingman.</sub></p>
 
 ## What it does
 
