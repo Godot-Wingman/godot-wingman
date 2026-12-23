@@ -188,8 +188,10 @@ export const PLAY_TOOLS = [
 function estimateSequenceSeconds(steps: Record<string, unknown>[]): number {
   let totalSeconds = 0;
   for (const step of steps) {
+    const drag = step.mouse_drag as { seconds?: unknown } | undefined;
     totalSeconds +=
       Number(step.seconds ?? 0) +
+      (Number(drag?.seconds) || 0) +
       Number(step.wait_seconds ?? 0) +
       Number(step.wait_frames ?? 0) / 30 +
       (step.wait_until === undefined ? 0 : Number(step.timeout_seconds ?? 10)) +

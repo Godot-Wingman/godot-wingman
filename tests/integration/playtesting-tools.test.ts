@@ -31,6 +31,48 @@ async function readPlayerX(testEditor: TestEditor): Promise<number> {
   return Number(match?.[1]);
 }
 
+interface RecordedMouseEvent {
+  kind: "button" | "motion";
+  x: number;
+  y: number;
+  button: number;
+  pressed: boolean;
+  time: number;
+}
+
+const MOUSE_RECORDER_SOURCE = `extends Node
+var events := []
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		events.append({"kind": "motion", "x": event.position.x, "y": event.position.y, "button": 0, "pressed": false, "time": Time.get_ticks_msec()})
+	elif event is InputEventMouseButton:
+		events.append({"kind": "button", "x": event.position.x, "y": event.position.y, "button": event.button_index, "pressed": event.pressed, "time": Time.get_ticks_msec()})
+`;
+
+/** Puts a node in the running game that writes down the mouse events its _input() gets. */
+async function recordMouseEvents(testEditor: TestEditor): Promise<void> {
+  const outcome = await testEditor.callTool("execute_game_script", {
+    code: `var old = tree.root.get_node_or_null("MouseRecorder")
+if old != null: old.free()
+var source := GDScript.new()
+source.source_code = ${JSON.stringify(MOUSE_RECORDER_SOURCE)}
+source.reload()
+var recorder = source.new()
+recorder.name = "MouseRecorder"
+tree.root.add_child(recorder)
+return true`,
+  });
+  expect(outcome.isError).toBe(false);
+}
+
+async function readMouseEvents(testEditor: TestEditor): Promise<RecordedMouseEvent[]> {
+  const outcome = await testEditor.callTool("execute_game_script", {
+    code: 'return tree.root.get_node("MouseRecorder").events',
+  });
+  return parseJson<{ result: RecordedMouseEvent[] }>(outcome).result;
+}
+
 describe("playing the game", () => {
   test("get_game_state and get_game_tree describe the running game", async () => {
     if (!editor) return;
@@ -111,6 +153,54 @@ describe("playing the game", () => {
       await editor.callTool("wait_until", { condition: "false", timeout_seconds: 0.5 }),
     );
     expect(timedOut.met).toBe(false);
+  });
+
+  test("a mouse button pressed after mouse_move lands where the mouse was moved", async () => {
+    if (!editor) return;
+    await recordMouseEvents(editor);
+    await editor.callTool("input_sequence", { steps: [{ mouse_move: [150, 90] }] });
+    // The person's own pointer rests somewhere else, and the game window hears of it.
+    await editor.callTool("execute_game_script", {
+      code: `var own_pointer := InputEventMouseMotion.new()
+own_pointer.position = Vector2(5, 5)
+own_pointer.global_position = own_pointer.position
+Input.parse_input_event(own_pointer)
+await tree.process_frame
+return true`,
+    });
+    const outcome = await editor.callTool("input_sequence", {
+      steps: [{ press: "mouse:left" }, { wait_frames: 2 }, { release: "mouse:left" }, { tap: "mouse:right" }],
+    });
+    expect(outcome.isError).toBe(false);
+    const events = await readMouseEvents(editor);
+    const buttonEvents = events.filter((event) => event.kind === "button");
+    expect(buttonEvents.map((event) => [event.button, event.pressed])).toEqual([
+      [1, true],
+      [1, false],
+      [2, true],
+      [2, false],
+    ]);
+    // The same place the move reported, in the pixels the game's own _input() gets.
+    const moved = events.find((event) => event.kind === "motion");
+    for (const event of buttonEvents) {
+      expect([event.x, event.y]).toEqual([moved?.x ?? 0, moved?.y ?? 0]);
+    }
+    expect(Math.round(moved?.x ?? 0)).toBe(150);
+    expect(Math.round(moved?.y ?? 0)).toBe(90);
+  });
+
+  test("mouse_drag holds the button for the asked time, however fast the game draws", async () => {
+    if (!editor) return;
+    await recordMouseEvents(editor);
+    const dragged = await editor.callTool("mouse_drag", { from: [20, 20], to: [120, 60], seconds: 0.6 });
+    expect(dragged.isError).toBe(false);
+    const events = await readMouseEvents(editor);
+    const pressed = events.find((event) => event.kind === "button" && event.pressed);
+    const released = events.find((event) => event.kind === "button" && !event.pressed);
+    const heldMilliseconds = (released?.time ?? 0) - (pressed?.time ?? 0);
+    expect(heldMilliseconds).toBeGreaterThanOrEqual(590);
+    expect(heldMilliseconds).toBeLessThan(1500);
+    expect([Math.round(released?.x ?? 0), Math.round(released?.y ?? 0)]).toEqual([120, 60]);
   });
 
   test("pause_game and step_frames control time", async () => {

@@ -4,6 +4,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+
+- `input_sequence`: a mouse button pressed after `mouse_move` lands where the mouse was moved. It landed where your own pointer rested, so games that read the position of the click got the wrong place.
+- `mouse_drag` takes the seconds it was asked for. It counted frames, so on a fast screen it let go too soon.
+
 ## [0.6.0] - 2026-12-23
 
 **Checkpoints, a simpler panel, and a fix for new installs that did not start.**
