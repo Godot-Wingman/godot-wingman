@@ -4,12 +4,55 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-### Fixed
+## [0.6.1] - 2026-12-23
 
-- `input_sequence`: a mouse button pressed after `mouse_move` lands where the mouse was moved. It landed where your own pointer rested, so games that read the position of the click got the wrong place.
-- `mouse_drag` takes the seconds it was asked for. It counted frames, so on a fast screen it let go too soon.
+**The tools do what they say.** Use this instead of 0.6.0, where mouse presses in your game could land in the wrong place.
+
+Two AI testers went through the tools and looked at the saved file and at the running game instead of believing the answer. The mistakes they found are fixed, and their checks are now tests that run with every change.
+
+Updating? Update the program too: `godot-wingman update`.
+
+### Playing the game
+
+- A mouse button pressed after `mouse_move` lands where the mouse was moved. It landed where your own pointer rested, so holding the button on a tree or an enemy did nothing.
+- `click_ui_element` clicks the button it was asked for, also inside a moved `CanvasLayer`, a `SubViewport` or a game in another language. It refuses hidden, disabled and covered controls. Before, it could press the button underneath and report success.
+- `mouse_drag` takes the seconds it was asked for, and drags report the moved distance and the held button like a real mouse.
+- Shift, Ctrl and mouse buttons that are held count for the next inputs, `type_text` keeps accents, emojis and new lines, and `key:Ctrl++` works.
+- Waits that count frames have enough time in a slow game. When an input sequence does run out of time, the rest is cancelled and the keys are let go.
+- `capture_frames` names the time each picture was really taken.
+
+### Changes that got lost
+
+- **Undo of `delete_nodes` brings the nodes back for good.** They came back in the editor, but the next save left them out of the file.
+- Changes to nodes inside an instanced scene are refused, with the way to do it. Before, they were gone after the scene was opened again.
+- `create_resource` and `create_tileset` do not replace an existing file. The new `overwrite` field does, and open scenes then use the new file.
+- `create_scene` with `overwrite` shows the new scene when the old one is open. Before, the next save put the old one back.
+- `write_file` on a resource or scene the editor has open updates it there, so Godot does not write the old one back.
+- A scene can no longer be placed inside itself, and `save_scene` says so when Godot could not write the file.
+- `close_scene` does not throw away a scene that was never saved.
+- Undo also restores the exported values of a removed script, the layout of a control, and resource files on disk.
+
+### Changes that did not happen, or were wrong
+
+- A misspelled part of a property, such as `shape:radus`, a value for an empty slot, and a node or resource of the wrong class are errors now. Before, Godot ignored them and the tool said "ok".
+- A resource and its settings work in one call: `{"shape": "CircleShape2D", "shape:radius": 24}`.
+- Renaming or moving a node also updates the animations and node paths that point to it.
+- `move_file` updates relative paths such as `preload("player.gd")`, finds binary scenes and `uid://` references, and leaves files with similar names alone.
+- `set_project_settings` changes nothing when one value is wrong, warns about settings Godot does not have, and keeps whole numbers whole.
+- Input actions work with every gamepad, not only the first one.
+- `add_autoload` refuses scripts that are not nodes and names that are already a class.
+- `connect_signal` writes a method that fits the signal and the extra values, in the indentation of the script, and leaves a broken script alone.
+- `edit_script` works on files with Windows line endings and keeps them.
+- Tilemaps: cells outside the map, missing alternative tiles and terrains without tiles are errors. Before, they counted as placed.
+- 3D: `look_at` keeps the scale, collision shapes fit stretched meshes, and `generate_collision` refuses a falling body that would leave its model behind.
+- A new camera is the one the game uses, and a baked navigation can be undone.
+- `render_view` shows changes that are not saved yet.
+- An audio bus can send to a bus on its right: the other bus is moved, because Godot only allows a bus on the left.
+- Many smaller ones: containers that place their controls (a note says so), groups that start with `_`, plugins in nested folders, nodes added inside an instance in `get_scene_tree`, and `global_position` in `add_node`.
 
 ## [0.6.0] - 2026-12-23
+
+**Do not use this version.** Mouse presses in a running game can land in the wrong place, and undoing a deleted node can lose it. Fixed in 0.6.1.
 
 **Checkpoints, a simpler panel, and a fix for new installs that did not start.**
 

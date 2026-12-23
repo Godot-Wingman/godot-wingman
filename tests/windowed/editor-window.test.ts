@@ -76,6 +76,26 @@ return shown`,
     expect(render.imageCount).toBe(1);
   }, 30_000);
 
+  test("render_view shows what is not saved yet", async () => {
+    if (!editor) return;
+    await editor.callTool("create_scene", { path: "res://render.tscn", root_type: "Node3D" });
+    const render = async () =>
+      (await editor?.requestEditor<{ data_base64: string }>("render_view", { node_path: ".", view: "front" }))
+        ?.data_base64;
+    const emptyPicture = await render();
+    const added = await editor.callTool("add_node", {
+      type: "MeshInstance3D",
+      name: "Box",
+      properties: { mesh: "BoxMesh" },
+    });
+    expect(added.isError).toBe(false);
+    expect(await render()).not.toBe(emptyPicture);
+    const logs = await editor.callTool("get_logs", { levels: ["error"] });
+    expect(logs.text).not.toContain("duplicat");
+    await editor.callTool("save_scene");
+    await editor.callTool("open_scene", { path: "res://main.tscn" });
+  }, 60_000);
+
   test("the Godot Wingman panel is in the editor", async () => {
     if (!editor) return;
     const found = await runInEditor<boolean>(

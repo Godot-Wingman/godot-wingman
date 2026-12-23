@@ -11,7 +11,7 @@ One small message about every 10 minutes while the MCP server runs, and one when
 
 | Field | Example |
 |---|---|
-| Godot Wingman version | `0.6.0` |
+| Godot Wingman version | `0.6.1` |
 | Operating system and CPU | `win32`, `x64` |
 | Godot version | `4.7.2` |
 | AI app that connected | `codex`, `claude-code`, `hermes-agent` |

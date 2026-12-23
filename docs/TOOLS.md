@@ -124,7 +124,7 @@ List, connect and disconnect signals between nodes (button pressed, body entered
 |---|---|---|---|
 | `list_signals` | Lists the signals of a node with their arguments, and where each one is connected (Node dock > Signals). | `node_path`, `only_connected`? | read |
 | `connect_signal` | Connects a signal of one node to a method of another, saved with the scene (undoable). | `from_node`, `signal`, `to_node`, `method`?, `create_method`?, `binds`?, `deferred`?, `one_shot`? | write |
-| `disconnect_signal` | Removes a signal connection (undoable). | `from_node`, `signal`, `method` | write |
+| `disconnect_signal` | Removes a signal connection (undoable). | `from_node`, `signal`, `method`, `to_node`? | write |
 
 ## resources
 
@@ -132,7 +132,7 @@ Create and edit resources: materials, collision shapes, gradients, themes, label
 
 | Tool | What it does | Arguments | Access |
 |---|---|---|---|
-| `create_resource` | Creates a resource such as StandardMaterial3D, CircleShape2D, Gradient, Theme or LabelSettings, sets its properties, and saves it to a .tres file and/or assigns it to a node property. | `type`, `properties`?, `path`?, `assign_to`? | write |
+| `create_resource` | Creates a resource such as StandardMaterial3D, CircleShape2D, Gradient, Theme or LabelSettings, sets its properties, and saves it to a .tres file and/or assigns it to a node property. | `type`, `properties`?, `path`?, `overwrite`?, `assign_to`? | write |
 | `get_resource_properties` | Lists the properties of a resource file, or of a resource inside a node property. | `path`?, `node_path`?, `property`?, `include_defaults`? | read |
 | `set_resource_properties` | Changes properties of a resource file (saved right away) or of a resource inside a node property (saved with the scene). | `path`?, `node_path`?, `property`?, `properties` | write |
 
@@ -237,7 +237,7 @@ TileSets from tile sheets (with collision), placing and erasing tiles, terrain p
 | Tool | What it does | Arguments | Access |
 |---|---|---|---|
 | `get_tilemap_info` | Describes the TileSet of a TileMapLayer (or a TileSet file): tile size, atlas sources with their tile coordinates, terrain sets and physics layers; and how many cells the layer uses. | `node_path`?, `tileset_path`? | read |
-| `create_tileset` | Makes a TileSet from a tile sheet image: every grid cell with visible pixels becomes a tile (atlas source 0). | `texture`, `tile_size`?, `margins`?, `separation`?, `collision`?, `skip_empty`?, `path`?, `assign_to`? | write |
+| `create_tileset` | Makes a TileSet from a tile sheet image: every grid cell with visible pixels becomes a tile (atlas source 0). | `texture`, `tile_size`?, `margins`?, `separation`?, `collision`?, `skip_empty`?, `path`?, `overwrite`?, `assign_to`? | write |
 | `set_tiles` | Places and erases tiles on a TileMapLayer, in one undo step. | `node_path`, `cells`?, `rectangles`?, `erase`? | write |
 | `paint_terrain` | Paints cells with a terrain of the TileSet; Godot chooses the matching edge and corner tiles, like the Terrains brush. | `node_path`, `cells`?, `rectangle`?, `terrain_set`?, `terrain`?, `mode`? | write |
 | `get_tiles` | Shows the cells of a TileMapLayer as a text grid with a legend (one character per different tile, '.' empty), or as a list for large areas. | `node_path`, `rectangle`?, `as_list`? | read |
