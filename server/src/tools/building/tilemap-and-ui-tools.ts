@@ -51,6 +51,7 @@ export const createTilesetTool = defineEditorTool({
     collision: z.boolean().optional(),
     skip_empty: z.boolean().optional().describe("Skip fully transparent cells. Default true."),
     path: resourcePathField.optional().describe('Save as a file, e.g. "res://tiles/world.tres".'),
+    overwrite: z.boolean().optional().describe("Replace an existing file. Default: false."),
     assign_to: layerField.optional(),
   },
   access: "write",

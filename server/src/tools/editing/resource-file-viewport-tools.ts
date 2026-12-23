@@ -21,6 +21,7 @@ export const createResourceTool = defineEditorTool({
     type: z.string(),
     properties: propertyValuesField.optional(),
     path: resourcePathField.optional().describe("Save as a file to reuse it in several places."),
+    overwrite: z.boolean().optional().describe("Replace an existing file. Default: false."),
     assign_to: z.strictObject({ node_path: nodePathField, property: z.string() }).optional(),
   },
   access: "write",

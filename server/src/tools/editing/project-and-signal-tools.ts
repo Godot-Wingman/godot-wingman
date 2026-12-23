@@ -169,7 +169,14 @@ export const disconnectSignalTool = defineEditorTool({
   name: "disconnect_signal",
   title: "Disconnect signal",
   description: "Removes a signal connection (undoable). The method stays in the script.",
-  inputShape: { from_node: nodePathField, signal: z.string(), method: z.string() },
+  inputShape: {
+    from_node: nodePathField,
+    signal: z.string(),
+    method: z.string(),
+    to_node: nodePathField
+      .optional()
+      .describe("Node that receives the signal. Needed when several nodes have a connected method of this name."),
+  },
   access: "write",
   editorMethod: "disconnect_signal",
 });

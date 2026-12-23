@@ -45,6 +45,30 @@ describe("seeing the editor", () => {
     expect(second.imageCount).toBe(1);
   }, 30_000);
 
+  test("set_main_screen shows every screen", async () => {
+    if (!editor) return;
+    for (const [screen, titles] of [
+      ["3D", ["3D"]],
+      ["Script", ["Script"]],
+      ["Game", ["Game"]],
+      ["AssetLib", ["AssetLib", "Asset Store"]],
+      ["2D", ["2D"]],
+    ] as const) {
+      const switched = await editor.callTool("set_main_screen", { screen });
+      expect(switched.isError).toBe(false);
+      const shown = await runInEditor<string[]>(
+        editor,
+        `var shown := []
+for button in editor.get_base_control().find_children("*", "Button", true, false):
+	if button.toggle_mode and button.button_pressed and button.text in ["2D", "3D", "Script", "Game", "AssetLib", "Asset Store"]:
+		shown.append(button.text)
+return shown`,
+      );
+      expect(shown).toHaveLength(1);
+      expect(titles as readonly string[]).toContain(shown[0] ?? "");
+    }
+  }, 30_000);
+
   test("render_view renders the open scene", async () => {
     if (!editor) return;
     const render = await editor.callTool("render_view", { width: 480, height: 270 });
