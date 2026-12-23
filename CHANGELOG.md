@@ -90,6 +90,8 @@ Updating? Update the program too: `godot-wingman update`. If 0.5.0 never connect
 
 ## [0.5.0] - 2026-12-17
 
+**Do not use this version.** On a computer that never had Godot Wingman before, it can close right after it starts. Fixed in 0.6.0.
+
 **An AI built into Godot, and a new panel on the right side of the editor.**
 
 Updating? Update the program too: `godot-wingman update`.
