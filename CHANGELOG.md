@@ -60,6 +60,7 @@ Updating? Update the program too: `godot-wingman update`. If 0.5.0 never connect
 - Setting `anchors_preset` moves the control.
 - A word where a number belongs is an error instead of a zero.
 - The connection works when all ports from 6550 to 6599 are taken.
+- On Godot 4.5 and 4.6, `close_scene` asks before it drops unsaved changes, and `get_editor_state` lists unsaved scenes.
 - After Godot crashed, `launch_editor` opens the project again instead of looking for the closed editor.
 - `move_file` keeps open scenes, the main scene and the loaded files right, and refuses to move a scene with unsaved changes.
 - `call_game_method` converts the arguments to the types the method takes, and says so when they do not fit.

@@ -235,6 +235,31 @@ describe("saving scenes", () => {
     expect(ownPath.isError).toBe(false);
   });
 
+  test("unsaved scenes are found on Godot 4.5 and 4.6 too, which do not list them", async () => {
+    if (!editor) return;
+    const askEditor = (value: string) =>
+      editor?.callTool("execute_editor_script", {
+        code: `load("res://addons/godot_wingman/session/open_scene_snapshots.gd")._can_ask_editor = ${value}`,
+      });
+    const unsavedScenes = async () =>
+      JSON.parse((await editor?.callTool("get_editor_state", {}))?.text ?? "{}").unsaved_scenes;
+    await editor.callTool("open_scene", { path: "res://main.tscn" });
+    await editor.callTool("save_scene", {});
+    await askEditor("false");
+    try {
+      expect(await unsavedScenes()).toEqual([]);
+      await editor.callTool("add_node", { type: "Node2D", name: "NotSavedOnOlderGodot" });
+      expect(await unsavedScenes()).toEqual(["res://main.tscn"]);
+      const written = await editor.callTool("write_file", { path: "res://main.tscn", content: "" });
+      expect(written.text).toContain("UNSAVED_CHANGES");
+      expect((await editor.callTool("close_scene", {})).text).toContain("UNSAVED_CHANGES");
+    } finally {
+      await askEditor('EditorInterface.has_method("get_unsaved_scenes")');
+      await editor.callTool("delete_nodes", { node_paths: ["NotSavedOnOlderGodot"] });
+      await editor.callTool("save_scene", {});
+    }
+  });
+
   test("write_file does not replace an open scene with unsaved changes", async () => {
     if (!editor) return;
     await editor.callTool("open_scene", { path: "res://main.tscn" });

@@ -69,7 +69,8 @@ test("a registry file left by a crashed editor is thrown away, even when its pro
   await expect(
     launchEditor({
       projectPath: leftBehindProject,
-      godotExecutable: join(leftBehindProject, "no-godot"),
+      // Bun closes at once with these arguments, so no editor stays open after the test.
+      godotExecutable: process.execPath,
       waitSeconds: 1,
     }),
   ).rejects.toThrow();
