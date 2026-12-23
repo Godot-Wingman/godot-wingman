@@ -28,16 +28,16 @@ website's "How it works" section).
 
 **Tags:** AI, LLM, MCP, ChatGPT, Tool, Claude, Editor, Harness, Gemini (chosen by the author in the store form)
 
-**AI usage disclosure** (mandatory; the store field holds at most 256 characters, this text is 234; check that it is still true before submitting):
+**AI usage disclosure** (mandatory; the store field holds at most 256 characters, this text is 255; check that it is still true before submitting):
 
-Built with AI assistance: the code, tests and docs were written with Claude Code under the author's direction. The screenshots are real captures of the editor and of a demo game made through Godot Wingman, using Kenney's free CC0 art.
+Built with AI assistance: code, tests and docs were written with Claude Code under the author's direction. Screenshots are real editor captures: a scene built with AI from the author's game, and a demo game made with Godot Wingman, using Kenney's CC0 art.
 
 ## Media
 
-The store wants images of at least 1280x720.
+The store wants 16:9 images, at least 1280x720 (1920x1080 .webp is best), at most 600 KB each: convert the PNG files to .webp before uploading.
 
 - Thumbnail (1920x1080): `docs/asset-store/thumbnail.webp` (the store prefers .webp, max 600 KB; `thumbnail.png` is the same image), made from `docs/asset-store/source/thumbnail.html` and a real capture of the editor.
-- Screenshots: `docs/images/editor.png` (My apps tab), `docs/asset-store/changes.png` (Checkpoints tab), `docs/images/game-coins.png`, `docs/images/game-double-jump.png`
+- Screenshots: `docs/images/editor.png` (My apps tab), `docs/asset-store/changes.png` (Checkpoints tab), `docs/asset-store/wingman-ai.png` (Wingman AI tab), `docs/images/game-coins.png`, `docs/images/game-double-jump.png`
 
 ## Versions
 
