@@ -260,6 +260,32 @@ describe("saving scenes", () => {
     }
   });
 
+  test.each(["true", "false"])(
+    "save_scene says so when Godot refuses to save (asking the editor: %s)",
+    async (canAsk) => {
+      if (!editor) return;
+      const run = async (code: string) => {
+        const outcome = await editor?.callTool("execute_editor_script", { code });
+        expect(outcome?.isError).toBe(false);
+      };
+      const canAskEditor = `load("res://addons/godot_wingman/session/open_scene_snapshots.gd")._can_ask_editor`;
+      await editor.callTool("open_scene", { path: "res://main.tscn" });
+      await editor.callTool("save_scene");
+      await run(`${canAskEditor} = ${canAsk} and EditorInterface.has_method("get_unsaved_scenes")`);
+      try {
+        // A scene inside itself: the tools refuse it, and so does Godot when it saves.
+        await run(
+          'var copy = load("res://main.tscn").instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)\ncopy.name = "Itself"\nscene_root.add_child(copy)\ncopy.owner = scene_root',
+        );
+        expect((await editor.callTool("save_scene")).text).toContain("SAVE_FAILED");
+        await run('scene_root.get_node("Itself").free()');
+        expect((await editor.callTool("save_scene")).isError).toBe(false);
+      } finally {
+        await run(`${canAskEditor} = EditorInterface.has_method("get_unsaved_scenes")`);
+      }
+    },
+  );
+
   test("write_file does not replace an open scene with unsaved changes", async () => {
     if (!editor) return;
     await editor.callTool("open_scene", { path: "res://main.tscn" });
