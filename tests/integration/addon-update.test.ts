@@ -79,13 +79,18 @@ describe("updating an old addon", () => {
 
   test("nothing is written while a new scene was never saved", async () => {
     if (!editor) return;
+    // Godot 4.5 has no way for a script to open a scene that was never saved.
+    const canAddRoot = await editor.callTool("execute_editor_script", {
+      code: 'return EditorInterface.has_method("add_root_node")',
+    });
+    if (!parseJson<{ result: boolean }>(canAddRoot).result) return;
     const before = await readRegistration(editor);
     await editor.callTool("execute_editor_script", {
       code: `EditorInterface.close_scene()
 await tree.process_frame
 var root := Node2D.new()
 root.name = "NeverSaved"
-EditorInterface.add_root_node(root)`,
+EditorInterface.call("add_root_node", root)`,
     });
     const outcome = await editor.callTool("install_addon", { project_path: editor.projectPath });
     expect(outcome.isError).toBe(true);
