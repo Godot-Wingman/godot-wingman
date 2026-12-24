@@ -21,6 +21,9 @@ import {
   forgetIfCrashed,
   readEditorRegistrations,
 } from "./editor-registry.ts";
+import { isRestarting } from "./restart-marker.ts";
+
+const RESTART_WAIT_MILLISECONDS = 45_000;
 
 export class EditorManager {
   /** Open connections, keyed by the editor's process id. */
@@ -29,7 +32,10 @@ export class EditorManager {
   private selectedProjectPath: string | null = null;
   private pendingNotices: EditorNotice[] = [];
 
-  constructor(private readonly describeClient?: () => ClientDescription) {}
+  constructor(
+    private readonly describeClient?: () => ClientDescription,
+    private readonly onConnected?: (registration: EditorRegistration) => void,
+  ) {}
 
   listEditors(): Promise<EditorRegistration[]> {
     return readEditorRegistrations();
@@ -78,6 +84,7 @@ export class EditorManager {
       throw error;
     }
     this.connectionsByProcessId.set(registration.processId, connection);
+    this.onConnected?.(registration);
     return connection;
   }
 
@@ -94,6 +101,11 @@ export class EditorManager {
   addNotice(kind: string, text: string): void {
     const time = new Date().toTimeString().slice(0, 8);
     this.pendingNotices.push({ time, kind, text });
+  }
+
+  /** Takes back news that is no longer true. */
+  dropNotices(kind: string): void {
+    this.pendingNotices = this.pendingNotices.filter((notice) => notice.kind !== kind);
   }
 
   /** The news received since the last call, oldest first. Empties the list. */
@@ -121,8 +133,30 @@ export class EditorManager {
     this.connectionsByProcessId.clear();
   }
 
+  /** The running editors. Waits a moment when the wanted one is restarting for an addon update. */
+  private async readRegistrationsAfterRestart(): Promise<EditorRegistration[]> {
+    const deadline = Date.now() + RESTART_WAIT_MILLISECONDS;
+    while (true) {
+      const registrations = await readEditorRegistrations();
+      const isThere = this.selectedProjectPath
+        ? findRegistrationForProject(registrations, this.selectedProjectPath) !== undefined
+        : registrations.length > 0;
+      if (isThere || !(await isRestarting(this.selectedProjectPath))) {
+        return registrations;
+      }
+      if (Date.now() > deadline) {
+        throw new EditorRequestError(
+          "EDITOR_RESTARTING",
+          "Godot is restarting for an addon update and is not ready yet.",
+          "Do not open the project again. Call get_status in a moment.",
+        );
+      }
+      await Bun.sleep(500);
+    }
+  }
+
   private async chooseEditor(): Promise<EditorRegistration> {
-    const registrations = await readEditorRegistrations();
+    const registrations = await this.readRegistrationsAfterRestart();
 
     if (this.selectedProjectPath) {
       const selectedRegistration = findRegistrationForProject(registrations, this.selectedProjectPath);

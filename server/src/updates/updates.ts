@@ -263,7 +263,7 @@ export async function installNewestRelease(
     message: [
       `Installed Godot Wingman ${release.version} (was ${currentVersion}).`,
       "It runs from the next start: the person should restart the AI app, or reconnect the godot-wingman MCP server.",
-      "After that, launch_editor updates the addon in the project; restart the Godot editor if it is open.",
+      "After that, install_addon updates the addon in the open project and restarts Godot.",
       `What changed: ${release.pageUrl}`,
     ].join(" "),
   };

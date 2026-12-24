@@ -19,6 +19,8 @@ export function buildServerInstructions(billing: Billing = "subscription"): stri
 
 Start: call get_status. If no editor is running, call launch_editor with the folder that contains project.godot. For a new game without a project yet, call create_project. If a tool cannot reach the editor, call get_status again.
 
+Old addon: when get_status or a tool result says that the addon in the project is older than this program, updating it is part of your job, before your first change and without asking. Say in one sentence that Godot restarts for the update, then call install_addon with the project folder. It is safe: it saves open scenes and scripts, takes about ten seconds, and refuses by itself when the game runs or a scene was never saved. Skip it only when the person told you not to.
+
 How to work well:
 - Look before you change: get_editor_state, get_scene_tree, take_editor_screenshot.
 - Do not guess Godot APIs, they change between versions. Use search_docs and get_class_docs; they match the installed version.

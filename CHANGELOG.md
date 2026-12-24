@@ -4,6 +4,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-24
+
+**An old addon no longer stays old.** The program does not wait for the Asset Store: update it with `godot-wingman update`, restart your AI app, and your AI updates the addon in your project.
+
+- **Your AI updates an old addon by itself.** When the open project has an older addon than the program, the AI is told as soon as it connects, and `install_addon` then saves your open scenes and scripts, updates the addon, restarts Godot and connects again. An AI that overlooks it cannot change the project until it has tried the update or you said no. Before, you had to restart Godot yourself.
+- The update changes nothing while your game runs, while another AI is in the middle of a change, while a new scene was never saved, or while an open scene is write-protected. Another AI waits during the restart instead of opening the project a second time.
+- An update replaces all files of the addon, because old and new files do not work together. Before, files that were replaced by hand, for example from the Asset Store, stayed old while the answer said "updated". Files that were changed are copied to `.godot/godot_wingman/replaced-addon-files` first.
+- **Godot stays open when Codex closes.** On Windows, Codex closes everything it started, so a Godot opened with `launch_editor` vanished with it, together with unsaved work.
+- `execute_editor_script` and `execute_game_script` also work in projects that treat untyped code as an error.
+
 ## [0.6.1] - 2026-12-23
 
 **The tools do what they say.** Use this instead of 0.6.0, where mouse presses in your game could land in the wrong place.

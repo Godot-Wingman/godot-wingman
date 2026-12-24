@@ -250,6 +250,6 @@ return {
     expect(result.app_not_restarted?.is_program_old).toBe(false);
     expect(result.app_not_restarted?.text).toContain("older Godot Wingman 0.5.0. Restart that app");
     expect(result.only_program_updated?.is_program_old).toBe(false);
-    expect(result.only_program_updated?.text).toContain("then restart Godot");
+    expect(result.only_program_updated?.text).toContain("it also restarts Godot");
   });
 });

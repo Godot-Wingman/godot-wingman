@@ -6,6 +6,7 @@ import {
   getAddonDirectory,
   getAddonManifestPath,
   getBundledAddonVersion,
+  getInstalledAddonVersion,
   installAddon,
 } from "../../server/src/addon/addon-installer.ts";
 
@@ -107,6 +108,57 @@ describe("installing the addon", () => {
       const result = await installAddon(projectPath);
       expect(result.filesRemoved).toBe(1);
       expect(await Bun.file(join(addonDirectory, "old_script.gd")).exists()).toBe(false);
+    });
+
+    test("updates an addon that was replaced by hand after our last install", async () => {
+      // For example: we installed 0.6.0, then the person copied 0.6.1 from the Asset Store over it.
+      await installAddon(projectPath);
+      await writeInstalledPluginConfig("0.0.2");
+      const pluginScript = join(getAddonDirectory(projectPath), "plugin.gd");
+      const currentPluginScript = await Bun.file(pluginScript).text();
+      await Bun.write(pluginScript, "# plugin.gd of version 0.0.2\n");
+      await Bun.write(join(getAddonDirectory(projectPath), "my_notes.txt"), "keep me\n");
+
+      const result = await installAddon(projectPath);
+      expect(await Bun.file(pluginScript).text()).toBe(currentPluginScript);
+      expect(await getInstalledAddonVersion(projectPath)).toBe(getBundledAddonVersion());
+      expect(result.preservedFiles).toEqual(["my_notes.txt"]);
+      expect(await Bun.file(join(result.backupDirectory ?? "", "plugin.gd")).text()).toContain(
+        "of version 0.0.2",
+      );
+    });
+
+    test("an update replaces a file the person changed, and keeps a copy", async () => {
+      await installAddon(projectPath);
+      const manifestPath = getAddonManifestPath(projectPath);
+      const manifest = JSON.parse(await Bun.file(manifestPath).text());
+      await Bun.write(manifestPath, JSON.stringify({ ...manifest, addonVersion: "0.0.2" }));
+      await writeInstalledPluginConfig("0.0.2");
+      const pluginScript = join(getAddonDirectory(projectPath), "plugin.gd");
+      await Bun.write(pluginScript, "# my own change\n");
+      const result = await installAddon(projectPath);
+      expect(await Bun.file(pluginScript).text()).not.toContain("my own change");
+      expect(await Bun.file(join(result.backupDirectory ?? "", "plugin.gd")).text()).toBe(
+        "# my own change\n",
+      );
+    });
+
+    test("other line endings are not a change of the person", async () => {
+      await installAddon(projectPath);
+      const pluginScript = join(getAddonDirectory(projectPath), "plugin.gd");
+      const text = await Bun.file(pluginScript).text();
+      await Bun.write(pluginScript, text.replaceAll("\n", "\r\n"));
+      const result = await installAddon(projectPath);
+      expect(result.preservedFiles).toEqual([]);
+      expect(result.backupDirectory).toBeNull();
+    });
+
+    test("without a manifest, a removed file of the person can be found again", async () => {
+      await writeInstalledPluginConfig("0.0.1");
+      await Bun.write(join(getAddonDirectory(projectPath), "my_helper.gd"), "# mine\n");
+      const result = await installAddon(projectPath);
+      expect(await Bun.file(join(result.backupDirectory ?? "", "my_helper.gd")).text()).toBe("# mine\n");
+      expect((await installAddon(projectPath)).backupDirectory).toBeNull();
     });
 
     test("an install from before manifests still removes leftover files, once", async () => {

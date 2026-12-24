@@ -47,6 +47,8 @@ export interface ToolsetControllerOptions {
   getAiClientName?: () => string;
   /** False for AIs that cannot see pictures: image results are replaced by a short text. */
   sendImages?: boolean;
+  /** Says why a change should wait, or null. Asked before every tool that changes something. */
+  findReasonToWait?: (toolName: string) => Promise<string | null>;
   /** Counts how often each tool runs (only sent when the person agreed, see telemetry/telemetry.ts). */
   telemetry?: UsageTelemetry;
 }
@@ -240,6 +242,10 @@ export class ToolsetController {
     try {
       if (tool.access !== "write") {
         return { result: await tool.run(input, context) };
+      }
+      const reasonToWait = await this.options.findReasonToWait?.(tool.name);
+      if (reasonToWait) {
+        return { result: errorResult(reasonToWait) };
       }
       const authorization = await this.authorize(tool, input, context);
       if (!authorization.allowed) {

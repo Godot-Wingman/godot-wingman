@@ -5,13 +5,16 @@
 import { resolve } from "node:path";
 import { z } from "zod";
 import { describeInstallOutcome, getBundledAddonVersion, installAddon } from "../../addon/addon-installer.ts";
+import { describeAddonCompatibility, OLD_ADDON_NOTICE_KIND } from "../../godot/addon-compatibility.ts";
 import { CreateProjectError, createProject, RENDERERS } from "../../godot/create-project.ts";
 import { findRegistrationForProject } from "../../godot/editor-registry.ts";
 import { findBestGodotExecutable, readGodotVersion } from "../../godot/find-godot-executable.ts";
 import { launchEditor } from "../../godot/launch-editor.ts";
+import { prepareRestart, restartEditor } from "../../godot/restart-editor.ts";
+import { isRestarting } from "../../godot/restart-marker.ts";
 import { describePermissionMode } from "../../mcp/permission-mode.ts";
 import { defineTool, errorResult, jsonResult, textResult } from "../../mcp/tool-definition.ts";
-import { BRIDGE_PROTOCOL_VERSION, PRODUCT_DISPLAY_NAME, PRODUCT_VERSION } from "../../product.ts";
+import { PRODUCT_DISPLAY_NAME, PRODUCT_VERSION } from "../../product.ts";
 import { compareVersions, installNewestRelease } from "../../updates/updates.ts";
 import { TOOLSET_PROFILES } from "../toolset-profiles.ts";
 
@@ -193,7 +196,11 @@ export const launchEditorTool = defineTool({
             version: launchResult.addonInstall.installedVersion,
             previous_version: launchResult.addonInstall.previousVersion,
           }
-        : "already installed",
+        : describeAddonCompatibility(
+            registration.addonVersion,
+            registration.bridgeProtocol,
+            getBundledAddonVersion(),
+          ) || "already installed",
       next_step: "Call get_editor_state to see the open scene, or take_editor_screenshot to see the editor.",
     });
   },
@@ -201,17 +208,65 @@ export const launchEditorTool = defineTool({
 
 export const installAddonTool = defineTool({
   name: "install_addon",
-  title: "Install or update the addon",
+  title: "Install or update the addon (saves open work and restarts Godot)",
   description:
-    "Copies the Godot Wingman addon into a project (res://addons/godot_wingman) and enables it in project.godot. launch_editor does this automatically; use this tool to update the addon in a project. An editor that already has the project open must be restarted (or the plugin turned off and on in Project Settings > Plugins) to load the new version.",
+    'Installs the Godot Wingman addon in a project, or updates an old one (also when the person asks to "update the Godot Wingman addon"; update_godot_wingman updates this program instead). If the project is open in Godot with an older addon, it saves open scenes and scripts, restarts Godot and connects again: tell the person first. It stops before changing anything when the game is running or a new scene was never saved. launch_editor also updates the addon when it opens a project.',
   inputShape: {
     project_path: z.string().describe("Folder that contains project.godot."),
+    person_said_no: z
+      .boolean()
+      .optional()
+      .describe("true only when the person told you not to update: nothing is updated and you can go on."),
+    restart_editor: z
+      .boolean()
+      .optional()
+      .describe(
+        "false: only write the files; the person restarts Godot later. Default: true, but Godot restarts only when it needs to.",
+      ),
   },
   access: "write",
   async run(input, context) {
-    const installResult = await installAddon(resolve(input.project_path));
-    const runningEditor = findRegistrationForProject(await context.editors.listEditors(), input.project_path);
-    return jsonResult({
+    if (input.person_said_no) {
+      return textResult("Nothing was updated. You can go on with the older addon; some tools may not work.");
+    }
+    const projectPath = resolve(input.project_path);
+    const runningEditor = findRegistrationForProject(await context.editors.listEditors(), projectPath);
+    if (!runningEditor && (await isRestarting(projectPath))) {
+      return errorResult(
+        "Godot is restarting this project for an addon update.",
+        "Do not open it again. Call get_status in a moment.",
+      );
+    }
+    if (runningEditor) {
+      // The permission to change things came from the editor the tools use, not from another one.
+      const usedEditor = await context.editors.getActiveRegistration().catch(() => null);
+      if (usedEditor?.processId !== runningEditor.processId) {
+        return errorResult(
+          "Nothing was updated: this project is open in a Godot editor that is not selected.",
+          "Call select_editor with this project folder, then install_addon again.",
+        );
+      }
+    }
+    const reasonNotToRestart = findReasonNotToRestart(input.restart_editor);
+    // One fixed connection: another editor may be selected while this runs.
+    const connection =
+      runningEditor &&
+      reasonNotToRestart === null &&
+      compareVersions(runningEditor.addonVersion, getBundledAddonVersion()) < 0
+        ? await context.editors.getConnection()
+        : null;
+    if (runningEditor && connection) {
+      const obstacle =
+        connection.registration.processId === runningEditor.processId
+          ? await prepareRestart(connection)
+          : "Another editor was selected meanwhile. Call install_addon again.";
+      if (obstacle !== null) {
+        return errorResult("The addon was not updated, because Godot has to restart for it.", obstacle);
+      }
+    }
+
+    const installResult = await installAddon(projectPath);
+    const report = {
       outcome: installResult.outcome,
       what_happened: describeInstallOutcome(installResult.outcome),
       installed_version: installResult.installedVersion,
@@ -219,20 +274,69 @@ export const installAddonTool = defineTool({
       files_written: installResult.filesWritten,
       old_files_removed: installResult.filesRemoved,
       files_kept_because_changed_or_not_ours: installResult.preservedFiles,
+      copies_of_replaced_files: installResult.backupDirectory,
       addon_folder: installResult.addonDirectory,
-      editor_restart_needed:
-        runningEditor !== undefined && installResult.filesWritten > 0
-          ? "Yes: this project is open in an editor. Restart it, or turn the plugin off and on in Project Settings > Plugins."
-          : "No",
+    };
+    if (!runningEditor) {
+      return jsonResult({ ...report, editor: "The project is not open in Godot, so no restart needed." });
+    }
+    if (runningEditor.addonVersion === installResult.installedVersion) {
+      context.editors.dropNotices(OLD_ADDON_NOTICE_KIND);
+      return jsonResult({
+        ...report,
+        editor: "Godot already runs this version, no restart needed.",
+        addon_version_running: runningEditor.addonVersion,
+      });
+    }
+    if (!connection || installResult.outcome === "kept-newer-version") {
+      return jsonResult({
+        ...report,
+        editor:
+          `Godot still runs the addon ${runningEditor.addonVersion} until it restarts. ${reasonNotToRestart ?? ""}`.trim(),
+        addon_version_running: runningEditor.addonVersion,
+      });
+    }
+
+    const restartedEditor = await restartEditor(connection, runningEditor);
+    if (restartedEditor === "blocked") {
+      return errorResult(
+        "The addon files are updated, but Godot did not close. It probably shows a question.",
+        "Ask the person to look at the Godot window, answer it and restart Godot.",
+      );
+    }
+    if (restartedEditor === "too slow") {
+      return errorResult(
+        "The addon files are updated, but Godot did not report back after the restart.",
+        "Big projects need longer: call get_status in a moment.",
+      );
+    }
+    context.editors.dropNotices(OLD_ADDON_NOTICE_KIND);
+    return jsonResult({
+      ...report,
+      editor:
+        "Open scenes and scripts were saved, Godot was restarted and is connected again. Undo steps from before the restart are gone.",
+      addon_version_running: restartedEditor.addonVersion,
     });
   },
 });
+
+/** Why install_addon leaves the restart to the person, or null when it can do it. */
+function findReasonNotToRestart(restartWanted: boolean | undefined): string | null {
+  if (restartWanted === false) {
+    return "Ask the person to restart it when it suits them.";
+  }
+  if (process.env.GODOT_WINGMAN_APP_NAME) {
+    // Wingman AI lives in the panel of this editor: the restart would end its own answer.
+    return "You run inside this editor, so you cannot restart it: ask the person to do it (Project > Reload Current Project).";
+  }
+  return null;
+}
 
 export const updateGodotWingmanTool = defineTool({
   name: "update_godot_wingman",
   title: "Update Godot Wingman",
   description:
-    "Downloads the newest Godot Wingman release from GitHub, checks its SHA-256 checksum and installs it in place of this program. Only call it when the person agreed to update. Godot also asks them first, in every permission mode, so a project must be open. The new version runs after the person restarts the AI app (or reconnects the MCP server); then launch_editor updates the addon in the project.",
+    "Updates this program, not the addon in a project (that is install_addon). Downloads the newest Godot Wingman release from GitHub, checks its SHA-256 checksum and installs it in place of this program. Only call it when the person agreed to update. Godot also asks them first, in every permission mode, so a project must be open. The new version runs after the person restarts the AI app (or reconnects the MCP server); then install_addon updates the addon in the project.",
   inputShape: {},
   access: "write",
   alwaysAsk: true,
@@ -345,19 +449,3 @@ export const toggleToolsetsTool = defineTool({
     return textResult(messages.join("\n"));
   },
 });
-
-/** A short note for get_status when the addon in a running editor is older, newer or incompatible. */
-export function describeAddonCompatibility(
-  editorAddonVersion: string,
-  editorBridgeProtocol: number,
-  bundledAddonVersion: string,
-): string {
-  if (editorBridgeProtocol > BRIDGE_PROTOCOL_VERSION) {
-    return `addon ${editorAddonVersion} needs a newer Godot Wingman: update it (update_godot_wingman), then restart the AI app`;
-  }
-  const comparison = compareVersions(editorAddonVersion, bundledAddonVersion);
-  if (comparison < 0) {
-    return `addon ${editorAddonVersion} is outdated: run install_addon, then restart the editor`;
-  }
-  return "";
-}

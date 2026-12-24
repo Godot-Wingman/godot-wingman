@@ -3,8 +3,14 @@
  * instructions the AI receives when it connects.
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { getBundledAddonVersion } from "../addon/addon-installer.ts";
 import type { Billing } from "../billing.ts";
 import { ApiDocumentation } from "../docs/api-documentation.ts";
+import {
+  describeOldAddonForNews,
+  OLD_ADDON_NOTICE_KIND,
+  OldAddonStop,
+} from "../godot/addon-compatibility.ts";
 import { EditorManager } from "../godot/editor-manager.ts";
 import { readEditorRegistrations } from "../godot/editor-registry.ts";
 import {
@@ -61,13 +67,25 @@ export function createMcpServer(options: CreateServerOptions): CreatedServer {
   // itself as "opencode", like the person's own OpenCode.
   const getAiClientName = () =>
     process.env.GODOT_WINGMAN_APP_NAME || server.server.getClientVersion()?.name || "AI";
-  const editors = new EditorManager(() => ({
-    aiClient: getAiClientName(),
-    permissionMode: options.permissionMode,
-  }));
+  const projectsToldAboutOldAddon = new Set<string>();
+  const editors = new EditorManager(
+    () => ({ aiClient: getAiClientName(), permissionMode: options.permissionMode }),
+    (registration) => {
+      const news = describeOldAddonForNews(registration, getBundledAddonVersion(), {
+        canChange: options.permissionMode !== "read-only",
+      });
+      if (news !== "" && !projectsToldAboutOldAddon.has(registration.projectPath)) {
+        projectsToldAboutOldAddon.add(registration.projectPath);
+        editors.addNotice(OLD_ADDON_NOTICE_KIND, news);
+      }
+    },
+  );
   if (options.preselectedProjectPath) {
     editors.selectProject(options.preselectedProjectPath);
   }
+  const oldAddonStop = new OldAddonStop(() => editors.getActiveRegistration(), getBundledAddonVersion());
+  // Wingman AI runs inside the editor and cannot restart it, so it is not stopped.
+  const mayRestartEditor = !process.env.GODOT_WINGMAN_APP_NAME;
   const docs = new ApiDocumentation(findGodotForDocumentation);
 
   // The controller needs the context and the context contains the controller,
@@ -101,6 +119,7 @@ export function createMcpServer(options: CreateServerOptions): CreatedServer {
     {
       confirmationTimeoutSeconds: options.confirmationTimeoutSeconds,
       getAiClientName,
+      findReasonToWait: mayRestartEditor ? (toolName) => oldAddonStop.findReasonToWait(toolName) : undefined,
       sendImages: options.sendImages,
       telemetry,
     },

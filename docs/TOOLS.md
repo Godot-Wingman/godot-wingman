@@ -38,7 +38,7 @@ Status, opening projects, toolset switching, checkpoints, running GDScript in th
 | `get_status` | Shows which Godot editors are running with the addon, which one the tools use, the permission mode and the enabled toolsets. | none | read |
 | `create_project` | Creates a new, empty Godot project in a folder (new or empty), like "Create" in the Godot project manager, then opens it in the editor with the addon. | `project_path`, `name`?, `renderer`?, `allow_non_empty_folder`?, `open_editor`?, `godot_executable`?, `headless`? | write |
 | `launch_editor` | Opens a Godot project in the editor and waits until the AI connection is ready. | `project_path`, `godot_executable`?, `headless`?, `wait_seconds`? | setup |
-| `install_addon` | Copies the Godot Wingman addon into a project (res://addons/godot_wingman) and enables it in project.godot. | `project_path` | write |
+| `install_addon` | Installs the Godot Wingman addon in a project, or updates an old one (also when the person asks to "update the Godot Wingman addon"; update_godot_wingman updates this program instead). | `project_path`, `person_said_no`?, `restart_editor`? | write |
 | `select_editor` | Chooses which running Godot editor the tools talk to, when several projects are open. | `project_path` | read |
 | `list_toolsets` | Lists every group of tools with a description, whether it is enabled and the names of its tools. | none | read |
 | `toggle_toolsets` | Turns groups of tools on or off. | `enable`?, `disable`?, `profile`? | read |
@@ -55,7 +55,7 @@ Status, opening projects, toolset switching, checkpoints, running GDScript in th
 | `get_class_docs` | Returns the documentation of a Godot class for the exact Godot version in use: description, properties, methods with signatures, signals, enums. | `class_name`, `member`?, `language`? | read |
 | `search_docs` | Searches class names, methods, properties and signals of the installed Godot version. | `query`, `limit`? | read |
 | `get_guide` | Returns a short guide on how to do things well with these tools. | `topic` | read |
-| `update_godot_wingman` | Downloads the newest Godot Wingman release from GitHub, checks its SHA-256 checksum and installs it in place of this program. | none | write |
+| `update_godot_wingman` | Updates this program, not the addon in a project (that is install_addon). | none | write |
 
 ## scene
 

@@ -6,17 +6,19 @@
  * files are rewritten and files from older versions are removed.
  *
  * Every install writes a manifest (file names and SHA-256 hashes) under the project's
- * .godot/godot_wingman folder. An update removes only files that the manifest lists and that
- * are still unchanged, and does not overwrite files the person changed; those are reported as
- * preserved. A project without a manifest (installed by an older version) is updated the old
- * way once and gets a manifest.
+ * .godot/godot_wingman folder. Installing the same version again keeps files the person changed
+ * and reports them as preserved. An update to another version replaces all of our files, because
+ * old and new ones do not work together. Files that are not as we wrote them are first copied to
+ * .godot/godot_wingman/replaced-addon-files. Other files in the folder are only removed when the
+ * manifest lists them and they are unchanged; a project without a manifest (installed by an old
+ * version or by hand) is cleaned once, with copies.
  *
  * Two copies are never touched: an addon folder that is a link (a junction or symbolic
  * link, used by people who develop the addon) and an addon that is newer than the one in
  * this program (an older server must not downgrade it).
  */
 import { existsSync } from "node:fs";
-import { lstat, mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
+import { copyFile, lstat, mkdir, readdir, readFile, rm, stat } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { ADDON_FOLDER_NAME, ADDON_PLUGIN_CONFIG_RESOURCE_PATH } from "../product.ts";
 import { compareVersions } from "../updates/updates.ts";
@@ -41,6 +43,8 @@ export interface AddonInstallResult {
   filesRemoved: number;
   /** Files of the addon folder that were kept as they are because the person changed them or they are not ours. */
   preservedFiles: string[];
+  /** Where the copies are of replaced and removed files that were not as we wrote them, or null. */
+  backupDirectory: string | null;
   pluginWasAlreadyEnabled: boolean;
 }
 
@@ -66,8 +70,9 @@ interface AddonManifest {
   fileHashes: Record<string, string>;
 }
 
+/** Line endings do not count: git may rewrite them when the person switches branches. */
 function hashText(text: string): string {
-  return new Bun.CryptoHasher("sha256").update(text).digest("hex");
+  return new Bun.CryptoHasher("sha256").update(text.replaceAll("\r\n", "\n")).digest("hex");
 }
 
 async function readAddonManifest(projectPath: string): Promise<AddonManifest | null> {
@@ -132,8 +137,22 @@ export async function installAddon(projectPath: string): Promise<AddonInstallRes
   let filesWritten = 0;
   let filesRemoved = 0;
   const preservedFiles: string[] = [];
+  let backup: FileBackup | null = null;
   if (outcome === "installed") {
     const previousManifest = await readAddonManifest(projectPath);
+    // Old and new files do not work together, so an update replaces every file of ours.
+    const isUpdate = previousVersion !== bundledVersion;
+    const time = new Date().toISOString().slice(0, 19).replaceAll(":", "-");
+    backup = new FileBackup(
+      addonDirectory,
+      join(
+        projectPath,
+        ".godot",
+        ADDON_FOLDER_NAME,
+        "replaced-addon-files",
+        `${previousVersion ?? "unknown"} ${time}`,
+      ),
+    );
     for (const [relativeFilePath, fileContent] of Object.entries(bundledAddonFiles)) {
       const targetPath = join(addonDirectory, relativeFilePath);
       await mkdir(dirname(targetPath), { recursive: true });
@@ -142,14 +161,18 @@ export async function installAddon(projectPath: string): Promise<AddonInstallRes
         continue;
       }
       const hashWeWrote = previousManifest?.fileHashes[relativeFilePath];
-      if (existingText !== null && hashWeWrote !== undefined && hashText(existingText) !== hashWeWrote) {
+      const isAsWeWroteIt = existingText !== null && hashText(existingText) === hashWeWrote;
+      if (!isUpdate && existingText !== null && hashWeWrote !== undefined && !isAsWeWroteIt) {
         preservedFiles.push(relativeFilePath);
         continue;
+      }
+      if (existingText !== null && !isAsWeWroteIt) {
+        await backup.copy(relativeFilePath);
       }
       await Bun.write(targetPath, fileContent);
       filesWritten++;
     }
-    const removal = await removeFilesFromOlderVersions(addonDirectory, previousManifest);
+    const removal = await removeFilesFromOlderVersions(addonDirectory, previousManifest, backup);
     filesRemoved = removal.removedCount;
     preservedFiles.push(...removal.preservedFiles);
     await writeAddonManifest(projectPath, bundledVersion);
@@ -170,13 +193,31 @@ export async function installAddon(projectPath: string): Promise<AddonInstallRes
   return {
     outcome,
     addonDirectory,
-    installedVersion: outcome === "installed" ? bundledVersion : (previousVersion ?? "unknown"),
+    installedVersion: (await getInstalledAddonVersion(projectPath)) ?? "unknown",
     previousVersion,
     filesWritten,
     filesRemoved,
     preservedFiles,
+    backupDirectory: backup?.hasFiles ? backup.directory : null,
     pluginWasAlreadyEnabled: !changed,
   };
+}
+
+/** Copies of addon files, made before they are replaced or removed. */
+class FileBackup {
+  hasFiles = false;
+
+  constructor(
+    private readonly addonDirectory: string,
+    readonly directory: string,
+  ) {}
+
+  async copy(relativeFilePath: string): Promise<void> {
+    const targetPath = join(this.directory, relativeFilePath);
+    await mkdir(dirname(targetPath), { recursive: true });
+    await copyFile(join(this.addonDirectory, relativeFilePath), targetPath);
+    this.hasFiles = true;
+  }
 }
 
 /** Folder name of the addon in versions 0.1 to 0.3, before the project was renamed. */
@@ -208,6 +249,7 @@ async function removeAddonFromBeforeTheRename(projectPath: string, projectFileTe
 async function removeFilesFromOlderVersions(
   addonDirectory: string,
   previousManifest: AddonManifest | null,
+  backup: FileBackup | null,
 ): Promise<{ removedCount: number; preservedFiles: string[] }> {
   let removedCount = 0;
   const preservedFiles: string[] = [];
@@ -226,6 +268,9 @@ async function removeFilesFromOlderVersions(
         preservedFiles.push(relativeFilePath);
         continue;
       }
+    }
+    if (ownerFilePath === relativeFilePath) {
+      await backup?.copy(relativeFilePath);
     }
     await rm(filePath, { force: true });
     removedCount++;
@@ -263,7 +308,7 @@ async function listFilesRecursively(directory: string): Promise<string[]> {
 }
 
 function readVersionFromPluginConfig(pluginConfigText: string): string | null {
-  return /^version="([^"]*)"/m.exec(pluginConfigText)?.[1] ?? null;
+  return /^\s*version\s*=\s*"([^"]*)"/m.exec(pluginConfigText)?.[1] ?? null;
 }
 
 /** A sentence for people and AIs that says why the addon in the project was or was not written. */

@@ -16,6 +16,8 @@ import {
   readEditorRegistrations,
 } from "./editor-registry.ts";
 import { findBestGodotExecutable, getWindowedVariant } from "./find-godot-executable.ts";
+import { isKilledWithParentApp, startOutsideJob } from "./leave-job.ts";
+import { isRestarting } from "./restart-marker.ts";
 
 const REGISTRY_POLL_INTERVAL_MILLISECONDS = 500;
 
@@ -27,6 +29,8 @@ export interface LaunchEditorOptions {
   /** The first start of a big project imports every asset and can take minutes. */
   waitSeconds?: number;
   extraArguments?: string[];
+  /** Set by the restart itself; everybody else waits for it (restart-marker.ts). */
+  isRestart?: boolean;
   /** Passed to the Godot process, for example GODOT_WINGMAN_HOME in tests. */
   environment?: Record<string, string>;
 }
@@ -67,6 +71,23 @@ export async function launchEditor(options: LaunchEditorOptions): Promise<Launch
     };
   }
 
+  if (!options.isRestart && (await isRestarting(projectPath))) {
+    // Another AI just updated the addon: opening the project now would open it twice.
+    const restartedEditor = await waitForEditorRegistration(projectPath, options.waitSeconds ?? 120);
+    if (restartedEditor) {
+      return {
+        registration: restartedEditor,
+        alreadyRunning: true,
+        addonInstall: null,
+        godotExecutable: restartedEditor.godotExecutable,
+      };
+    }
+    throw new LaunchEditorError(
+      "Godot is restarting this project for an addon update and is not ready yet.",
+      "Call get_status in a moment. Big projects need longer.",
+    );
+  }
+
   const addonInstall = await installAddon(projectPath);
 
   const foundExecutable = await findBestGodotExecutable(options.godotExecutable);
@@ -85,15 +106,24 @@ export async function launchEditor(options: LaunchEditorOptions): Promise<Launch
   // Godot's console output goes to a log file, so startup problems can be explained.
   const logFilePath = join(getProductHomeDirectory(), "logs", `${basename(projectPath) || "project"}.log`);
   await mkdir(dirname(logFilePath), { recursive: true });
-  const logFileDescriptor = openSync(logFilePath, "w");
-  // Detached and unreferenced: the editor keeps running when this server stops.
-  const editorProcess = spawn(godotExecutable, editorArguments, {
-    detached: true,
-    stdio: ["ignore", logFileDescriptor, logFileDescriptor],
-    env: { ...process.env, ...options.environment },
-  });
-  editorProcess.unref();
-  closeSync(logFileDescriptor);
+  const isStartedOutsideJob =
+    (await isKilledWithParentApp()) &&
+    startOutsideJob(
+      godotExecutable,
+      [...editorArguments, "--log-file", logFilePath],
+      options.environment ?? {},
+    );
+  if (!isStartedOutsideJob) {
+    const logFileDescriptor = openSync(logFilePath, "w");
+    // Detached and unreferenced: the editor keeps running when this server stops.
+    const editorProcess = spawn(godotExecutable, editorArguments, {
+      detached: true,
+      stdio: ["ignore", logFileDescriptor, logFileDescriptor],
+      env: { ...process.env, ...options.environment },
+    });
+    editorProcess.unref();
+    closeSync(logFileDescriptor);
+  }
 
   const registration = await waitForEditorRegistration(projectPath, options.waitSeconds ?? 120);
   if (!registration) {
@@ -107,13 +137,19 @@ export async function launchEditor(options: LaunchEditorOptions): Promise<Launch
   return { registration, alreadyRunning: false, addonInstall, godotExecutable };
 }
 
-async function waitForEditorRegistration(
+/** Waits until an editor of the project reports itself; `exceptProcessId` is one that is closing. */
+export async function waitForEditorRegistration(
   projectPath: string,
   waitSeconds: number,
+  exceptProcessId?: number,
 ): Promise<EditorRegistration | null> {
   const deadline = Date.now() + waitSeconds * 1000;
   while (Date.now() < deadline) {
-    const registration = findRegistrationForProject(await readEditorRegistrations(), projectPath);
+    const registrations = await readEditorRegistrations();
+    const registration = findRegistrationForProject(
+      registrations.filter((candidate) => candidate.processId !== exceptProcessId),
+      projectPath,
+    );
     if (registration) {
       return registration;
     }

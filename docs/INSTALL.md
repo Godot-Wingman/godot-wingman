@@ -236,7 +236,7 @@ At most once a day, Godot Wingman downloads the list of its releases from GitHub
 godot-wingman update
 ```
 
-The download is checked against the release's SHA-256 checksums before it replaces the old file. The new version runs after you restart your AI app; the next `launch_editor` then updates the addon in your project (restart Godot if it is open).
+The download is checked against the release's SHA-256 checksums before it replaces the old file. The new version runs after you restart your AI app; your AI then also updates the addon in your project. If Godot is open with the older addon, the AI hears about it when it connects, and `install_addon` saves your open scenes and scripts, updates the addon and restarts Godot. It does not do that while your game runs or while a new scene was never saved.
 
 ## Several AIs in one editor
 
