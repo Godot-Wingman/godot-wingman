@@ -1,3 +1,5 @@
+<div align="center">
+
 # <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="38" align="top"> Godot Wingman
 
 **Godot Wingman is a free, open-source MCP server and Godot editor addon. It lets an AI app work in the open Godot 4 editor: build scenes, write scripts, run and play the game, read the errors and fix them.**
@@ -12,6 +14,8 @@
 <p align="center"><sub>
   <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 </sub></p>
+
+</div>
 
 ## Facts
 

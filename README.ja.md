@@ -1,3 +1,5 @@
+<div align="center">
+
 # <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="38" align="top"> Godot Wingman
 
 **どの AI アシスタントでも、人が操作するように Godot エディタを使えるようにする、お使いのパソコン上で動く MCP サーバーです。** エディタを見ることができ、シーンを組み立て、インスペクターからプロパティを変更し、スクリプトを書いて確認し、実際のキー入力でゲームを操作し、エラーを読んで修正できます。
@@ -12,6 +14,8 @@
 <p align="center"><sub>
   <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 </sub></p>
+
+</div>
 
 > **非公式のプロジェクトです。** Godot Wingman はコミュニティのプロジェクトです。Godot Foundation や Godot Engine プロジェクトとは関係がありません。「Godot」は Godot Foundation の商標です。
 

@@ -1,3 +1,5 @@
+<div align="center">
+
 # <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="38" align="top"> Godot Wingman
 
 **Un serveur MCP qui fonctionne sur votre ordinateur et permet à n'importe quel assistant IA d'utiliser l'éditeur Godot comme le ferait une personne.** Il peut voir l'éditeur, construire des scènes, modifier des propriétés dans l'inspecteur, écrire et vérifier des scripts, jouer au jeu avec de vraies touches du clavier, lire les erreurs et les corriger.
@@ -12,6 +14,8 @@
 <p align="center"><sub>
   <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 </sub></p>
+
+</div>
 
 > **Non officiel.** Godot Wingman est un projet communautaire. Il n'a aucun lien avec la Godot Foundation ni avec le projet Godot Engine. « Godot » est une marque de la Godot Foundation.
 

@@ -1,3 +1,5 @@
+<div align="center">
+
 # <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="38" align="top"> Godot Wingman
 
 **一个在你电脑上运行的 MCP 服务器，让任何 AI 助手都能像人一样使用 Godot 编辑器。** 它可以查看编辑器、搭建场景、在检查器中修改属性、编写并检查脚本、用真实的按键输入来玩游戏，并读取错误信息后进行修复。
@@ -12,6 +14,8 @@
 <p align="center"><sub>
   <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 </sub></p>
+
+</div>
 
 > **非官方项目。** Godot Wingman 是社区项目。它与 Godot Foundation 或 Godot Engine 项目没有任何关联。“Godot”是 Godot Foundation 的商标。
 
