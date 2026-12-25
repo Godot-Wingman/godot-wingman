@@ -1,34 +1,34 @@
-<p align="center">
-  <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="112">
+# <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="38" align="top"> Godot Wingman
+
+**Herhangi bir yapay zekâ asistanının Godot editörünü bir insan gibi kullanmasını sağlayan, bilgisayarında çalışan bir MCP sunucusu.** Editörü görebilir, sahne kurabilir, inspector'dan özellik değiştirebilir, script yazıp kontrol edebilir, oyunu gerçek tuş girdileriyle oynayabilir, hataları okuyup düzeltebilir.
+
+<p>
+  <a href="https://github.com/Godot-Wingman/godot-wingman/releases"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release-light.svg"><img alt="Latest release" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release.svg"></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests-light.svg"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: light)" srcset="docs/images/badges/godot-light.svg"><img alt="Godot 4.5 and newer" src="docs/images/badges/godot.svg"></picture>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: light)" srcset="docs/images/badges/license-light.svg"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></picture></a>
 </p>
 
-<h1 align="center">Godot Wingman</h1>
+<p align="center"><sub>
+  <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+</sub></p>
 
-<p align="center">
-  <sub>Anonim kullanım sayıları (hangi araçların kaç kez, hatalarla birlikte çalıştığı) yalnızca Godot'ta bir kez evet dersen gönderilir. Projen, dosyaların, prompt'ların ya da IP adresin asla gönderilmez. <a href="docs/TELEMETRY.md">Tam olarak ne gönderiliyor</a></sub>
-</p>
+> **Resmi değildir.** Godot Wingman bir topluluk projesidir. Godot Foundation veya Godot Engine projesiyle bir bağı yoktur. "Godot", Godot Foundation'ın markasıdır.
 
-<p align="center">
-  <img alt="Made for Godot 4.5 and newer" src="docs/images/badges/godot.svg">
-  <img alt="MCP server" src="docs/images/badges/mcp.svg">
-  <img alt="GDScript and C#" src="docs/images/badges/gdscript-csharp.svg">
-  <img alt="Bun runtime" src="docs/images/badges/bun.svg">
-  <img alt="TypeScript, strict" src="docs/images/badges/typescript.svg">
-</p>
+> **Durum: erken geliştirme (0.x).** Kararlı hale gelip gerçek kullanıcılarla test edilmeden 1.0 çıkmayacak.
 
-<p align="center">
-  <img alt="Windows" src="docs/images/badges/windows.svg">
-  <img alt="macOS" src="docs/images/badges/macos.svg">
-  <img alt="Linux" src="docs/images/badges/linux.svg">
-</p>
+## Bilgiler
 
-<p align="center">
-  <a href="https://github.com/Godot-Wingman/godot-wingman/releases"><img alt="Latest release" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release.svg"></a>
-  <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></a>
-  <a href="https://github.com/Godot-Wingman/godot-wingman/stargazers"><img alt="Stars" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/stars.svg"></a>
-  <a href="LICENSE"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></a>
-  <img alt="Telemetry: opt-in" src="docs/images/badges/telemetry.svg">
-</p>
+| | |
+|---|---|
+| Tür | Bilgisayarında çalışan MCP sunucusu (stdio) ve Godot editör addon'u |
+| Çalıştığı yerler | Windows, macOS ve Linux'ta Godot 4.5 ve üstü |
+| Oyun dilleri | GDScript, C#, GDExtension sınıfları (Rust, C++) |
+| Kendiliğinden ayarlanan AI uygulamaları | Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent. VS Code'daki GitHub Copilot proje başına. Stdio sunucusu başlatabilen her MCP istemcisi de çalışır |
+| Araçlar | 20 grupta 130 araç, başlangıçta 5 grup açık: [docs/TOOLS.md](docs/TOOLS.md) |
+| İşe yarar | Sahne ve script yazdırmak, oyunu çalıştırıp denetmek, hataları bulup düzeltmek |
+| İşe yaramaz | Godot 4.4 ve altı, ya da sadece tarayıcıda çalışan AI sohbetleri |
+| Fiyat | Ücretsiz, hesap gerekmez |
 
 <p align="center">
   <a href="https://wingman.albis.dev"><b>Website</b></a> ·
@@ -42,15 +42,9 @@
   <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel in the right dock: a chat with Claude Code and the change it made" width="880">
 </p>
 
-<p align="center"><sub>
-  <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
-</sub></p>
-
-**Herhangi bir yapay zekâ asistanının Godot editörünü bir insan gibi kullanmasını sağlayan, bilgisayarında çalışan bir MCP sunucusu.** Editörü görebilir, sahne kurabilir, inspector'dan özellik değiştirebilir, script yazıp kontrol edebilir, oyunu gerçek tuş girdileriyle oynayabilir, hataları okuyup düzeltebilir.
-
-> **Resmi değildir.** Godot Wingman bir topluluk projesidir. Godot Foundation veya Godot Engine projesiyle bir bağı yoktur. "Godot", Godot Foundation'ın markasıdır.
-
-> **Durum: erken geliştirme (0.x).** Kararlı hale gelip gerçek kullanıcılarla test edilmeden 1.0 çıkmayacak.
+<p align="center">
+  <sub>Anonim kullanım sayıları (hangi araçların kaç kez, hatalarla birlikte çalıştığı) yalnızca Godot'ta bir kez evet dersen gönderilir. Projen, dosyaların, prompt'ların ya da IP adresin asla gönderilmez. <a href="docs/TELEMETRY.md">Tam olarak ne gönderiliyor</a></sub>
+</p>
 
 ## Hızlı kurulum
 
@@ -69,7 +63,6 @@ curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/in
 Komut en yeni sürümü indirir, kontrol eder ve bilgisayarında bulduğu AI uygulamalarına ekler. Sonra AI uygulamanı yeniden başlat ve örneğin şunu yaz: *"C:/games/my-game içindeki Godot projemi aç ve ana sahneyi göster."*
 
 Ayrıntılar için [İngilizce README](README.md) ve [kurulum rehberi](docs/INSTALL.md).
-
 
 <p align="center">
   <img src="docs/images/gameplay.gif" alt="A game played through Godot Wingman: the player crosses a town square, talks to a merchant and fells trees in a forest" width="640">

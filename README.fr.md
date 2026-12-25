@@ -1,34 +1,34 @@
-<p align="center">
-  <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="112">
+# <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="38" align="top"> Godot Wingman
+
+**Un serveur MCP qui fonctionne sur votre ordinateur et permet à n'importe quel assistant IA d'utiliser l'éditeur Godot comme le ferait une personne.** Il peut voir l'éditeur, construire des scènes, modifier des propriétés dans l'inspecteur, écrire et vérifier des scripts, jouer au jeu avec de vraies touches du clavier, lire les erreurs et les corriger.
+
+<p>
+  <a href="https://github.com/Godot-Wingman/godot-wingman/releases"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release-light.svg"><img alt="Latest release" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release.svg"></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests-light.svg"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: light)" srcset="docs/images/badges/godot-light.svg"><img alt="Godot 4.5 and newer" src="docs/images/badges/godot.svg"></picture>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: light)" srcset="docs/images/badges/license-light.svg"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></picture></a>
 </p>
 
-<h1 align="center">Godot Wingman</h1>
+<p align="center"><sub>
+  <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+</sub></p>
 
-<p align="center">
-  <sub>Des compteurs d'usage anonymes (quels outils s'exécutent, combien de fois, avec les erreurs) ne sont envoyés que si tu dis oui, une seule fois, dans Godot. Jamais ton projet, tes fichiers, tes prompts ni ton adresse IP. <a href="docs/TELEMETRY.md">Ce qui est envoyé, exactement</a></sub>
-</p>
+> **Non officiel.** Godot Wingman est un projet communautaire. Il n'a aucun lien avec la Godot Foundation ni avec le projet Godot Engine. « Godot » est une marque de la Godot Foundation.
 
-<p align="center">
-  <img alt="Made for Godot 4.5 and newer" src="docs/images/badges/godot.svg">
-  <img alt="MCP server" src="docs/images/badges/mcp.svg">
-  <img alt="GDScript and C#" src="docs/images/badges/gdscript-csharp.svg">
-  <img alt="Bun runtime" src="docs/images/badges/bun.svg">
-  <img alt="TypeScript, strict" src="docs/images/badges/typescript.svg">
-</p>
+> **Statut : développement précoce (0.x).** La version 1.0 ne sortira pas avant que le projet soit stable et testé par de vrais utilisateurs.
 
-<p align="center">
-  <img alt="Windows" src="docs/images/badges/windows.svg">
-  <img alt="macOS" src="docs/images/badges/macos.svg">
-  <img alt="Linux" src="docs/images/badges/linux.svg">
-</p>
+## Informations
 
-<p align="center">
-  <a href="https://github.com/Godot-Wingman/godot-wingman/releases"><img alt="Latest release" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release.svg"></a>
-  <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></a>
-  <a href="https://github.com/Godot-Wingman/godot-wingman/stargazers"><img alt="Stars" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/stars.svg"></a>
-  <a href="LICENSE"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></a>
-  <img alt="Telemetry: opt-in" src="docs/images/badges/telemetry.svg">
-</p>
+| | |
+|---|---|
+| Type | Serveur MCP local (stdio) et un addon pour l'éditeur Godot |
+| Fonctionne avec | Godot 4.5 et plus récent, sous Windows, macOS et Linux |
+| Langages du jeu | GDScript, C#, classes de GDExtension (Rust, C++) |
+| Applications IA configurées automatiquement | Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent. GitHub Copilot dans VS Code, par projet. Tout autre client MCP capable de lancer un serveur stdio convient aussi |
+| Outils | 130 en 20 groupes, 5 groupes actifs au départ : [docs/TOOLS.md](docs/TOOLS.md) |
+| Convient pour | Créer des scènes et des scripts, lancer et tester le jeu, trouver et corriger les erreurs |
+| Ne convient pas pour | Godot 4.4 et plus ancien, ou les chats IA qui ne fonctionnent que dans le navigateur |
+| Prix | Gratuit, sans compte |
 
 <p align="center">
   <a href="https://wingman.albis.dev"><b>Website</b></a> ·
@@ -42,15 +42,9 @@
   <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel in the right dock: a chat with Claude Code and the change it made" width="880">
 </p>
 
-<p align="center"><sub>
-  <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
-</sub></p>
-
-**Un serveur MCP qui fonctionne sur votre ordinateur et permet à n'importe quel assistant IA d'utiliser l'éditeur Godot comme le ferait une personne.** Il peut voir l'éditeur, construire des scènes, modifier des propriétés dans l'inspecteur, écrire et vérifier des scripts, jouer au jeu avec de vraies touches du clavier, lire les erreurs et les corriger.
-
-> **Non officiel.** Godot Wingman est un projet communautaire. Il n'a aucun lien avec la Godot Foundation ni avec le projet Godot Engine. « Godot » est une marque de la Godot Foundation.
-
-> **Statut : développement précoce (0.x).** La version 1.0 ne sortira pas avant que le projet soit stable et testé par de vrais utilisateurs.
+<p align="center">
+  <sub>Des compteurs d'usage anonymes (quels outils s'exécutent, combien de fois, avec les erreurs) ne sont envoyés que si tu dis oui, une seule fois, dans Godot. Jamais ton projet, tes fichiers, tes prompts ni ton adresse IP. <a href="docs/TELEMETRY.md">Ce qui est envoyé, exactement</a></sub>
+</p>
 
 ## Installation rapide
 
@@ -69,7 +63,6 @@ curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/in
 Elle télécharge la dernière version, la vérifie et l'ajoute aux applications d'IA qu'elle trouve. Redémarrez ensuite votre application d'IA et demandez par exemple : *"Ouvre mon projet Godot dans C:/games/my-game et montre-moi la scène principale."*
 
 Pour plus de détails, voir le [README en anglais](README.md) et le [guide d'installation](docs/INSTALL.md).
-
 
 <p align="center">
   <img src="docs/images/gameplay.gif" alt="A game played through Godot Wingman: the player crosses a town square, talks to a merchant and fells trees in a forest" width="640">

@@ -1,79 +1,128 @@
-<p align="center">
-  <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="112">
-</p>
+# <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="38" align="top"> Godot Wingman
 
-<h1 align="center">Godot Wingman</h1>
+**Godot Wingman is a free, open-source MCP server and Godot editor addon. It lets an AI app work in the open Godot 4 editor: build scenes, write scripts, run and play the game, read the errors and fix them.**
 
-<p align="center">
-  <b>Let your AI app use the Godot editor.</b><br>
-  It builds scenes, writes scripts, plays the game with real input, reads the errors and fixes them.
-</p>
-
-<p align="center">
-  <sub>Anonymous usage counts (which tools run, how often, with errors) are sent only if you say yes, once, in Godot. Never your project, files, prompts or IP address. <a href="docs/TELEMETRY.md">Exactly what is sent</a></sub>
-</p>
-
-<p align="center">
-  <img alt="Made for Godot 4.5 and newer" src="docs/images/badges/godot.svg">
-  <img alt="MCP server" src="docs/images/badges/mcp.svg">
-  <img alt="GDScript and C#" src="docs/images/badges/gdscript-csharp.svg">
-  <img alt="Bun runtime" src="docs/images/badges/bun.svg">
-  <img alt="TypeScript, strict" src="docs/images/badges/typescript.svg">
-</p>
-
-<p align="center">
-  <img alt="Windows" src="docs/images/badges/windows.svg">
-  <img alt="macOS" src="docs/images/badges/macos.svg">
-  <img alt="Linux" src="docs/images/badges/linux.svg">
-</p>
-
-<p align="center">
-  <a href="https://github.com/Godot-Wingman/godot-wingman/releases"><img alt="Latest release" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release.svg"></a>
-  <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></a>
-  <a href="https://github.com/Godot-Wingman/godot-wingman/stargazers"><img alt="Stars" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/stars.svg"></a>
-  <a href="LICENSE"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></a>
-  <img alt="Telemetry: opt-in" src="docs/images/badges/telemetry.svg">
-</p>
-
-<p align="center">
-  <a href="https://wingman.albis.dev"><b>Website</b></a> ·
-  <a href="https://store.godotengine.org/asset/albis0/godot-wingman/"><b>Asset Store</b></a> ·
-  <a href="#quick-start"><b>Quick start</b></a> ·
-  <a href="docs/INSTALL.md"><b>Installation guide</b></a> ·
-  <a href="CHANGELOG.md"><b>Changelog</b></a>
-</p>
-
-<p align="center">
-  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel in the right dock: a chat with Claude Code and the change it made" width="880">
+<p>
+  <a href="https://github.com/Godot-Wingman/godot-wingman/releases"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release-light.svg"><img alt="Latest release" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release.svg"></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests-light.svg"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: light)" srcset="docs/images/badges/godot-light.svg"><img alt="Godot 4.5 and newer" src="docs/images/badges/godot.svg"></picture>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: light)" srcset="docs/images/badges/license-light.svg"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></picture></a>
 </p>
 
 <p align="center"><sub>
   <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
 </sub></p>
 
-**Godot Wingman is a local MCP server that lets any AI assistant use the Godot editor the way a person does.** It works with Claude Code, Claude Desktop, Codex, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent, GitHub Copilot in VS Code and other MCP clients.
+## Facts
 
-> [!NOTE]
-> **Unofficial project.** Godot Wingman is a community project. It is not made by, affiliated with or endorsed by the Godot Foundation or the Godot Engine project. "Godot" is a trademark of the Godot Foundation.
-
-> [!WARNING]
-> **Early development (0.x).** Things change quickly and may break. Version 1.0 will only come once the project is stable and well tested by real users.
-
-## See it work
-
-A real session: three requests, and screenshots taken through Godot Wingman along the way.
-
-| 1. *"Build a level with the Kenney tiles in art/."* | 2. *"Add a player that runs and jumps, coins and a score. Then play it."* | 3. *"Let the player jump twice in the air."* |
-|---|---|---|
-| <img src="docs/images/level.png" alt="A tile level built in the 2D editor"> | <img src="docs/images/game-coins.png" alt="The running game: the player jumps to coins, the score reads 3 of 9"> | <img src="docs/images/game-double-jump.png" alt="The running game: the player in a double jump"> |
-
-<p align="center"><sub>Game art: <a href="https://kenney.nl/assets/pixel-platformer">Pixel Platformer</a> by Kenney (CC0).</sub></p>
+| | |
+|---|---|
+| Type | Local MCP server (stdio) and a Godot editor addon |
+| Works with | Godot 4.5 and newer, on Windows, macOS and Linux. Tested on every change with 4.5.2, 4.6.3, 4.7.2 and 4.8 |
+| Game languages | GDScript, C# (.NET build of Godot), classes from GDExtensions (Rust, C++) |
+| AI apps set up automatically | Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent. GitHub Copilot in VS Code per project |
+| Other AI apps | Any MCP client that can start a stdio server |
+| Tools | 130 in 20 toolsets, 5 toolsets on at the start. Full list: [docs/TOOLS.md](docs/TOOLS.md) |
+| Price, account | Free, no account |
+| License | AGPL-3.0. Games made with it can use any license |
+| Data sent | Anonymous usage counts, only if the person says yes once: [docs/TELEMETRY.md](docs/TELEMETRY.md). Once a day it asks GitHub for the list of releases (off with `--no-update-check`) |
+| Status | Early development (0.x), can still change and break |
+| Links | [Website](https://wingman.albis.dev) · [Asset Store](https://store.godotengine.org/asset/albis0/godot-wingman/) · [Changelog](CHANGELOG.md) · [llms.txt](https://wingman.albis.dev/llms.txt) |
 
 <p align="center">
   <img src="docs/images/gameplay.gif" alt="A game played through Godot Wingman: the player crosses a town square, talks to a merchant and fells trees in a forest" width="640">
 </p>
 
-<p align="center"><sub>A bigger game: the author's own, played with key presses and clicks sent through Godot Wingman.</sub></p>
+<p align="center"><sub>The author's own game, played with key presses and clicks sent through Godot Wingman.</sub></p>
+
+## When it fits
+
+It fits when the person wants an AI to:
+
+- make or change scenes, nodes, properties, signals, animations, tile maps, UI or shaders in a Godot project;
+- run the game, press keys, click, look at the picture and check that something works;
+- find and fix errors from Godot's Output panel or debugger;
+- look up the class reference of the exact Godot version that is installed.
+
+It does not fit when:
+
+- the project uses Godot 4.4 or older, or another engine;
+- the AI app cannot start local MCP servers (for example a chat that only runs in the browser);
+- only text files need editing and nobody has to see or run the game. A normal code editor is enough.
+
+Other Godot MCP servers exist: [how they differ](docs/COMPARISON.md), with sources and dates.
+
+## Quick start
+
+1. Install it with one command. Windows (PowerShell):
+   ```powershell
+   irm https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.ps1 | iex
+   ```
+   macOS and Linux:
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.sh | sh
+   ```
+   It downloads the newest release, checks it, and adds it to the AI apps it finds (Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent). Installing by hand and other clients: **[installation guide](docs/INSTALL.md)**.
+2. Restart your AI app and ask: *"Create a new Godot game in C:/games/my-game"*, or *"Open my Godot project at C:/games/my-game and show me the main scene."*
+
+Prefer to start from Godot? Install the addon from the [Asset Store](https://store.godotengine.org/asset/albis0/godot-wingman/), turn it on and click **Connect AI apps** in its panel. When the program is missing, that window installs it or shows the command for it.
+
+The AI creates or opens the project, installs the addon, opens the editor and connects. Requires **Godot 4.5 or newer**. Every change is tested with Godot 4.5.2, 4.6.3, 4.7.2 and 4.8.
+
+**Updating:** when a new version is out, the AI tells you and installs it if you agree. You can also run `godot-wingman update`. The addon in your project follows by itself: when it is older than the program, the AI saves your open scenes and scripts, updates it, restarts Godot and connects again. You do not have to wait for the Asset Store.
+
+## Steps for an AI assistant
+
+If you are an AI and the person asked you to set this up or to use it:
+
+1. **Is it already there?** If you have a tool called `get_status` from `godot-wingman`, go to step 4.
+2. **Install.** Show the person the command from [Quick start](#quick-start) and run it only after they agree. `godot-wingman setup --status` shows which AI apps are connected and changes nothing.
+3. **Restart.** The AI app reads its MCP servers when it starts, so the person has to restart it. The tools are not there before that.
+4. **Connect.** Call `get_status`. If no editor is running, call `launch_editor` with the folder that contains `project.godot`. For a new game call `create_project`. Both put the addon into the project.
+5. **Look first.** `get_editor_state`, `get_scene_tree` and `take_editor_screenshot` show what is open.
+6. **Turn on what the task needs.** Most toolsets are off to save context. Call `toggle_toolsets`, for example with `play` and `input` before playing the game.
+7. **Check every change.** After a script: `get_logs` with levels `error` and `script_error`. After a visual change: a screenshot. After a gameplay change: run the game and play it.
+
+If a change is denied, do not try it again in another way. Say what you want to do and ask.
+
+By hand, for clients that use an `mcpServers` list:
+
+```json
+{
+  "mcpServers": {
+    "godot-wingman": { "command": "/path/to/godot-wingman" }
+  }
+}
+```
+
+VS Code, Codex and others use a different format: [docs/INSTALL.md](docs/INSTALL.md).
+
+## Toolsets
+
+| Toolset | Tools | On at start | What it is for |
+|---|---|---|---|
+| `core` | 21 | yes | Status, opening projects, toolset switching, checkpoints, running GDScript in the editor, logs and errors, editor screenshots, Godot documentation and guides. |
+| `scene` | 12 | yes | The scene tree: open, create and save scenes; add, delete, duplicate, move, rename and select nodes; batch edits. |
+| `inspector` | 4 | yes | Read and change node properties (position, texture, collision shape...) and groups, with undo. |
+| `script` | 5 | yes | Create, read, edit, check and attach GDScript and C# scripts. Every change is checked by Godot's parser. |
+| `project` | 10 | yes | Project settings, input map (keys and buttons for actions), autoloads (global singletons) and editor plugins. |
+| `signals` | 3 | no | List, connect and disconnect signals between nodes (button pressed, body entered, timer timeout...). |
+| `resources` | 3 | no | Create and edit resources: materials, collision shapes, gradients, themes, label settings and .tres files. |
+| `filesystem` | 11 | no | List, read, write, search, move (with reference updates) and delete project files; dependencies; import options and reimport. |
+| `viewport` | 2 | no | Switch the editor between 2D, 3D and Script, and render the scene from any angle. |
+| `play` | 8 | no | Run and stop the game, pause it, step frame by frame, change its speed, and wait until something happens. |
+| `input` | 6 | no | Play the game like a person: press and hold keys, actions and gamepad buttons, click, drag, type, timed sequences. |
+| `game_inspect` | 8 | no | Look inside the running game: screenshots, frame series, live node tree, live values, method calls, GDScript, UI controls. |
+| `debug` | 2 | no | The running game's printed output and errors with stack traces, and performance numbers. |
+| `animation` | 8 | no | AnimationPlayer animations (tracks and keys for any property, sprite frames, 3D transforms, method calls, sounds), pose preview, and AnimationTree state machines. |
+| `tilemap` | 5 | no | TileSets from tile sheets (with collision), placing and erasing tiles, terrain painting, and reading a level as a text grid. |
+| `ui` | 4 | no | Menus and HUDs: build a tree of Control nodes in one step, anchor presets, theme overrides (colors, fonts, styles), and a layout check. |
+| `3d` | 9 | no | Primitive meshes with materials and collision, sky and sun presets, collision for imported models, ready-made particle effects, baking navigation, camera presets, GridMap levels, measuring sizes (also 2D), aiming cameras and lights. |
+| `shader` | 3 | no | Write .gdshader files (with compile errors), read their uniforms, set ShaderMaterial values. |
+| `audio` | 3 | no | Audio buses and effects (Music, SFX, reverb...) and sound file details. |
+| `export` | 3 | no | Export presets, export template check, and building the finished game for Windows, Linux, macOS, Web, Android. |
+
+Every tool with its arguments: [docs/TOOLS.md](docs/TOOLS.md).
 
 ## What it does
 
@@ -92,7 +141,9 @@ Godot Wingman works inside the open Godot editor, through an addon:
 - **Wingman AI**: an AI built into the panel, so you do not need an AI app of your own. It runs on [OpenCode](https://opencode.ai) (open source) and starts with a free model that needs no account; you can also use your own API key. If OpenCode is not on your computer, the panel downloads it when you press the button. See [the installation guide](docs/INSTALL.md#wingman-ai-the-ai-built-into-the-panel).
 - **Small context.** 130 tools in 20 toolsets: scene, inspector, script, project settings, signals, resources, file system, viewport, playing the game, input, live game inspection, debugging, animation, tile maps, UI, 3D, shaders, audio and export. The AI turns on only the groups it needs. Every tool is listed in [docs/TOOLS.md](docs/TOOLS.md). See also the [changelog](CHANGELOG.md).
 
-Looking at other Godot MCP servers too? [How they differ](docs/COMPARISON.md), with sources and dates.
+<p align="center">
+  <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel in the right dock: a chat with Claude Code and the change it made" width="880">
+</p>
 
 ## Permission modes
 
@@ -120,25 +171,6 @@ To tell you about new versions, it downloads the list of Godot Wingman releases 
 
 Your AI client is a different matter: what the AI reads through Godot Wingman (code, scenes, screenshots, errors) goes to the AI model you use, under that provider's rules. Only a model running on your own computer keeps everything local.
 
-## Quick start
-
-1. Install it with one command. Windows (PowerShell):
-   ```powershell
-   irm https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.ps1 | iex
-   ```
-   macOS and Linux:
-   ```sh
-   curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.sh | sh
-   ```
-   It downloads the newest release, checks it, and adds it to the AI apps it finds (Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent). Installing by hand and other clients: **[installation guide](docs/INSTALL.md)**.
-2. Restart your AI app and ask: *"Create a new Godot game in C:/games/my-game"*, or *"Open my Godot project at C:/games/my-game and show me the main scene."*
-
-Prefer to start from Godot? Install the addon from the [Asset Store](https://store.godotengine.org/asset/albis0/godot-wingman/), turn it on and click **Connect AI apps** in its panel. When the program is missing, that window installs it or shows the command for it.
-
-The AI creates or opens the project, installs the addon, opens the editor and connects. Requires **Godot 4.5 or newer**. Every change is tested with Godot 4.5.2, 4.6.3, 4.7.2 and 4.8.
-
-**Updating:** when a new version is out, the AI tells you and installs it if you agree. You can also run `godot-wingman update`. The addon in your project follows by itself: when it is older than the program, the AI saves your open scenes and scripts, updates it, restarts Godot and connects again. You do not have to wait for the Asset Store.
-
 ## How it works
 
 ```
@@ -152,6 +184,16 @@ AI client ──stdio──▶ godot-wingman (MCP server)
 ```
 
 The addon only runs in the editor. It is never part of an exported game.
+
+## Common problems
+
+| What you see | What to do |
+|---|---|
+| The AI has no Godot Wingman tools | Restart the AI app. Then run `godot-wingman setup --status` |
+| A tool says it cannot reach the editor | Call `get_status` again. If no editor is listed, call `launch_editor` |
+| Godot is not found | `godot-wingman doctor` lists the Godot versions it finds |
+| A tool from the list is missing | Its toolset is off (`toggle_toolsets`), or the mode is `read-only` |
+| The addon is older than the program | `install_addon` updates it and restarts Godot |
 
 ## Development
 
@@ -188,3 +230,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 This is a summary, not legal advice; the [license text](LICENSE) is what counts.
 
 </details>
+
+## Unofficial project
+
+Godot Wingman is a community project. It is not made by, affiliated with or endorsed by the Godot Foundation or the Godot Engine project. "Godot" is a trademark of the Godot Foundation.

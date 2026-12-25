@@ -1,34 +1,34 @@
-<p align="center">
-  <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="112">
+# <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="38" align="top"> Godot Wingman
+
+**一个在你电脑上运行的 MCP 服务器，让任何 AI 助手都能像人一样使用 Godot 编辑器。** 它可以查看编辑器、搭建场景、在检查器中修改属性、编写并检查脚本、用真实的按键输入来玩游戏，并读取错误信息后进行修复。
+
+<p>
+  <a href="https://github.com/Godot-Wingman/godot-wingman/releases"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release-light.svg"><img alt="Latest release" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release.svg"></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests-light.svg"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: light)" srcset="docs/images/badges/godot-light.svg"><img alt="Godot 4.5 and newer" src="docs/images/badges/godot.svg"></picture>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: light)" srcset="docs/images/badges/license-light.svg"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></picture></a>
 </p>
 
-<h1 align="center">Godot Wingman</h1>
+<p align="center"><sub>
+  <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+</sub></p>
 
-<p align="center">
-  <sub>匿名使用次数（哪些工具运行了、运行了多少次、是否出错）仅在你在 Godot 中一次性选择“是”后才会发送。绝不发送你的项目、文件、提示词或 IP 地址。 <a href="docs/TELEMETRY.md">具体发送哪些内容</a></sub>
-</p>
+> **非官方项目。** Godot Wingman 是社区项目。它与 Godot Foundation 或 Godot Engine 项目没有任何关联。“Godot”是 Godot Foundation 的商标。
 
-<p align="center">
-  <img alt="Made for Godot 4.5 and newer" src="docs/images/badges/godot.svg">
-  <img alt="MCP server" src="docs/images/badges/mcp.svg">
-  <img alt="GDScript and C#" src="docs/images/badges/gdscript-csharp.svg">
-  <img alt="Bun runtime" src="docs/images/badges/bun.svg">
-  <img alt="TypeScript, strict" src="docs/images/badges/typescript.svg">
-</p>
+> **状态：早期开发（0.x）。** 在项目稳定并经过真实用户测试之前，不会发布 1.0 版本。
 
-<p align="center">
-  <img alt="Windows" src="docs/images/badges/windows.svg">
-  <img alt="macOS" src="docs/images/badges/macos.svg">
-  <img alt="Linux" src="docs/images/badges/linux.svg">
-</p>
+## 基本信息
 
-<p align="center">
-  <a href="https://github.com/Godot-Wingman/godot-wingman/releases"><img alt="Latest release" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release.svg"></a>
-  <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></a>
-  <a href="https://github.com/Godot-Wingman/godot-wingman/stargazers"><img alt="Stars" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/stars.svg"></a>
-  <a href="LICENSE"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></a>
-  <img alt="Telemetry: opt-in" src="docs/images/badges/telemetry.svg">
-</p>
+| | |
+|---|---|
+| 类型 | 本地 MCP 服务器（stdio）和 Godot 编辑器插件 |
+| 适用环境 | Windows、macOS 和 Linux 上的 Godot 4.5 及更新版本 |
+| 游戏语言 | GDScript、C#、GDExtension 中的类（Rust、C++） |
+| 自动配置的 AI 应用 | Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent。VS Code 中的 GitHub Copilot 需按项目配置。其他能启动 stdio 服务器的 MCP 客户端也可以使用 |
+| 工具 | 20 组共 130 个工具，初始启用 5 组：[docs/TOOLS.md](docs/TOOLS.md) |
+| 适合 | 创建场景和脚本、运行并测试游戏、查找并修复错误 |
+| 不适合 | Godot 4.4 及更早版本，或只能在浏览器中运行的 AI 聊天 |
+| 价格 | 免费，无需账号 |
 
 <p align="center">
   <a href="https://wingman.albis.dev"><b>Website</b></a> ·
@@ -42,15 +42,9 @@
   <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel in the right dock: a chat with Claude Code and the change it made" width="880">
 </p>
 
-<p align="center"><sub>
-  <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
-</sub></p>
-
-**一个在你电脑上运行的 MCP 服务器，让任何 AI 助手都能像人一样使用 Godot 编辑器。** 它可以查看编辑器、搭建场景、在检查器中修改属性、编写并检查脚本、用真实的按键输入来玩游戏，并读取错误信息后进行修复。
-
-> **非官方项目。** Godot Wingman 是社区项目。它与 Godot Foundation 或 Godot Engine 项目没有任何关联。“Godot”是 Godot Foundation 的商标。
-
-> **状态：早期开发（0.x）。** 在项目稳定并经过真实用户测试之前，不会发布 1.0 版本。
+<p align="center">
+  <sub>匿名使用次数（哪些工具运行了、运行了多少次、是否出错）仅在你在 Godot 中一次性选择“是”后才会发送。绝不发送你的项目、文件、提示词或 IP 地址。 <a href="docs/TELEMETRY.md">具体发送哪些内容</a></sub>
+</p>
 
 ## 快速安装
 
@@ -69,7 +63,6 @@ curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/in
 它会下载最新版本，进行校验，并添加到找到的 AI 应用中。然后重启你的 AI 应用，例如这样说：*"打开 C:/games/my-game 里的 Godot 项目，给我看主场景。"*
 
 更多详情请参阅 [英文 README](README.md) 和 [安装指南](docs/INSTALL.md)。
-
 
 <p align="center">
   <img src="docs/images/gameplay.gif" alt="A game played through Godot Wingman: the player crosses a town square, talks to a merchant and fells trees in a forest" width="640">

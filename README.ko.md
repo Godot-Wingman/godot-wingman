@@ -1,34 +1,34 @@
-<p align="center">
-  <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="112">
+# <img src="docs/images/logo.png" alt="Godot Wingman logo: a W with two wings" width="38" align="top"> Godot Wingman
+
+**어떤 AI 어시스턴트든 사람처럼 Godot 편집기를 사용할 수 있게 해 주는, 내 컴퓨터에서 실행되는 MCP 서버입니다.** 편집기를 볼 수 있고, 씬을 만들고, 인스펙터에서 속성을 바꾸고, 스크립트를 작성해서 확인할 수 있습니다. 게임을 실제 입력으로 플레이하고, 오류를 읽고 고칠 수도 있습니다.
+
+<p>
+  <a href="https://github.com/Godot-Wingman/godot-wingman/releases"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release-light.svg"><img alt="Latest release" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release.svg"></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests-light.svg"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: light)" srcset="docs/images/badges/godot-light.svg"><img alt="Godot 4.5 and newer" src="docs/images/badges/godot.svg"></picture>&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: light)" srcset="docs/images/badges/license-light.svg"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></picture></a>
 </p>
 
-<h1 align="center">Godot Wingman</h1>
+<p align="center"><sub>
+  <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
+</sub></p>
 
-<p align="center">
-  <sub>익명 사용 횟수(어떤 도구가 몇 번, 오류와 함께 실행되었는지)는 Godot에서 한 번 동의한 경우에만 전송됩니다. 프로젝트, 파일, 프롬프트, IP 주소는 절대 전송하지 않습니다. <a href="docs/TELEMETRY.md">전송되는 내용 자세히</a></sub>
-</p>
+> **공식 프로젝트가 아닙니다.** Godot Wingman은 커뮤니티 프로젝트입니다. Godot Foundation 또는 Godot Engine 프로젝트와 관련이 없습니다. "Godot"은 Godot Foundation의 상표입니다.
 
-<p align="center">
-  <img alt="Made for Godot 4.5 and newer" src="docs/images/badges/godot.svg">
-  <img alt="MCP server" src="docs/images/badges/mcp.svg">
-  <img alt="GDScript and C#" src="docs/images/badges/gdscript-csharp.svg">
-  <img alt="Bun runtime" src="docs/images/badges/bun.svg">
-  <img alt="TypeScript, strict" src="docs/images/badges/typescript.svg">
-</p>
+> **상태: 초기 개발 단계 (0.x).** 안정적으로 만들어지고 실제 사용자들이 충분히 테스트하기 전에는 1.0 버전이 나오지 않습니다.
 
-<p align="center">
-  <img alt="Windows" src="docs/images/badges/windows.svg">
-  <img alt="macOS" src="docs/images/badges/macos.svg">
-  <img alt="Linux" src="docs/images/badges/linux.svg">
-</p>
+## 기본 정보
 
-<p align="center">
-  <a href="https://github.com/Godot-Wingman/godot-wingman/releases"><img alt="Latest release" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/release.svg"></a>
-  <a href="https://github.com/Godot-Wingman/godot-wingman/actions/workflows/ci.yml"><img alt="Tests" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/tests.svg"></a>
-  <a href="https://github.com/Godot-Wingman/godot-wingman/stargazers"><img alt="Stars" src="https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/badges/stars.svg"></a>
-  <a href="LICENSE"><img alt="License: AGPL-3.0" src="docs/images/badges/license.svg"></a>
-  <img alt="Telemetry: opt-in" src="docs/images/badges/telemetry.svg">
-</p>
+| | |
+|---|---|
+| 종류 | 로컬 MCP 서버(stdio)와 Godot 편집기 애드온 |
+| 지원 환경 | Windows, macOS, Linux의 Godot 4.5 이상 |
+| 게임 언어 | GDScript, C#, GDExtension 클래스(Rust, C++) |
+| 자동으로 설정되는 AI 앱 | Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent. VS Code의 GitHub Copilot은 프로젝트마다 설정합니다. stdio 서버를 실행할 수 있는 다른 MCP 클라이언트도 사용할 수 있습니다 |
+| 도구 | 20개 그룹에 130개, 처음에는 5개 그룹이 켜져 있음: [docs/TOOLS.md](docs/TOOLS.md) |
+| 적합한 작업 | 씬과 스크립트 만들기, 게임 실행과 테스트, 오류 찾기와 수정 |
+| 적합하지 않은 경우 | Godot 4.4 이하, 또는 브라우저에서만 실행되는 AI 채팅 |
+| 가격 | 무료, 계정 불필요 |
 
 <p align="center">
   <a href="https://wingman.albis.dev"><b>Website</b></a> ·
@@ -42,15 +42,9 @@
   <img src="docs/images/editor.png" alt="The Godot editor with the Godot Wingman panel in the right dock: a chat with Claude Code and the change it made" width="880">
 </p>
 
-<p align="center"><sub>
-  <a href="README.md">English</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a>
-</sub></p>
-
-**어떤 AI 어시스턴트든 사람처럼 Godot 편집기를 사용할 수 있게 해 주는, 내 컴퓨터에서 실행되는 MCP 서버입니다.** 편집기를 볼 수 있고, 씬을 만들고, 인스펙터에서 속성을 바꾸고, 스크립트를 작성해서 확인할 수 있습니다. 게임을 실제 입력으로 플레이하고, 오류를 읽고 고칠 수도 있습니다.
-
-> **공식 프로젝트가 아닙니다.** Godot Wingman은 커뮤니티 프로젝트입니다. Godot Foundation 또는 Godot Engine 프로젝트와 관련이 없습니다. "Godot"은 Godot Foundation의 상표입니다.
-
-> **상태: 초기 개발 단계 (0.x).** 안정적으로 만들어지고 실제 사용자들이 충분히 테스트하기 전에는 1.0 버전이 나오지 않습니다.
+<p align="center">
+  <sub>익명 사용 횟수(어떤 도구가 몇 번, 오류와 함께 실행되었는지)는 Godot에서 한 번 동의한 경우에만 전송됩니다. 프로젝트, 파일, 프롬프트, IP 주소는 절대 전송하지 않습니다. <a href="docs/TELEMETRY.md">전송되는 내용 자세히</a></sub>
+</p>
 
 ## 빠른 설치
 
@@ -69,7 +63,6 @@ curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/in
 최신 버전을 내려받아 확인하고, 찾은 AI 앱에 추가합니다. 그다음 AI 앱을 다시 시작하고 예를 들어 이렇게 요청하세요: *"C:/games/my-game에 있는 Godot 프로젝트를 열고 메인 씬을 보여 줘."*
 
 자세한 내용은 [영어 README](README.md)와 [설치 가이드](docs/INSTALL.md)를 참고하세요.
-
 
 <p align="center">
   <img src="docs/images/gameplay.gif" alt="A game played through Godot Wingman: the player crosses a town square, talks to a merchant and fells trees in a forest" width="640">
