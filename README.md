@@ -37,6 +37,7 @@
 
 <p align="center">
   <a href="https://wingman.albis.dev"><b>Website</b></a> ·
+  <a href="https://store.godotengine.org/asset/albis0/godot-wingman/"><b>Asset Store</b></a> ·
   <a href="#quick-start"><b>Quick start</b></a> ·
   <a href="docs/INSTALL.md"><b>Installation guide</b></a> ·
   <a href="CHANGELOG.md"><b>Changelog</b></a>
@@ -88,7 +89,7 @@ Godot Wingman works inside the open Godot editor, through an addon:
 - **See what the AI changed.** Every change is one line in the panel's chat. Click it to see the old and the new code, or the nodes of a scene, and to go back to before it. The Checkpoints tab lists the changes of the last 30 days by date.
 - **You and the AI stay in step.** When you press Ctrl+Z, change something by hand or go back in the panel, the AI is told with its next step, so it does not keep working on a state that is gone.
 - **Several AIs, one editor.** AIs working in the same editor (for example Claude Code and Cursor) can tell each other what they are about to change. On the panel's My apps tab you talk to one AI or to all of them, attach files, nodes and screenshots, and read their answers with formatting. An AI you ask to listen to you there gets your messages right away.
-- **Wingman AI**, from 0.5.0: an AI built into the panel, so you do not need an AI app of your own. It runs on [OpenCode](https://opencode.ai) (open source) and starts with a free model that needs no account; you can also use your own API key. If OpenCode is not on your computer, the panel downloads it when you press the button. See [the installation guide](docs/INSTALL.md#wingman-ai-the-ai-built-into-the-panel).
+- **Wingman AI**: an AI built into the panel, so you do not need an AI app of your own. It runs on [OpenCode](https://opencode.ai) (open source) and starts with a free model that needs no account; you can also use your own API key. If OpenCode is not on your computer, the panel downloads it when you press the button. See [the installation guide](docs/INSTALL.md#wingman-ai-the-ai-built-into-the-panel).
 - **Small context.** 130 tools in 20 toolsets: scene, inspector, script, project settings, signals, resources, file system, viewport, playing the game, input, live game inspection, debugging, animation, tile maps, UI, 3D, shaders, audio and export. The AI turns on only the groups it needs. Every tool is listed in [docs/TOOLS.md](docs/TOOLS.md). See also the [changelog](CHANGELOG.md).
 
 Looking at other Godot MCP servers too? [How they differ](docs/COMPARISON.md), with sources and dates.
@@ -132,9 +133,11 @@ Your AI client is a different matter: what the AI reads through Godot Wingman (c
    It downloads the newest release, checks it, and adds it to the AI apps it finds (Codex, Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, Kimi Code, Qwen Code, Grok Build, Hermes Agent). Installing by hand and other clients: **[installation guide](docs/INSTALL.md)**.
 2. Restart your AI app and ask: *"Create a new Godot game in C:/games/my-game"*, or *"Open my Godot project at C:/games/my-game and show me the main scene."*
 
+Prefer to start from Godot? Install the addon from the [Asset Store](https://store.godotengine.org/asset/albis0/godot-wingman/), turn it on and click **Connect AI apps** in its panel. When the program is missing, that window installs it or shows the command for it.
+
 The AI creates or opens the project, installs the addon, opens the editor and connects. Requires **Godot 4.5 or newer**. Every change is tested with Godot 4.5.2, 4.6.3, 4.7.2 and 4.8.
 
-**Updating:** when a new version is out, the AI tells you and installs it if you agree. You can also run `godot-wingman update`.
+**Updating:** when a new version is out, the AI tells you and installs it if you agree. You can also run `godot-wingman update`. The addon in your project follows by itself: when it is older than the program, the AI saves your open scenes and scripts, updates it, restarts Godot and connects again. You do not have to wait for the Asset Store.
 
 ## How it works
 

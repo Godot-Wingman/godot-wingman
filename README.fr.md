@@ -32,7 +32,8 @@
 
 <p align="center">
   <a href="https://wingman.albis.dev"><b>Website</b></a> ·
-  <a href="README.md#quick-start"><b>Quick start</b></a> ·
+  <a href="https://store.godotengine.org/asset/albis0/godot-wingman/"><b>Asset Store</b></a> ·
+  <a href="#installation-rapide"><b>Quick start</b></a> ·
   <a href="docs/INSTALL.md"><b>Installation guide</b></a> ·
   <a href="CHANGELOG.md"><b>Changelog</b></a>
 </p>
@@ -50,6 +51,22 @@
 > **Non officiel.** Godot Wingman est un projet communautaire. Il n'a aucun lien avec la Godot Foundation ni avec le projet Godot Engine. « Godot » est une marque de la Godot Foundation.
 
 > **Statut : développement précoce (0.x).** La version 1.0 ne sortira pas avant que le projet soit stable et testé par de vrais utilisateurs.
+
+## Installation rapide
+
+Une seule commande. Windows (PowerShell) :
+
+```powershell
+irm https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.ps1 | iex
+```
+
+macOS et Linux :
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.sh | sh
+```
+
+Elle télécharge la dernière version, la vérifie et l'ajoute aux applications d'IA qu'elle trouve. Redémarrez ensuite votre application d'IA et demandez par exemple : *"Ouvre mon projet Godot dans C:/games/my-game et montre-moi la scène principale."*
 
 Pour plus de détails, voir le [README en anglais](README.md) et le [guide d'installation](docs/INSTALL.md).
 
@@ -69,7 +86,7 @@ Pour plus de détails, voir le [README en anglais](README.md) et le [guide d'ins
 - Chaque changement de l'IA est une ligne dans le chat du panneau. Un clic montre l'ancien et le nouveau code, ou les nœuds de la scène, et permet de revenir à l'état d'avant.
 - Quand vous appuyez sur Ctrl+Z, modifiez quelque chose à la main ou revenez en arrière depuis le panneau, l'IA l'apprend à son étape suivante. Elle ne continue pas à travailler sur un état qui n'existe plus.
 - Plusieurs IA dans le même éditeur (par exemple Claude Code et Cursor) peuvent se dire ce qu'elles vont modifier. Dans l'onglet My apps du panneau, vous parlez à une IA ou à toutes, joignez des fichiers, des nœuds et des captures d'écran, et lisez leurs réponses mises en forme. Une IA à qui vous demandez de vous écouter là-bas reçoit vos messages tout de suite.
-- **Wingman AI**, à partir de la 0.5.0 : une IA intégrée au panneau, sans application d'IA à installer. Elle tourne sur [OpenCode](https://opencode.ai) (open source) et démarre avec un modèle gratuit sans compte ; vous pouvez aussi utiliser votre propre clé d'API. Si OpenCode n'est pas sur votre ordinateur, le panneau le télécharge quand vous appuyez sur le bouton.
+- **Wingman AI** : une IA intégrée au panneau, sans application d'IA à installer. Elle tourne sur [OpenCode](https://opencode.ai) (open source) et démarre avec un modèle gratuit sans compte ; vous pouvez aussi utiliser votre propre clé d'API. Si OpenCode n'est pas sur votre ordinateur, le panneau le télécharge quand vous appuyez sur le bouton.
 - Les outils sont regroupés : 130 outils dans 20 groupes (scène, inspecteur, script, animation, tilemap, interface, 3D, shader, son, export, lancer le jeu...). L'IA n'active que les groupes dont elle a besoin.
 
 ## Modes d'autorisation
@@ -94,7 +111,7 @@ Les principaux tests de bout en bout utilisent un projet GDScript. Chaque nuit, 
 
 Godot Wingman fonctionne sur votre ordinateur : pas de compte, pas de cloud. La seule chose qu'il peut envoyer, ce sont des **compteurs d'usage anonymes, et seulement si vous dites oui** une fois dans Godot : quels outils ont tourné, combien de fois et avec combien d'erreurs, jamais votre projet, vos fichiers ni vos prompts. [Ce qui est envoyé exactement](docs/TELEMETRY.md).
 
-Pour vous prévenir des nouvelles versions, il télécharge au plus une fois par jour la liste des versions de Godot Wingman depuis GitHub. C'est comme ouvrir la page des versions dans un navigateur. Rien n'est envoyé. Vous pouvez désactiver cette vérification avec `--no-update-check`. Quand une nouvelle version sort, l'IA vous le dit et peut l'installer si vous êtes d'accord. Vous pouvez aussi lancer `godot-wingman update`.
+Pour vous prévenir des nouvelles versions, il télécharge au plus une fois par jour la liste des versions de Godot Wingman depuis GitHub. C'est comme ouvrir la page des versions dans un navigateur. Rien n'est envoyé. Vous pouvez désactiver cette vérification avec `--no-update-check`. Quand une nouvelle version sort, l'IA vous le dit et peut l'installer si vous êtes d'accord. Vous pouvez aussi lancer `godot-wingman update`. Si l'addon de votre projet est plus ancien que le programme, l'IA enregistre vos scènes et scripts ouverts, met l'addon à jour, redémarre Godot et se reconnecte.
 
 Votre client IA est un sujet à part : ce que l'IA lit via Godot Wingman (code, scènes, captures d'écran, erreurs) est envoyé au modèle d'IA que vous utilisez, selon les règles de ce fournisseur. Seul un modèle qui tourne sur votre propre ordinateur garde tout en local.
 

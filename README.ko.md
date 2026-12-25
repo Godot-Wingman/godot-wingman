@@ -32,7 +32,8 @@
 
 <p align="center">
   <a href="https://wingman.albis.dev"><b>Website</b></a> ·
-  <a href="README.md#quick-start"><b>Quick start</b></a> ·
+  <a href="https://store.godotengine.org/asset/albis0/godot-wingman/"><b>Asset Store</b></a> ·
+  <a href="#빠른-설치"><b>Quick start</b></a> ·
   <a href="docs/INSTALL.md"><b>Installation guide</b></a> ·
   <a href="CHANGELOG.md"><b>Changelog</b></a>
 </p>
@@ -50,6 +51,22 @@
 > **공식 프로젝트가 아닙니다.** Godot Wingman은 커뮤니티 프로젝트입니다. Godot Foundation 또는 Godot Engine 프로젝트와 관련이 없습니다. "Godot"은 Godot Foundation의 상표입니다.
 
 > **상태: 초기 개발 단계 (0.x).** 안정적으로 만들어지고 실제 사용자들이 충분히 테스트하기 전에는 1.0 버전이 나오지 않습니다.
+
+## 빠른 설치
+
+명령어 하나면 됩니다. Windows(PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.ps1 | iex
+```
+
+macOS와 Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.sh | sh
+```
+
+최신 버전을 내려받아 확인하고, 찾은 AI 앱에 추가합니다. 그다음 AI 앱을 다시 시작하고 예를 들어 이렇게 요청하세요: *"C:/games/my-game에 있는 Godot 프로젝트를 열고 메인 씬을 보여 줘."*
 
 자세한 내용은 [영어 README](README.md)와 [설치 가이드](docs/INSTALL.md)를 참고하세요.
 
@@ -69,7 +86,7 @@
 - AI의 변경은 하나하나 패널 채팅에 한 줄로 표시됩니다. 클릭하면 이전 코드와 새 코드, 또는 씬의 노드가 보이고, 그 변경 이전으로 돌아갈 수 있습니다.
 - Ctrl+Z를 누르거나, 직접 무언가를 바꾸거나, 패널에서 되돌리면 AI는 다음 단계에서 이를 알게 됩니다. 그래서 더 이상 존재하지 않는 상태를 기준으로 작업을 계속하지 않습니다.
 - 같은 편집기에서 작업하는 AI들(예: Claude Code와 Cursor)은 서로에게 무엇을 바꿀지 알릴 수 있습니다. 패널의 My apps 탭에서 AI 하나 또는 모두와 대화하고, 파일, 노드, 스크린샷을 첨부하고, 서식이 적용된 답변을 읽을 수 있습니다. 그곳에서 듣고 있으라고 요청한 AI는 메시지를 바로 받습니다.
-- **Wingman AI**(0.5.0부터): 패널에 내장된 AI로, 별도의 AI 앱이 필요 없습니다. [OpenCode](https://opencode.ai)(오픈 소스)에서 동작하며 계정이 필요 없는 무료 모델로 시작합니다. 자신의 API 키를 쓸 수도 있습니다. 컴퓨터에 OpenCode가 없으면 버튼을 눌렀을 때 패널이 내려받습니다.
+- **Wingman AI**: 패널에 내장된 AI로, 별도의 AI 앱이 필요 없습니다. [OpenCode](https://opencode.ai)(오픈 소스)에서 동작하며 계정이 필요 없는 무료 모델로 시작합니다. 자신의 API 키를 쓸 수도 있습니다. 컴퓨터에 OpenCode가 없으면 버튼을 눌렀을 때 패널이 내려받습니다.
 - 도구는 그룹으로 나뉩니다. 20개 그룹에 130개 도구가 있습니다(씬, 인스펙터, 스크립트, 애니메이션, 타일맵, UI, 3D, 셰이더, 오디오, 내보내기, 게임 플레이 등). AI는 필요한 그룹만 켭니다.
 
 ## 권한 모드
@@ -94,7 +111,7 @@
 
 Godot Wingman은 내 컴퓨터에서 실행됩니다. 계정도 클라우드도 없습니다. 전송될 수 있는 것은 **익명 사용 횟수뿐이며, Godot에서 한 번 동의한 경우에만** 전송됩니다. 어떤 도구가 몇 번, 몇 개의 오류와 함께 실행되었는지이며 프로젝트, 파일, 프롬프트는 절대 전송하지 않습니다. [전송되는 내용 전체](docs/TELEMETRY.md).
 
-새 버전을 알려 주기 위해, 하루에 최대 한 번 GitHub에서 Godot Wingman 릴리스 목록을 내려받습니다. 브라우저에서 릴리스 페이지를 여는 것과 같으며, 아무것도 전송되지 않습니다. `--no-update-check`로 끌 수 있습니다. 새 버전이 나오면 AI가 알려 주고, 원하면 설치합니다. 또는 `godot-wingman update`를 실행할 수 있습니다.
+새 버전을 알려 주기 위해, 하루에 최대 한 번 GitHub에서 Godot Wingman 릴리스 목록을 내려받습니다. 브라우저에서 릴리스 페이지를 여는 것과 같으며, 아무것도 전송되지 않습니다. `--no-update-check`로 끌 수 있습니다. 새 버전이 나오면 AI가 알려 주고, 원하면 설치합니다. 또는 `godot-wingman update`를 실행할 수 있습니다. 프로젝트의 애드온이 프로그램보다 오래되었으면 AI가 열린 씬과 스크립트를 저장하고, 애드온을 업데이트하고, Godot을 다시 시작한 뒤 다시 연결합니다.
 
 AI 클라이언트는 별개의 문제입니다. AI가 Godot Wingman을 통해 읽는 모든 내용(코드, 씬, 스크린샷, 오류)은 사용하는 AI 모델로 전송되며, 그 제공자의 규칙을 따릅니다. 모든 것이 내 컴퓨터에만 남으려면 모델도 내 컴퓨터에서 실행되어야 합니다.
 

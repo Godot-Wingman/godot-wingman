@@ -32,7 +32,8 @@
 
 <p align="center">
   <a href="https://wingman.albis.dev"><b>Website</b></a> ·
-  <a href="README.md#quick-start"><b>Quick start</b></a> ·
+  <a href="https://store.godotengine.org/asset/albis0/godot-wingman/"><b>Asset Store</b></a> ·
+  <a href="#schnell-installieren"><b>Quick start</b></a> ·
   <a href="docs/INSTALL.md"><b>Installation guide</b></a> ·
   <a href="CHANGELOG.md"><b>Changelog</b></a>
 </p>
@@ -50,6 +51,22 @@
 > **Inoffiziell.** Godot Wingman ist ein Community-Projekt. Es steht in keiner Verbindung zur Godot Foundation oder zum Godot-Engine-Projekt und wird von ihnen nicht unterstützt. „Godot“ ist eine Marke der Godot Foundation.
 
 > **Status: frühe Entwicklung (0.x).** Vor Version 1.0 muss das Projekt stabil werden und von echten Nutzern gut getestet sein.
+
+## Schnell installieren
+
+Ein Befehl. Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.ps1 | iex
+```
+
+macOS und Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.sh | sh
+```
+
+Er lädt die neueste Version herunter, prüft sie und fügt sie den gefundenen KI-Apps hinzu. Starte danach deine KI-App neu und schreibe zum Beispiel: *"Öffne mein Godot-Projekt in C:/games/my-game und zeig mir die Hauptszene."*
 
 Details stehen im [englischen README](README.md) und im [Installationsleitfaden](docs/INSTALL.md).
 
@@ -69,7 +86,7 @@ Details stehen im [englischen README](README.md) und im [Installationsleitfaden]
 - Jede Änderung der KI ist eine Zeile im Chat des Panels. Ein Klick zeigt den alten und den neuen Code oder die Nodes der Szene, und du kannst zum Stand davor zurückkehren.
 - Wenn du Strg+Z drückst, selbst etwas änderst oder im Panel zurückgehst, erfährt die KI das mit ihrem nächsten Schritt. Sie arbeitet dann nicht weiter an einem Zustand, den es nicht mehr gibt.
 - KIs, die im selben Editor arbeiten (zum Beispiel Claude Code und Cursor), können einander sagen, was sie ändern wollen. Im Tab „My apps“ des Panels schreibst du einer KI oder allen, hängst Dateien, Nodes und Screenshots an und liest ihre formatierten Antworten. Eine KI, die du bittest, dir dort zuzuhören, bekommt deine Nachrichten sofort.
-- **Wingman AI**, ab 0.5.0: eine ins Panel eingebaute KI, für die du keine eigene KI-App brauchst. Sie läuft auf [OpenCode](https://opencode.ai) (Open Source) und startet mit einem kostenlosen Modell ohne Konto; du kannst auch deinen eigenen API-Schlüssel verwenden. Ist OpenCode nicht auf deinem Rechner, lädt das Panel es auf Knopfdruck herunter.
+- **Wingman AI**: eine ins Panel eingebaute KI, für die du keine eigene KI-App brauchst. Sie läuft auf [OpenCode](https://opencode.ai) (Open Source) und startet mit einem kostenlosen Modell ohne Konto; du kannst auch deinen eigenen API-Schlüssel verwenden. Ist OpenCode nicht auf deinem Rechner, lädt das Panel es auf Knopfdruck herunter.
 - Die Werkzeuge sind in Gruppen geordnet: 130 Werkzeuge in 20 Gruppen (Szene, Inspector, Skript, Animation, Tilemap, Oberfläche, 3D, Shader, Audio, Export, Spiel spielen ...). Die KI schaltet nur die Gruppen ein, die sie braucht.
 
 ## Berechtigungsmodi
@@ -94,7 +111,7 @@ Die wichtigsten End-to-End-Tests laufen mit einem GDScript-Projekt. Jede Nacht u
 
 Godot Wingman läuft auf deinem Computer: keine Konten, keine Cloud. Das Einzige, was es senden kann, sind **anonyme Nutzungszahlen, und nur, wenn du einmal in Godot Ja sagst**: welche Werkzeuge wie oft und mit wie vielen Fehlern liefen, nie dein Projekt, deine Dateien oder Prompts. [Genau, was gesendet wird](docs/TELEMETRY.md).
 
-Um dich über neue Versionen zu informieren, lädt es höchstens einmal am Tag die Liste der Godot-Wingman-Releases von GitHub herunter. Das ist wie das Öffnen der Releases-Seite im Browser; dabei wird nichts gesendet. Abschalten mit `--no-update-check`. Wenn eine neue Version erscheint, sagt dir die KI Bescheid und installiert sie auf Wunsch. Oder du führst `godot-wingman update` aus.
+Um dich über neue Versionen zu informieren, lädt es höchstens einmal am Tag die Liste der Godot-Wingman-Releases von GitHub herunter. Das ist wie das Öffnen der Releases-Seite im Browser; dabei wird nichts gesendet. Abschalten mit `--no-update-check`. Wenn eine neue Version erscheint, sagt dir die KI Bescheid und installiert sie auf Wunsch. Oder du führst `godot-wingman update` aus. Ist das Addon in deinem Projekt älter als das Programm, speichert die KI deine offenen Szenen und Skripte, aktualisiert das Addon, startet Godot neu und verbindet sich wieder.
 
 Dein KI-Client ist eine andere Sache: Alles, was die KI über Godot Wingman liest (Code, Szenen, Screenshots, Fehler), geht an das KI-Modell, das du verwendest, und gilt nach den Regeln dieses Anbieters. Damit alles auf deinem Computer bleibt, muss auch das Modell auf deinem eigenen Computer laufen.
 

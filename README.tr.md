@@ -5,7 +5,7 @@
 <h1 align="center">Godot Wingman</h1>
 
 <p align="center">
-  <sub>Anınonim kullanım sayıları (hangi araçların kaç kez, hatalarla birlikte çalıştığı) yalnızca Godot'ta bir kez evet dersen gönderilir. Projen, dosyaların, prompt'ların ya da IP adresin asla gönderilmez. <a href="docs/TELEMETRY.md">Tam olarak ne gönderiliyor</a></sub>
+  <sub>Anonim kullanım sayıları (hangi araçların kaç kez, hatalarla birlikte çalıştığı) yalnızca Godot'ta bir kez evet dersen gönderilir. Projen, dosyaların, prompt'ların ya da IP adresin asla gönderilmez. <a href="docs/TELEMETRY.md">Tam olarak ne gönderiliyor</a></sub>
 </p>
 
 <p align="center">
@@ -32,7 +32,8 @@
 
 <p align="center">
   <a href="https://wingman.albis.dev"><b>Website</b></a> ·
-  <a href="README.md#quick-start"><b>Quick start</b></a> ·
+  <a href="https://store.godotengine.org/asset/albis0/godot-wingman/"><b>Asset Store</b></a> ·
+  <a href="#hızlı-kurulum"><b>Quick start</b></a> ·
   <a href="docs/INSTALL.md"><b>Installation guide</b></a> ·
   <a href="CHANGELOG.md"><b>Changelog</b></a>
 </p>
@@ -50,6 +51,22 @@
 > **Resmi değildir.** Godot Wingman bir topluluk projesidir. Godot Foundation veya Godot Engine projesiyle bir bağı yoktur. "Godot", Godot Foundation'ın markasıdır.
 
 > **Durum: erken geliştirme (0.x).** Kararlı hale gelip gerçek kullanıcılarla test edilmeden 1.0 çıkmayacak.
+
+## Hızlı kurulum
+
+Tek komut. Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.ps1 | iex
+```
+
+macOS ve Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.sh | sh
+```
+
+Komut en yeni sürümü indirir, kontrol eder ve bilgisayarında bulduğu AI uygulamalarına ekler. Sonra AI uygulamanı yeniden başlat ve örneğin şunu yaz: *"C:/games/my-game içindeki Godot projemi aç ve ana sahneyi göster."*
 
 Ayrıntılar için [İngilizce README](README.md) ve [kurulum rehberi](docs/INSTALL.md).
 
@@ -69,7 +86,7 @@ Ayrıntılar için [İngilizce README](README.md) ve [kurulum rehberi](docs/INST
 - AI'ın her değişikliği paneldeki sohbette tek satırdır. Tıklayınca eski ve yeni kodu (sahnede düğümleri) görürsün, istersen o değişiklikten öncesine dönersin.
 - Sen Ctrl+Z'ye bastığında, elle bir şey değiştirdiğinde ya da panelden geri döndüğünde AI bunu bir sonraki adımında öğrenir; artık var olmayan bir hal üzerinde çalışmaya devam etmez.
 - Aynı editörde çalışan AI'lar (örneğin Claude Code ve Cursor) ne değiştireceklerini birbirlerine söyleyebilir. Panelin My apps sekmesinde bir AI ile ya da hepsiyle konuşur, dosya, node ve ekran görüntüsü ekler, cevaplarını biçimli okursun. Orada seni dinlemesini istediğin AI mesajlarını hemen alır.
-- **Wingman AI** (0.5.0'dan itibaren): panelin içinde hazır gelen bir AI, ayrıca bir AI uygulaması gerekmez. [OpenCode](https://opencode.ai) (açık kaynak) üzerinde çalışır ve hesap istemeyen ücretsiz bir modelle başlar; istersen kendi API anahtarını kullanırsın. Bilgisayarında OpenCode yoksa, düğmeye basınca panel indirir.
+- **Wingman AI**: panelin içinde hazır gelen bir AI, ayrıca bir AI uygulaması gerekmez. [OpenCode](https://opencode.ai) (açık kaynak) üzerinde çalışır ve hesap istemeyen ücretsiz bir modelle başlar; istersen kendi API anahtarını kullanırsın. Bilgisayarında OpenCode yoksa, düğmeye basınca panel indirir.
 - Araçlar gruplar halindedir (20 grupta 130 araç: sahne, inspector, script, animasyon, tilemap, arayüz, 3D, shader, ses, export, oyunu oynama...). AI sadece ihtiyacı olan grupları açar.
 
 ## İzin modları
@@ -94,7 +111,7 @@ Ana uçtan uca testler bir GDScript projesiyle yapılıyor. Her gece ve her sür
 
 Godot Wingman senin bilgisayarında çalışır: hesap yok, bulut yok. Gönderebileceği tek şey **anonim kullanım sayılarıdır, o da yalnızca Godot içinde bir kez evet dersen**: hangi araçların kaç kez ve kaç hatayla çalıştığı. Projen, dosyaların ve yazdıkların asla gönderilmez. [Tam olarak ne gönderiliyor](docs/TELEMETRY.md).
 
-Yeni sürümleri haber vermek için günde en fazla bir kez GitHub'dan Godot Wingman sürüm listesini indirir; tarayıcıda sürümler sayfasını açmak gibidir, hiçbir şey gönderilmez. `--no-update-check` ile kapatılır. Yeni sürüm çıkınca AI sana söyler, istersen kurar; ya da `godot-wingman update` çalıştırırsın.
+Yeni sürümleri haber vermek için günde en fazla bir kez GitHub'dan Godot Wingman sürüm listesini indirir; tarayıcıda sürümler sayfasını açmak gibidir, hiçbir şey gönderilmez. `--no-update-check` ile kapatılır. Yeni sürüm çıkınca AI sana söyler, istersen kurar; ya da `godot-wingman update` çalıştırırsın. Projendeki addon programdan eskiyse AI açık sahnelerini ve scriptlerini kaydeder, addon'u günceller, Godot'yu yeniden başlatır ve tekrar bağlanır.
 
 AI istemcin ise ayrı bir konu: AI'ın Godot Wingman üzerinden okuduğu her şey (kod, sahneler, ekran görüntüleri, hatalar) kullandığın AI modeline, o sağlayıcının kurallarıyla gider. Her şeyin bilgisayarında kalması için modelin de kendi bilgisayarında çalışması gerekir.
 

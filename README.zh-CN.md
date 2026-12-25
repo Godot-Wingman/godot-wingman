@@ -32,7 +32,8 @@
 
 <p align="center">
   <a href="https://wingman.albis.dev"><b>Website</b></a> ·
-  <a href="README.md#quick-start"><b>Quick start</b></a> ·
+  <a href="https://store.godotengine.org/asset/albis0/godot-wingman/"><b>Asset Store</b></a> ·
+  <a href="#快速安装"><b>Quick start</b></a> ·
   <a href="docs/INSTALL.md"><b>Installation guide</b></a> ·
   <a href="CHANGELOG.md"><b>Changelog</b></a>
 </p>
@@ -50,6 +51,22 @@
 > **非官方项目。** Godot Wingman 是社区项目。它与 Godot Foundation 或 Godot Engine 项目没有任何关联。“Godot”是 Godot Foundation 的商标。
 
 > **状态：早期开发（0.x）。** 在项目稳定并经过真实用户测试之前，不会发布 1.0 版本。
+
+## 快速安装
+
+只需一条命令。Windows（PowerShell）：
+
+```powershell
+irm https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.ps1 | iex
+```
+
+macOS 和 Linux：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.sh | sh
+```
+
+它会下载最新版本，进行校验，并添加到找到的 AI 应用中。然后重启你的 AI 应用，例如这样说：*"打开 C:/games/my-game 里的 Godot 项目，给我看主场景。"*
 
 更多详情请参阅 [英文 README](README.md) 和 [安装指南](docs/INSTALL.md)。
 
@@ -69,7 +86,7 @@
 - AI 的每次更改在面板的聊天中显示为一行。点击即可查看旧代码和新代码，或场景中的节点，并可以回到该更改之前。
 - 当你按下 Ctrl+Z、手动修改内容或在面板中回退时，AI 会在下一步得知这一情况，不会继续在已经不存在的状态上工作。
 - 在同一编辑器中工作的 AI（例如 Claude Code 和 Cursor）可以互相告知它们将要做的修改。在面板的 My apps 标签页中，你可以与一个或所有 AI 对话，附加文件、节点和截图，并阅读带格式的回复。你请它在那里听你说话的 AI 会立即收到你的消息。
-- **Wingman AI**（自 0.5.0 起）：内置在面板里的 AI，不需要另装 AI 应用。它基于 [OpenCode](https://opencode.ai)（开源）运行，默认使用无需账号的免费模型，也可以使用你自己的 API 密钥。如果电脑上没有 OpenCode，按下按钮后面板会下载它。
+- **Wingman AI**：内置在面板里的 AI，不需要另装 AI 应用。它基于 [OpenCode](https://opencode.ai)（开源）运行，默认使用无需账号的免费模型，也可以使用你自己的 API 密钥。如果电脑上没有 OpenCode，按下按钮后面板会下载它。
 - 工具按组划分（20 组共 130 个工具：场景、检查器、脚本、动画、瓦片地图、界面、3D、着色器、音频、导出、运行游戏……）。AI 只开启它需要的工具组。
 
 ## 权限模式
@@ -94,7 +111,7 @@
 
 Godot Wingman 在你的电脑上运行：没有账户，没有云端。它唯一可能发送的是**匿名使用次数，并且仅在你在 Godot 中一次性选择“是”之后**：哪些工具运行了、运行了多少次、出错多少次，绝不发送你的项目、文件或提示词。[具体发送的内容](docs/TELEMETRY.md)。
 
-为了通知新版本，它每天最多一次从 GitHub 下载 Godot Wingman 版本列表。这类似于在浏览器中打开版本页面，不会发送任何内容。可以用 `--no-update-check` 关闭。发布新版本时，AI 会告诉你，如果你同意，它会安装；你也可以运行 `godot-wingman update`。
+为了通知新版本，它每天最多一次从 GitHub 下载 Godot Wingman 版本列表。这类似于在浏览器中打开版本页面，不会发送任何内容。可以用 `--no-update-check` 关闭。发布新版本时，AI 会告诉你，如果你同意，它会安装；你也可以运行 `godot-wingman update`。如果项目里的插件比程序旧，AI 会保存已打开的场景和脚本，更新插件，重启 Godot 并重新连接。
 
 AI 客户端则是另外一回事：AI 通过 Godot Wingman 读取的所有内容（代码、场景、截图、错误信息），都会按照该服务提供方的规则发送给你所使用的 AI 模型。要让所有内容都留在你的电脑上，模型也必须在你自己的电脑上运行。
 

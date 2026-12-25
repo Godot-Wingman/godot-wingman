@@ -32,7 +32,8 @@
 
 <p align="center">
   <a href="https://wingman.albis.dev"><b>Website</b></a> ·
-  <a href="README.md#quick-start"><b>Quick start</b></a> ·
+  <a href="https://store.godotengine.org/asset/albis0/godot-wingman/"><b>Asset Store</b></a> ·
+  <a href="#クイックインストール"><b>Quick start</b></a> ·
   <a href="docs/INSTALL.md"><b>Installation guide</b></a> ·
   <a href="CHANGELOG.md"><b>Changelog</b></a>
 </p>
@@ -50,6 +51,22 @@
 > **非公式のプロジェクトです。** Godot Wingman はコミュニティのプロジェクトです。Godot Foundation や Godot Engine プロジェクトとは関係がありません。「Godot」は Godot Foundation の商標です。
 
 > **ステータス：初期開発中（0.x）。** 安定して、実際のユーザーによるテストを経るまで 1.0 は出しません。
+
+## クイックインストール
+
+コマンド 1 つです。Windows（PowerShell）：
+
+```powershell
+irm https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.ps1 | iex
+```
+
+macOS と Linux：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/install/install.sh | sh
+```
+
+最新版をダウンロードして検証し、見つかった AI アプリに追加します。その後 AI アプリを再起動し、例えばこう頼みます：*「C:/games/my-game の Godot プロジェクトを開いて、メインシーンを見せて」*
 
 詳細は [英語版 README](README.md) と [インストールガイド](docs/INSTALL.md) を参照してください。
 
@@ -69,7 +86,7 @@
 - AI の変更は 1 件ごとにパネルのチャットに 1 行で表示されます。クリックすると変更前と変更後のコード、またはシーンのノードが表示され、その変更の前に戻せます。
 - Ctrl+Z を押したとき、手作業で何かを変更したとき、またはパネルから戻したときは、AI は次の手順でそれを知らされます。そのため、もう存在しない状態の上で作業を続けることはありません。
 - 同じエディタで動く AI（例：Claude Code と Cursor）は、次に何を変更するかを互いに伝えられます。パネルの My apps タブでは、1 つの AI またはすべての AI と話し、ファイル、ノード、スクリーンショットを添付し、書式付きの返答を読めます。そこで話を聞くよう頼んだ AI には、メッセージがすぐに届きます。
-- **Wingman AI**（0.5.0 から）：パネルに組み込まれた AI で、別の AI アプリは必要ありません。[OpenCode](https://opencode.ai)（オープンソース）上で動き、アカウント不要の無料モデルから始まります。自分の API キーも使えます。OpenCode がコンピュータにない場合は、ボタンを押すとパネルがダウンロードします。
+- **Wingman AI**：パネルに組み込まれた AI で、別の AI アプリは必要ありません。[OpenCode](https://opencode.ai)（オープンソース）上で動き、アカウント不要の無料モデルから始まります。自分の API キーも使えます。OpenCode がコンピュータにない場合は、ボタンを押すとパネルがダウンロードします。
 - ツールはグループごとにまとめられています（20 グループ、130 ツール：シーン、インスペクター、スクリプト、アニメーション、タイルマップ、UI、3D、シェーダー、オーディオ、エクスポート、ゲームの実行…）。AI は必要なグループだけを有効にします。
 
 ## 権限モード
@@ -94,7 +111,7 @@
 
 Godot Wingman はお使いのパソコン上で動作します。アカウントもクラウドもありません。送信される可能性があるのは**匿名の利用回数だけで、Godot で一度「はい」と答えた場合に限られます**。どのツールが何回、何件のエラーで実行されたかであり、プロジェクト、ファイル、プロンプトは送信されません。[送信内容の詳細](docs/TELEMETRY.md)。
 
-新しいバージョンをお知らせするため、Godot Wingman のリリース一覧を GitHub から 1 日に最大 1 回ダウンロードします。ブラウザでリリースページを開くのと同じようなもので、何も送信されません。`--no-update-check` で無効にできます。新バージョンが出ると、AI がお知らせし、同意すればインストールします。または `godot-wingman update` を実行することもできます。
+新しいバージョンをお知らせするため、Godot Wingman のリリース一覧を GitHub から 1 日に最大 1 回ダウンロードします。ブラウザでリリースページを開くのと同じようなもので、何も送信されません。`--no-update-check` で無効にできます。新バージョンが出ると、AI がお知らせし、同意すればインストールします。または `godot-wingman update` を実行することもできます。プロジェクトのアドオンがプログラムより古い場合は、AI が開いているシーンとスクリプトを保存し、アドオンを更新して Godot を再起動し、再び接続します。
 
 AI クライアントは別の話です。AI が Godot Wingman を通じて読み取るすべてのもの（コード、シーン、スクリーンショット、エラー）は、お使いの AI モデルに、そのプロバイダーの規約に従って送られます。すべてをお使いのパソコン内に留めるには、モデルもお使いのパソコン上で動かす必要があります。
 
