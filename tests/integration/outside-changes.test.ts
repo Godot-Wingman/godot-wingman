@@ -28,6 +28,21 @@ async function writeOutside(testEditor: TestEditor, name: string, text: string):
 }
 
 describe("scripts written outside Godot", () => {
+  test("new classes are found at once in a project with many scripts, every time", async () => {
+    if (!editor) return;
+    for (let index = 0; index < 600; index += 1) {
+      await writeOutside(editor, `many/script_${index}.gd`, `class_name Many${index}\nextends Node2D\n`);
+    }
+    for (let round = 0; round < 5; round += 1) {
+      await writeOutside(editor, `late_${round}.gd`, `class_name Late${round}\nextends Node2D\n`);
+      const outcome = await editor.callTool("add_node", { type: `Late${round}`, name: `Late${round}` });
+      expect(outcome.text).toContain(`Late${round}`);
+      expect(outcome.isError).toBe(false);
+    }
+    // A name that does not exist costs one look through the project, not a long wait.
+    expect((await editor.callTool("add_node", { type: "NoSuchThing" })).text).toContain("UNKNOWN_TYPE");
+  }, 60_000);
+
   test("a new class can be used at once", async () => {
     if (!editor) return;
     await writeOutside(editor, "outside_class.gd", "class_name OutsideClass\nextends Node\n");

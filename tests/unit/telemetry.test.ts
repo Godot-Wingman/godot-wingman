@@ -140,6 +140,23 @@ describe("usage telemetry", () => {
     expect(receivedReports[2]?.tools).toEqual({ add_node: { calls: 1, errors: 1 } });
   });
 
+  test("a no that comes while the report is being made still counts", async () => {
+    await writeTelemetryFile({ enabled: true, errorReasons: true });
+    const telemetry = new UsageTelemetry({
+      getAiClientName: () => "test-ai",
+      getEnabledToolCount: () => 12,
+      getGodotVersion: async () => {
+        await writeTelemetryFile({ enabled: false });
+        return "4.7.2";
+      },
+      knownToolNames: () => ["add_node"],
+    });
+    await telemetry.recordToolCall("add_node", "failed", "UNKNOWN_TYPE");
+    await telemetry.flush();
+    expect(receivedReports).toHaveLength(0);
+    expect((await readTelemetryFile()).enabled).toBe(false);
+  });
+
   test("a no to everything also covers the reasons", async () => {
     await writeTelemetryFile({ enabled: false, errorReasons: true });
     const telemetry = createTelemetry();

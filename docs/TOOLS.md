@@ -64,7 +64,7 @@ The scene tree: open, create and save scenes; add, delete, duplicate, move, rena
 | Tool | What it does | Arguments | Access |
 |---|---|---|---|
 | `get_scene_tree` | Shows the node tree of the open scene, one node per line, indented by depth: "Name (Class) script=... | `node_path`?, `max_depth`? | read |
-| `open_scene` | Opens a scene file in the editor and makes it the edited scene. | `path`, `discard_changes`? | read |
+| `open_scene` | Opens a scene file in the editor and makes it the edited scene. | `path` | read |
 | `save_scene` | Saves the open scene (Ctrl+S). | `path`?, `overwrite`? | write |
 | `create_scene` | Creates a new scene file with one root node and opens it. | `path`, `root_type`?, `root_name`?, `overwrite`? | write |
 | `close_scene` | Closes the open scene tab. | `discard_changes`? | write |

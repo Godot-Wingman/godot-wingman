@@ -28,6 +28,11 @@ describe("readForgivingly", () => {
     });
   });
 
+  test("an empty text stays where it means something", () => {
+    const fields = { text: z.string().optional(), export_path: z.string().optional() };
+    expect(readForgivingly({ text: "", export_path: "" }, fields)).toEqual({ text: "", export_path: "" });
+  });
+
   test("null for a needed field stays, so it is refused", () => {
     expect(readForgivingly({ path: null }, shape)).toEqual({ path: null });
   });

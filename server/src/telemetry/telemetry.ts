@@ -69,9 +69,10 @@ export async function readTelemetryFile(): Promise<TelemetryFile> {
 }
 
 export async function writeTelemetryFile(changes: Partial<TelemetryFile>): Promise<void> {
-  const current = await readTelemetryFile();
   const filePath = getTelemetryFilePath();
   await mkdir(dirname(filePath), { recursive: true });
+  // Read last, so an answer given meanwhile is not written over.
+  const current = await readTelemetryFile();
   await Bun.write(filePath, JSON.stringify({ ...current, ...changes }, null, 2));
 }
 
@@ -180,11 +181,6 @@ export class UsageTelemetry {
         this.counts.clear();
         return;
       }
-      if (file.errorReasons !== true) {
-        for (const count of this.counts.values()) {
-          delete count.reasons;
-        }
-      }
       let installId = file.installId;
       if (!installId) {
         installId = randomUUID();
@@ -205,6 +201,16 @@ export class UsageTelemetry {
         tools: Object.fromEntries(this.counts),
       };
       this.counts.clear();
+      // The person may have changed the answer while the report was made.
+      const currentAnswer = await readTelemetryFile();
+      if (currentAnswer.enabled !== true) {
+        return;
+      }
+      if (currentAnswer.errorReasons !== true) {
+        for (const count of Object.values(report.tools)) {
+          delete count.reasons;
+        }
+      }
       await fetch(process.env[TELEMETRY_URL_ENVIRONMENT_VARIABLE] ?? DEFAULT_TELEMETRY_URL, {
         method: "POST",
         headers: { "content-type": "application/json" },

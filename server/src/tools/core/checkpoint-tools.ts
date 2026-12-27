@@ -18,8 +18,10 @@ export const saveCheckpointTool = defineEditorTool({
     name: z
       .string()
       .min(1)
-      .max(80)
-      .describe("What works now, in the person's words. They pick a checkpoint by this name."),
+      .max(200)
+      .describe(
+        "What works now, in the person's words, in one short line. They pick a checkpoint by this name.",
+      ),
   },
   access: "write",
   editorMethod: "save_checkpoint",

@@ -168,6 +168,27 @@ describe("telemetry question", () => {
       ].join("\n"),
     );
     expect(title).toBe("Also share why things fail?");
+    // Switched off with the command while the question is open: "No thanks" must not switch it on.
+    const stateAfterNo = await runInEditor<boolean>(
+      editor,
+      [
+        `var consent = ${consent}`,
+        "var data := FileAccess.get_file_as_string(consent.get_file_path())",
+        "consent.write_choice(true, false)",
+        "var file := FileAccess.open(consent.get_file_path(), FileAccess.WRITE)",
+        'file.store_string(JSON.stringify({"enabled": true}))',
+        "file.close()",
+        "var dialog = consent.new()",
+        "consent.write_choice(false, false)",
+        "dialog.canceled.emit()",
+        "var is_on: bool = consent.read_choice() == consent.Choice.YES",
+        "file = FileAccess.open(consent.get_file_path(), FileAccess.WRITE)",
+        "file.store_string(data)",
+        "file.close()",
+        "return is_on",
+      ].join("\n"),
+    );
+    expect(stateAfterNo).toBe(false);
     expect(JSON.parse(await Bun.file(file).text())).toEqual({
       enabled: true,
       installId: "kept",

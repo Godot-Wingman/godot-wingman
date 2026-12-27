@@ -4,6 +4,42 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.6.3] - 2026-12-28
+
+**Fewer calls fail, and when one does, we can see why.** The usage counts showed that editing scripts and setting values failed most often, but not the reason. The causes we could find are fixed, and people who allow it now share the kind of error too.
+
+Updating? Update the program too: `godot-wingman update`.
+
+### Editing scripts
+
+- `edit_script` takes several replacements in one call (`edits`) and checks the script once, at the end. Before, a line that calls a new function was an error until the function was added too.
+- Text that is the same apart from spaces and tabs, or that still has line numbers in front, is found when only one place fits. New code gets the indentation of the file.
+- When the text is not there, the answer shows the lines that look most like it.
+- `revert_on_error` no longer undoes an edit that somebody else made in the meantime.
+
+### Setting values
+
+- Values work the way AIs write them: `"100, 50"`, `"Vector2.ZERO"`, `"Color.RED"`, `"center"`, `"SIZE_EXPAND | SIZE_FILL"`, `position.x`, and lists or tables given as text.
+- A value of the wrong kind is refused. Before, `"Vector2(10, 20)"` for a number quietly became 0.
+- Fields an AI fills in without using them (`""`, `null`) no longer make a call fail.
+
+### Files changed outside Godot
+
+- Scripts, new classes and scenes that an AI wrote with its own file tools are known at once. Before, Godot worked with the old ones until its window was clicked.
+- `open_scene` loads a scene again when its file was changed outside. Changes that are not saved yet stay.
+- Text you typed in the Script editor and did not save is never replaced.
+
+### Other fixes
+
+- Several questions about Godot classes at the same time, right after installing, no longer fail.
+- `get_tree()`, `get_node()` and `get_nodes_in_group()` work in `execute_editor_script` and `execute_game_script`, and so does an EditorScript with `_run()`.
+- A long checkpoint name is shortened instead of refused.
+
+### Usage counts
+
+- **Why calls failed can be shared too, as a fixed code** such as `edit_script: TEXT_NOT_FOUND`. It never holds names, paths, code or the text of a message: [what is sent](docs/TELEMETRY.md). It has its own switch, and a yes from before does not cover it: the addon asks once more.
+- Calls that were refused because of a wrong or missing field now count as failed. They were not counted before, so the numbers of 0.6.3 are not comparable with older ones.
+
 ## [0.6.2] - 2026-12-24
 
 **An old addon no longer stays old.** The program does not wait for the Asset Store: update it with `godot-wingman update`, restart your AI app, and your AI updates the addon in your project.

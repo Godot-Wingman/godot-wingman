@@ -7,7 +7,9 @@
  * "TEXT_NOT_FOUND:edits", "SCRIPT_HAS_ERRORS:function_missing:edits", "INVALID_INPUT:missing:node_path",
  * "INVALID_PROPERTY:no_such_property.Label", "HANDLER_FAILED:handlers/scene_handlers.gd.257".
  */
+
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { bundledAddonFiles } from "../addon/addon-files.generated.ts";
 
 /** What the receiver accepts, see telemetry-worker/src/index.ts. */
 export const REASON_PATTERN = /^[A-Z][A-Z_]{1,39}(:[A-Za-z0-9_./-]{1,60}){0,3}$/;
@@ -48,7 +50,7 @@ export const KNOWN_ERROR_CODES: ReadonlySet<string> = new Set(
     PLUGIN_NOT_FOUND PRESET_NOT_FOUND PROTECTED RESTART_BLOCKED RESTART_TOO_SLOW SAME_POSITION
     SAVE_FAILED SCENE_CHANGED_OUTSIDE SCENE_INSIDE_ITSELF SCENE_NOT_FOUND SCENE_TILE_NOT_FOUND
     SCREEN_NOT_SHOWN SCRIPT_COMPILE_ERROR SCRIPT_HAS_ERRORS SELECTED_EDITOR_NOT_RUNNING
-    SEVERAL_CONNECTIONS SEVERAL_EDITORS_RUNNING SIGNAL_NOT_FOUND SOURCE_NOT_FOUND STATE_NOT_FOUND
+    SEVERAL_CONNECTIONS SEVERAL_EDITORS_RUNNING SEVERAL_WAYS_TO_EDIT SIGNAL_NOT_FOUND SOURCE_NOT_FOUND STATE_NOT_FOUND
     STILL_USED TERRAIN_NOT_FOUND TEXT_NOT_FOUND TEXT_NOT_UNIQUE TILE_NOT_FOUND TIMEOUT TOO_MANY_CELLS
     UI_ELEMENT_COVERED UI_ELEMENT_DISABLED UI_ELEMENT_HIDDEN UI_ELEMENT_NOT_FOUND
     UI_ELEMENT_OFF_SCREEN UNKNOWN_CHECKPOINT UNKNOWN_CONNECTION UNKNOWN_METHOD UNKNOWN_OPTION
@@ -61,6 +63,13 @@ export const KNOWN_ERROR_CODES: ReadonlySet<string> = new Set(
 
 /** The first word of the "kind" that the addon sends with an error. */
 const KNOWN_KINDS = new Set(["no_such_property", "not_exported", "use_set_groups", "wrong_value"]);
+
+/** The types of values in Godot (Variant.Type). */
+const GODOT_TYPES = new Set(
+  "Nil bool int float String Vector2 Vector2i Rect2 Rect2i Vector3 Vector3i Transform2D Vector4 Vector4i Plane Quaternion AABB Basis Transform3D Projection Color StringName NodePath RID Object Callable Signal Dictionary Array PackedByteArray PackedInt32Array PackedInt64Array PackedFloat32Array PackedFloat64Array PackedStringArray PackedVector2Array PackedVector3Array PackedColorArray PackedVector4Array".split(
+    " ",
+  ),
+);
 
 /** What Godot's parser says, without the names in it. The first that fits wins. */
 const PARSE_PROBLEMS: [pattern: RegExp, kind: string][] = [
@@ -173,17 +182,25 @@ function describeEditMode(input: Record<string, unknown>): string {
   return typeof input.start_line === "number" && input.start_line > 0 ? "lines" : "content";
 }
 
-/** "wrong_value.Vector2": the second word is a type or class of Godot itself (the addon checks that). */
+/**
+ * "wrong_value.Vector2" or "no_such_property.Label". The second word is a type of Godot, or a class
+ * of Godot itself: the addon asks Godot whether a class belongs to it and leaves out all others.
+ */
 function readKind(kind: unknown): string | undefined {
   if (typeof kind !== "string" || !/^[a-z_]+(\.[A-Za-z0-9_]{1,40})?$/.test(kind)) {
     return undefined;
   }
-  return KNOWN_KINDS.has(kind.split(".")[0] ?? "") ? kind : undefined;
+  const [word = "", detail] = kind.split(".");
+  if (!KNOWN_KINDS.has(word)) {
+    return undefined;
+  }
+  return word === "wrong_value" && detail !== undefined && !GODOT_TYPES.has(detail) ? word : kind;
 }
 
 /** "handlers/scene_handlers.gd.257": a file of the addon and a line in it. */
 function readOwnCodePlace(place: unknown): string | undefined {
-  return typeof place === "string" && /^([a-z_]+\/)?[a-z_]+\.gd\.\d{1,5}$/.test(place) ? place : undefined;
+  const match = typeof place === "string" ? /^(.+\.gd)\.\d{1,5}$/.exec(place) : null;
+  return match?.[1] !== undefined && match[1] in bundledAddonFiles ? match[0] : undefined;
 }
 
 function join(...parts: (string | undefined)[]): string {

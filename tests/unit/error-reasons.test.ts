@@ -57,6 +57,9 @@ describe("error reasons", () => {
     expect(withKind("HANDLER_FAILED", "handlers/scene_handlers.gd.257")).toBe(
       "HANDLER_FAILED:handlers/scene_handlers.gd.257",
     );
+    expect(withKind("INVALID_PROPERTY", "wrong_value.Vector2")).toBe("INVALID_PROPERTY:wrong_value.Vector2");
+    expect(withKind("INVALID_PROPERTY", "wrong_value.SecretProject")).toBe("INVALID_PROPERTY:wrong_value");
+    expect(withKind("HANDLER_FAILED", "handlers/private_customer.gd.42")).toBe("HANDLER_FAILED");
     expect(withKind("HANDLER_FAILED", "C:/Users/Somebody/x.gd.1")).toBe("HANDLER_FAILED");
   });
 

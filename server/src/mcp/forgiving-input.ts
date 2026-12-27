@@ -7,8 +7,11 @@ import type { z } from "zod";
 
 type Schema = z.core.$ZodType;
 
-/** Optional texts where empty is a value of its own: a piece of code to delete, a file to empty. */
-const FIELDS_THAT_MAY_BE_EMPTY = new Set(["old_text", "new_text", "content"]);
+/**
+ * Optional texts where empty is a value of its own: code to delete, a file to empty, a button
+ * without text, a preset without a path.
+ */
+const FIELDS_THAT_MAY_BE_EMPTY = new Set(["old_text", "new_text", "content", "text", "export_path"]);
 
 export function readForgivingly(input: unknown, shape: z.ZodRawShape): unknown {
   if (typeof input !== "object" || input === null || Array.isArray(input)) {

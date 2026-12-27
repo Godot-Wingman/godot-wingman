@@ -31,13 +31,7 @@ export const openSceneTool = defineEditorTool({
   title: "Open scene",
   description:
     "Opens a scene file in the editor and makes it the edited scene. An open scene whose file was changed outside Godot is loaded again.",
-  inputShape: {
-    path: resourcePathField,
-    discard_changes: z
-      .boolean()
-      .optional()
-      .describe("Load an open scene again from its file and lose its unsaved changes. Default: false."),
-  },
+  inputShape: { path: resourcePathField },
   access: "read",
   editorMethod: "open_scene",
 });
