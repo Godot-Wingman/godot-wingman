@@ -27,7 +27,7 @@ Updating? Update the program too: `godot-wingman update`.
 
 - Scripts, new classes and scenes that an AI wrote with its own file tools are known at once. Before, Godot worked with the old ones until its window was clicked.
 - `open_scene` loads a scene again when its file was changed outside. Changes that are not saved yet stay.
-- Text you typed in the Script editor and did not save is never replaced.
+- Looking up a newer script file leaves text alone that you typed in the Script editor and did not save.
 
 ### Other fixes
 

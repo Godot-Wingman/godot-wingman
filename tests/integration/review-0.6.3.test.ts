@@ -354,3 +354,58 @@ test("closing a scene without saving and opening it again gives what the file ha
   expect(tree).toContain("Outside");
   expect(tree).not.toContain("NotSaved");
 });
+
+describe("a third list", () => {
+  test("a line can be added after the last one", async () => {
+    if (!editor) return;
+    const { file } = await edit("extends Node\nfunc run():\n\tpass", {
+      start_line: 4,
+      end_line: 3,
+      new_text: "\tprint(1)",
+    });
+    expect(file).toBe("extends Node\nfunc run():\n\tpass\n\tprint(1)");
+    const spaces = await edit("extends Node\nfunc run():\n\tpass", {
+      start_line: 4,
+      end_line: 3,
+      new_text: "    print(1)",
+    });
+    expect(spaces.text).not.toContain("HANDLER_FAILED");
+  });
+
+  test("replace_all gives every place its own indentation", async () => {
+    if (!editor) return;
+    const source = "extends Node\n\nfunc one():\n\tpass\n\nfunc two():\n\tpass\n";
+    const { file } = await edit(source, { old_text: "\tpass", new_text: "    print(1)", replace_all: true });
+    expect(file).toBe(source.replaceAll("pass", "print(1)"));
+  });
+
+  test("no name at all does not clear the flags", async () => {
+    if (!editor) return;
+    const set = (value: string) =>
+      editor?.callTool("set_properties", { node_path: "Box", properties: { size_flags_horizontal: value } });
+    expect((await set("|"))?.isError).toBe(true);
+  });
+
+  test("a rotation is still a transform", async () => {
+    if (!editor) return;
+    await editor.callTool("add_node", { type: "Node3D", name: "Solid" });
+    const answer = await editor.callTool("set_properties", {
+      node_path: "Solid",
+      properties: { transform: "Basis(1, 0, 0, 0, 1, 0, 0, 0, 1)" },
+    });
+    expect(answer.isError).toBe(false);
+  });
+
+  test("validate_script says when it checked text that is not saved", async () => {
+    if (!editor) return;
+    await editor.callTool("create_script", {
+      path: "res://half.gd",
+      content: "extends Node\n\nvar a := 1\n",
+    });
+    await runInEditor(
+      'var script = load("res://half.gd")\nEditorInterface.edit_script(script)\nawait tree.process_frame\nvar box = EditorInterface.get_script_editor().get_current_editor().get_base_editor()\nbox.text = box.text.replace("1", "2")\nscript.source_code = box.text',
+    );
+    await Bun.write(join(editor.projectPath, "half.gd"), "extends Node\n\nvar a := := 1\n");
+    expect((await editor.callTool("validate_script", { path: "res://half.gd" })).text).toContain("not saved");
+  });
+});
