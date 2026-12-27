@@ -47,7 +47,7 @@
 </p>
 
 <p align="center">
-  <sub>Des compteurs d'usage anonymes (quels outils s'exécutent, combien de fois, avec les erreurs) ne sont envoyés que si tu dis oui, une seule fois, dans Godot. Jamais ton projet, tes fichiers, tes prompts ni ton adresse IP. <a href="docs/TELEMETRY.md">Ce qui est envoyé, exactement</a></sub>
+  <sub>Des compteurs d'usage anonymes (quels outils s'exécutent, combien de fois, avec quels types d'erreurs) ne sont envoyés que si tu dis oui, une seule fois, dans Godot. Jamais ton projet, tes fichiers, tes prompts ni ton adresse IP. <a href="docs/TELEMETRY.md">Ce qui est envoyé, exactement</a></sub>
 </p>
 
 ## Installation rapide
@@ -106,7 +106,7 @@ Les principaux tests de bout en bout utilisent un projet GDScript. Chaque nuit, 
 
 ## Confidentialité
 
-Godot Wingman fonctionne sur votre ordinateur : pas de compte, pas de cloud. La seule chose qu'il peut envoyer, ce sont des **compteurs d'usage anonymes, et seulement si vous dites oui** une fois dans Godot : quels outils ont tourné, combien de fois et avec combien d'erreurs, jamais votre projet, vos fichiers ni vos prompts. [Ce qui est envoyé exactement](docs/TELEMETRY.md).
+Godot Wingman fonctionne sur votre ordinateur : pas de compte, pas de cloud. La seule chose qu'il peut envoyer, ce sont des **compteurs d'usage anonymes, et seulement si vous dites oui** une fois dans Godot : quels outils ont tourné, combien de fois et avec quels types d'erreurs, jamais votre projet, vos fichiers ni vos prompts. [Ce qui est envoyé exactement](docs/TELEMETRY.md).
 
 Pour vous prévenir des nouvelles versions, il télécharge au plus une fois par jour la liste des versions de Godot Wingman depuis GitHub. C'est comme ouvrir la page des versions dans un navigateur. Rien n'est envoyé. Vous pouvez désactiver cette vérification avec `--no-update-check`. Quand une nouvelle version sort, l'IA vous le dit et peut l'installer si vous êtes d'accord. Vous pouvez aussi lancer `godot-wingman update`. Si l'addon de votre projet est plus ancien que le programme, l'IA enregistre vos scènes et scripts ouverts, met l'addon à jour, redémarre Godot et se reconnecte.
 

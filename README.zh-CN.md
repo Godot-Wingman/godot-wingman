@@ -47,7 +47,7 @@
 </p>
 
 <p align="center">
-  <sub>匿名使用次数（哪些工具运行了、运行了多少次、是否出错）仅在你在 Godot 中一次性选择“是”后才会发送。绝不发送你的项目、文件、提示词或 IP 地址。 <a href="docs/TELEMETRY.md">具体发送哪些内容</a></sub>
+  <sub>匿名使用次数（哪些工具运行了、运行了多少次、出现了哪类错误）仅在你在 Godot 中一次性选择“是”后才会发送。绝不发送你的项目、文件、提示词或 IP 地址。 <a href="docs/TELEMETRY.md">具体发送哪些内容</a></sub>
 </p>
 
 ## 快速安装
@@ -106,7 +106,7 @@ curl -fsSL https://raw.githubusercontent.com/Godot-Wingman/godot-wingman/main/in
 
 ## 隐私
 
-Godot Wingman 在你的电脑上运行：没有账户，没有云端。它唯一可能发送的是**匿名使用次数，并且仅在你在 Godot 中一次性选择“是”之后**：哪些工具运行了、运行了多少次、出错多少次，绝不发送你的项目、文件或提示词。[具体发送的内容](docs/TELEMETRY.md)。
+Godot Wingman 在你的电脑上运行：没有账户，没有云端。它唯一可能发送的是**匿名使用次数，并且仅在你在 Godot 中一次性选择“是”之后**：哪些工具运行了、运行了多少次、出现了哪类错误，绝不发送你的项目、文件或提示词。[具体发送的内容](docs/TELEMETRY.md)。
 
 为了通知新版本，它每天最多一次从 GitHub 下载 Godot Wingman 版本列表。这类似于在浏览器中打开版本页面，不会发送任何内容。可以用 `--no-update-check` 关闭。发布新版本时，AI 会告诉你，如果你同意，它会安装；你也可以运行 `godot-wingman update`。如果项目里的插件比程序旧，AI 会保存已打开的场景和脚本，更新插件，重启 Godot 并重新连接。
 

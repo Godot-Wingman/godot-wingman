@@ -118,6 +118,47 @@ describe("usage telemetry", () => {
     expect(receivedReports[0]?.tools).toEqual({ add_node: { calls: 2, errors: 1, refused: 1 } });
   });
 
+  test("reasons of errors are only sent after a yes that covered them", async () => {
+    await writeTelemetryFile({ enabled: true });
+    const telemetry = createTelemetry();
+    await telemetry.recordToolCall("add_node", "failed", "UNKNOWN_TYPE");
+    await telemetry.flush();
+    expect(receivedReports[0]?.tools).toEqual({ add_node: { calls: 1, errors: 1 } });
+
+    await writeTelemetryFile({ errorReasons: true });
+    await telemetry.recordToolCall("add_node", "failed", "UNKNOWN_TYPE");
+    await telemetry.recordToolCall("add_node", "failed", "UNKNOWN_TYPE");
+    await telemetry.recordToolCall("add_node", "failed", "NODE_NOT_FOUND");
+    await telemetry.flush();
+    expect(receivedReports[1]?.tools).toEqual({
+      add_node: { calls: 3, errors: 3, reasons: { UNKNOWN_TYPE: 2, NODE_NOT_FOUND: 1 } },
+    });
+
+    await telemetry.recordToolCall("add_node", "failed", "UNKNOWN_TYPE");
+    await writeTelemetryFile({ errorReasons: false });
+    await telemetry.flush();
+    expect(receivedReports[2]?.tools).toEqual({ add_node: { calls: 1, errors: 1 } });
+  });
+
+  test("a no to everything also covers the reasons", async () => {
+    await writeTelemetryFile({ enabled: false, errorReasons: true });
+    const telemetry = createTelemetry();
+    await telemetry.recordToolCall("add_node", "failed", "UNKNOWN_TYPE");
+    await telemetry.flush();
+    expect(receivedReports).toHaveLength(0);
+  });
+
+  test("a report never holds too many different reasons, and counts every error", async () => {
+    await writeTelemetryFile({ enabled: true, errorReasons: true });
+    const telemetry = createTelemetry();
+    for (let index = 0; index < 30; index += 1) {
+      await telemetry.recordToolCall("add_node", "failed", `REASON:kind${index}`);
+    }
+    await telemetry.flush();
+    expect(receivedReports[0]?.tools.add_node?.errors).toBe(30);
+    expect(Object.keys(receivedReports[0]?.tools.add_node?.reasons ?? {})).toHaveLength(10);
+  });
+
   test("ignores tool names it does not know", async () => {
     await writeTelemetryFile({ enabled: true });
     const telemetry = createTelemetry();

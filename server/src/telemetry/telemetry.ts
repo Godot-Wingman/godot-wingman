@@ -3,7 +3,8 @@
  *
  * What is sent: the version, the operating system, the Godot version, the name of the
  * AI app, and for each tool how many times it was called, how many of those failed and
- * how many the person did not allow.
+ * how many the person did not allow. With a second yes also why calls failed, in the fixed
+ * words of error-reasons.ts.
  * What is never sent: project names, file paths, prompts, scene or game content, the
  * tool input or output, or the IP address (this code does not read it).
  *
@@ -39,12 +40,18 @@ export function makeShortText(value: string): string {
   return cleaned === "" ? "unknown" : cleaned;
 }
 
+/** Enough to see what goes wrong, and small enough for the receiver. */
+const MAXIMUM_REASONS_PER_TOOL = 10;
+const MAXIMUM_REASONS_PER_REPORT = 40;
+
 const FLUSH_INTERVAL_MILLISECONDS = 10 * 60 * 1000;
 const SEND_TIMEOUT_MILLISECONDS = 5000;
 
 const telemetryFileSchema = z.object({
   /** true: yes, false: no, missing: never asked. */
   enabled: z.boolean().optional(),
+  /** true: also the reasons of errors. A yes from before 0.6.3 did not cover them. */
+  errorReasons: z.boolean().optional(),
   /** Random, made on the first send. Not derived from anything on this computer. */
   installId: z.string().optional(),
 });
@@ -82,6 +89,8 @@ export interface TelemetryToolCount {
   errors: number;
   /** Not allowed by the person or the permission mode. Left out when there were none. */
   refused?: number;
+  /** Why calls failed (telemetry/error-reasons.ts) -> how often. Only after a yes to that. */
+  reasons?: Record<string, number>;
 }
 
 /** "refused": the person or the permission mode did not allow it, so it did not run. */
@@ -123,21 +132,41 @@ export class UsageTelemetry {
   }
 
   /** Counts the call, only when the person has already said yes. Never throws. */
-  async recordToolCall(toolName: string, outcome: ToolCallOutcome): Promise<void> {
+  async recordToolCall(toolName: string, outcome: ToolCallOutcome, reason?: string): Promise<void> {
     if (!this.options.knownToolNames().includes(toolName) || isTelemetryDisabledByEnvironment()) {
       return;
     }
-    if ((await readTelemetryFile()).enabled !== true) {
+    const file = await readTelemetryFile();
+    if (file.enabled !== true) {
       return;
     }
     const count = this.counts.get(toolName) ?? { calls: 0, errors: 0 };
     count.calls += 1;
     if (outcome === "failed") {
       count.errors += 1;
+      if (reason !== undefined && file.errorReasons === true) {
+        this.countReason(count, reason);
+      }
     } else if (outcome === "refused") {
       count.refused = (count.refused ?? 0) + 1;
     }
     this.counts.set(toolName, count);
+  }
+
+  private countReason(count: TelemetryToolCount, reason: string): void {
+    const reasons = count.reasons ?? {};
+    const knownReasonCount = [...this.counts.values()].reduce(
+      (sum, { reasons: toolReasons }) => sum + Object.keys(toolReasons ?? {}).length,
+      0,
+    );
+    const isFull =
+      Object.keys(reasons).length >= MAXIMUM_REASONS_PER_TOOL ||
+      knownReasonCount >= MAXIMUM_REASONS_PER_REPORT;
+    if (reasons[reason] === undefined && isFull) {
+      return;
+    }
+    reasons[reason] = (reasons[reason] ?? 0) + 1;
+    count.reasons = reasons;
   }
 
   /** Sends what was counted so far, if the person agreed. Never throws. */
@@ -150,6 +179,11 @@ export class UsageTelemetry {
       if (file.enabled !== true) {
         this.counts.clear();
         return;
+      }
+      if (file.errorReasons !== true) {
+        for (const count of this.counts.values()) {
+          delete count.reasons;
+        }
       }
       let installId = file.installId;
       if (!installId) {

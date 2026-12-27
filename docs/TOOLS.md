@@ -64,7 +64,7 @@ The scene tree: open, create and save scenes; add, delete, duplicate, move, rena
 | Tool | What it does | Arguments | Access |
 |---|---|---|---|
 | `get_scene_tree` | Shows the node tree of the open scene, one node per line, indented by depth: "Name (Class) script=... | `node_path`?, `max_depth`? | read |
-| `open_scene` | Opens a scene file in the editor and makes it the edited scene. | `path` | read |
+| `open_scene` | Opens a scene file in the editor and makes it the edited scene. | `path`, `discard_changes`? | read |
 | `save_scene` | Saves the open scene (Ctrl+S). | `path`?, `overwrite`? | write |
 | `create_scene` | Creates a new scene file with one root node and opens it. | `path`, `root_type`?, `root_name`?, `overwrite`? | write |
 | `close_scene` | Closes the open scene tab. | `discard_changes`? | write |
@@ -95,7 +95,7 @@ Create, read, edit, check and attach GDScript and C# scripts. Every change is ch
 |---|---|---|---|
 | `create_script` | Creates a GDScript (.gd) or C# (.cs) file, checks it with Godot's parser and can attach it to a node. | `path`, `content`?, `base_type`?, `attach_to`?, `overwrite`? | write |
 | `read_script` | Reads a script with line numbers (number, tab, line). | `path`, `start_line`?, `end_line`? | read |
-| `edit_script` | Changes a script and checks it with Godot's parser. | `path`, `old_text`?, `new_text`?, `replace_all`?, `start_line`?, `end_line`?, `content`?, `revert_on_error`? | write |
+| `edit_script` | Changes a script and checks it with Godot's parser. | `path`, `old_text`?, `new_text`?, `replace_all`?, `edits`?, `start_line`?, `end_line`?, `content`?, `revert_on_error`? | write |
 | `validate_script` | Checks a GDScript file with Godot's parser and returns the problems with line numbers. | `path` | read |
 | `attach_script` | Attaches a script file to a node (undoable). | `node_path`, `script_path` | write |
 

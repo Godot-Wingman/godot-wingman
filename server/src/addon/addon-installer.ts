@@ -49,6 +49,8 @@ export interface AddonInstallResult {
 }
 
 export class NotAGodotProjectError extends Error {
+  readonly code = "NOT_A_PROJECT";
+
   constructor(projectPath: string) {
     super(`'${projectPath}' is not a Godot project: there is no project.godot file in it.`);
     this.name = "NotAGodotProjectError";

@@ -75,6 +75,32 @@ describe("telemetry worker", () => {
     ).toBe(400);
   });
 
+  test("stores each reason as its own row that adds no calls", async () => {
+    const reasons = {
+      "SCRIPT_HAS_ERRORS:function_missing:edits": 3,
+      "no reason: res://secret.gd": 1,
+      OTHER: -1,
+    };
+    const response = await post({ ...validReport, tools: { edit_script: { calls: 5, errors: 4, reasons } } });
+    expect(response.status).toBe(200);
+    expect(dataPoints).toHaveLength(2);
+    expect(dataPoints[1]?.blobs?.slice(5)).toEqual([
+      "edit_script",
+      "SCRIPT_HAS_ERRORS:function_missing:edits",
+    ]);
+    expect(dataPoints[1]?.doubles).toEqual([0, 0, 40, 0, 3]);
+  });
+
+  test("never writes more rows than Analytics Engine takes, and the counts come first", async () => {
+    const reasons = Object.fromEntries("ABCDEFGHIJ".split("").map((letter) => [`REASON_${letter}`, 1]));
+    const tools = Object.fromEntries(
+      Array.from({ length: 60 }, (_, index) => [`t${index}`, { calls: 1, errors: 1, reasons }]),
+    );
+    expect((await post({ ...validReport, tools })).status).toBe(200);
+    expect(dataPoints).toHaveLength(250);
+    expect(dataPoints.slice(0, 60).every((point) => point.blobs?.length === 6)).toBe(true);
+  });
+
   test("accepts a report about every tool there is", async () => {
     const tools = Object.fromEntries(
       Array.from({ length: 140 }, (_, index) => [`tool_${index}`, { calls: 1, errors: 0 }]),

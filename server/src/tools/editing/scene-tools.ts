@@ -2,8 +2,10 @@
  * The "scene" toolset: the scene tree and its nodes, like the Scene dock.
  */
 import { z } from "zod";
+import { readForgivingly } from "../../mcp/forgiving-input.ts";
 import { describeUnknownFields, findUnknownFields } from "../../mcp/input-schema.ts";
 import { defineEditorTool, defineTool, errorResult, jsonResult } from "../../mcp/tool-definition.ts";
+import { noteReason, reasonFromError } from "../../telemetry/error-reasons.ts";
 import {
   nodePathField,
   optionalNodePathField,
@@ -27,8 +29,15 @@ export const getSceneTreeTool = defineEditorTool({
 export const openSceneTool = defineEditorTool({
   name: "open_scene",
   title: "Open scene",
-  description: "Opens a scene file in the editor and makes it the edited scene.",
-  inputShape: { path: resourcePathField },
+  description:
+    "Opens a scene file in the editor and makes it the edited scene. An open scene whose file was changed outside Godot is loaded again.",
+  inputShape: {
+    path: resourcePathField,
+    discard_changes: z
+      .boolean()
+      .optional()
+      .describe("Load an open scene again from its file and lose its unsaved changes. Default: false."),
+  },
   access: "read",
   editorMethod: "open_scene",
 });
@@ -165,12 +174,31 @@ export const batchEditTool = defineTool({
       const shape = BATCH_ACTION_SHAPES[String(action)];
       const unknownNames = shape ? findUnknownFields(fields, shape) : [];
       if (shape && unknownNames.length > 0) {
-        return errorResult(`operations[${index}] (${action}): ${describeUnknownFields(unknownNames, shape)}`);
+        return errorResult(
+          `operations[${index}] (${action}): ${describeUnknownFields(unknownNames, shape)}`,
+          undefined,
+          undefined,
+          "INVALID_INPUT:unknown_field",
+        );
       }
     }
-    const summary = await context.editors.request<{ failed?: number }>("batch_edit", input);
+    const operations = input.operations.map(({ action, ...fields }) => {
+      const shape = BATCH_ACTION_SHAPES[String(action)];
+      return { action, ...(shape ? (readForgivingly(fields, shape) as object) : fields) };
+    });
+    const summary = await context.editors.request<{ failed?: number; results?: { error?: unknown }[] }>(
+      "batch_edit",
+      {
+        ...input,
+        operations,
+      },
+    );
     // Part of the batch may have run, so the answer stays; it is just not a success.
-    return { ...jsonResult(summary), isError: (summary.failed ?? 0) > 0 };
+    if ((summary.failed ?? 0) === 0) {
+      return jsonResult(summary);
+    }
+    const firstError = summary.results?.find((result) => result.error !== undefined)?.error;
+    return noteReason({ ...jsonResult(summary), isError: true }, reasonFromError(firstError));
   },
 });
 

@@ -14,6 +14,7 @@ import type { Billing } from "../billing.ts";
 import type { ApiDocumentation } from "../docs/api-documentation.ts";
 import { EditorRequestError } from "../godot/editor-connection.ts";
 import type { EditorManager } from "../godot/editor-manager.ts";
+import { noteReason, reasonFromError } from "../telemetry/error-reasons.ts";
 import type { PermissionMode } from "./permission-mode.ts";
 import type { ToolsetController } from "./toolset-controller.ts";
 
@@ -83,7 +84,13 @@ export function imageResult(base64Data: string, mimeType: string, caption?: stri
   return { content };
 }
 
-export function errorResult(message: string, hint?: string, details?: unknown): CallToolResult {
+/** `reason`: a fixed code for the usage counts (telemetry/error-reasons.ts), never a name or a path. */
+export function errorResult(
+  message: string,
+  hint?: string,
+  details?: unknown,
+  reason?: string,
+): CallToolResult {
   const lines = [message];
   if (hint) {
     lines.push(`Hint: ${hint}`);
@@ -91,17 +98,18 @@ export function errorResult(message: string, hint?: string, details?: unknown): 
   if (details !== undefined && details !== null && !(Array.isArray(details) && details.length === 0)) {
     lines.push(`Details: ${JSON.stringify(details)}`);
   }
-  return { content: [{ type: "text", text: lines.join("\n") }], isError: true };
+  const result: CallToolResult = { content: [{ type: "text", text: lines.join("\n") }], isError: true };
+  return reason === undefined ? result : noteReason(result, reason);
 }
 
 /** Turns any thrown error into a tool result the AI can learn from. */
 export function errorToResult(error: unknown): CallToolResult {
   if (error instanceof EditorRequestError) {
-    return errorResult(`[${error.code}] ${error.message}`, error.hint, error.details);
+    return errorResult(`[${error.code}] ${error.message}`, error.hint, error.details, reasonFromError(error));
   }
   if (error instanceof Error) {
     const hint = "hint" in error && typeof error.hint === "string" ? error.hint : undefined;
-    return errorResult(error.message, hint);
+    return errorResult(error.message, hint, undefined, reasonFromError(error));
   }
   return errorResult(String(error));
 }

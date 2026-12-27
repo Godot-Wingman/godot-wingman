@@ -45,6 +45,7 @@ export interface LaunchEditorResult {
 export class LaunchEditorError extends Error {
   constructor(
     message: string,
+    readonly code: string,
     readonly hint?: string,
   ) {
     super(message);
@@ -57,6 +58,7 @@ export async function launchEditor(options: LaunchEditorOptions): Promise<Launch
   if (!existsSync(getProjectFilePath(projectPath))) {
     throw new LaunchEditorError(
       `'${projectPath}' is not a Godot project (no project.godot).`,
+      "NOT_A_PROJECT",
       "Pass the folder that contains project.godot. To start a new game, call create_project.",
     );
   }
@@ -84,6 +86,7 @@ export async function launchEditor(options: LaunchEditorOptions): Promise<Launch
     }
     throw new LaunchEditorError(
       "Godot is restarting this project for an addon update and is not ready yet.",
+      "EDITOR_RESTARTING",
       "Call get_status in a moment. Big projects need longer.",
     );
   }
@@ -94,6 +97,7 @@ export async function launchEditor(options: LaunchEditorOptions): Promise<Launch
   if (!foundExecutable) {
     throw new LaunchEditorError(
       "Could not find Godot on this computer.",
+      "GODOT_NOT_FOUND",
       "Pass godot_executable with the full path of the Godot executable, or set the GODOT_PATH environment variable.",
     );
   }
@@ -129,6 +133,7 @@ export async function launchEditor(options: LaunchEditorOptions): Promise<Launch
   if (!registration) {
     throw new LaunchEditorError(
       `Godot started but the addon did not report back within ${options.waitSeconds ?? 120} seconds.${await describeLogTail(logFilePath)}`,
+      "EDITOR_NOT_READY",
       "The project may still be importing assets: call get_status in a moment. If the editor shows an error, the addon may be disabled in Project Settings > Plugins.",
     );
   }

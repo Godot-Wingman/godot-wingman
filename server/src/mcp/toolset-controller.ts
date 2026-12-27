@@ -12,7 +12,9 @@ import { extname } from "node:path";
 import type { McpServer, RegisteredTool } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { type EditorConnection, type EditorNotice, EditorRequestError } from "../godot/editor-connection.ts";
+import { describeInputProblem, getReason, reasonFromError } from "../telemetry/error-reasons.ts";
 import type { UsageTelemetry } from "../telemetry/telemetry.ts";
+import { readForgivingly } from "./forgiving-input.ts";
 import { toStrictInputSchema } from "./input-schema.ts";
 import type { PermissionMode } from "./permission-mode.ts";
 import { errorResult, errorToResult, type ToolContext, type WingmanTool } from "./tool-definition.ts";
@@ -73,6 +75,8 @@ interface Authorization {
   editor?: EditorConnection;
   /** The person or the permission mode said no (not: the editor could not be asked). */
   refused?: boolean;
+  /** For the usage counts, when the tool could not run for another reason. */
+  failureReason?: string;
 }
 
 export class ToolsetController {
@@ -89,6 +93,7 @@ export class ToolsetController {
 
   /** Registers every tool with the MCP server, then enables the requested toolsets. */
   registerAll(initiallyEnabledToolsetNames: string[]): void {
+    this.readInputForgivingly();
     for (const toolset of this.toolsets) {
       for (const tool of toolset.tools) {
         const registeredTool = this.server.registerTool(
@@ -114,6 +119,39 @@ export class ToolsetController {
       .filter((toolset) => toolset.alwaysEnabled)
       .map((toolset) => toolset.name);
     this.enable([...alwaysEnabledNames, ...initiallyEnabledToolsetNames]);
+  }
+
+  /**
+   * The SDK checks the input before a tool runs and has no place to prepare it first. Wrapping the
+   * schema (z.preprocess) would change what the AI sees in the tool list.
+   */
+  private readInputForgivingly(): void {
+    // The brackets reach a private method; the test telemetry-refusals.test.ts notices when it is gone.
+    // biome-ignore lint/complexity/useLiteralKeys: private in the types of the SDK
+    const checkInput = this.server["validateToolInput"].bind(this.server);
+    const toolsByName = new Map(
+      this.toolsets.flatMap((toolset) => toolset.tools).map((tool) => [tool.name, tool]),
+    );
+    // biome-ignore lint/complexity/useLiteralKeys: private in the types of the SDK
+    this.server["validateToolInput"] = async (
+      registeredTool: RegisteredTool,
+      input: unknown,
+      name: string,
+    ) => {
+      const tool = toolsByName.get(name);
+      if (!tool) {
+        return checkInput(registeredTool, input, name);
+      }
+      const meantInput = readForgivingly(input ?? {}, tool.inputShape);
+      try {
+        return await checkInput(registeredTool, meantInput, name);
+      } catch (error) {
+        const issues = toStrictInputSchema(tool.inputShape).safeParse(meantInput).error?.issues ?? [];
+        const reason = describeInputProblem(issues, meantInput, Object.keys(tool.inputShape));
+        await this.options.telemetry?.recordToolCall(name, "failed", reason);
+        throw error;
+      }
+    };
   }
 
   /** Returns the names that were not recognised, so the caller can report them. */
@@ -207,7 +245,8 @@ export class ToolsetController {
     const context = this.getContext();
     const { result, refused } = await this.runToolWithPermission(tool, input, context);
     const outcome = refused ? "refused" : result.isError === true ? "failed" : "ok";
-    await this.options.telemetry?.recordToolCall(tool.name, outcome);
+    const failureReason = outcome === "failed" ? getReason(tool.name, input, result) : undefined;
+    await this.options.telemetry?.recordToolCall(tool.name, outcome, failureReason);
     const resultWithNotices = addNotices(result, context.editors.takeNotices());
     if (!resultWithNotices.content.some((item) => item.type === "image")) {
       return resultWithNotices;
@@ -245,12 +284,17 @@ export class ToolsetController {
       }
       const reasonToWait = await this.options.findReasonToWait?.(tool.name);
       if (reasonToWait) {
-        return { result: errorResult(reasonToWait) };
+        return { result: errorResult(reasonToWait, undefined, undefined, "OLD_ADDON") };
       }
       const authorization = await this.authorize(tool, input, context);
       if (!authorization.allowed) {
         return {
-          result: errorResult(authorization.reason, authorization.hint),
+          result: errorResult(
+            authorization.reason,
+            authorization.hint,
+            undefined,
+            authorization.failureReason,
+          ),
           refused: authorization.refused,
         };
       }
@@ -295,7 +339,7 @@ export class ToolsetController {
         return { allowed: true, reason: "", activityId: answer.activity_id, editor };
       }
       if (answer.invalid_input) {
-        return { allowed: false, reason: answer.reason };
+        return { allowed: false, reason: answer.reason, failureReason: "INVALID_INPUT" };
       }
       return {
         allowed: false,
@@ -343,12 +387,14 @@ export class ToolsetController {
       return {
         allowed: false,
         reason: `"${tool.name}" needs the person's approval in the Godot editor, but the editor could not be reached: ${message}`,
+        failureReason: reasonFromError(error),
         hint: "Call launch_editor to open a project first, or the person can run `godot-wingman update` in a terminal.",
       };
     }
     return {
       allowed: false,
       reason: `Permission mode "confirm" needs the Godot editor to ask the person, but the editor could not be reached: ${message}`,
+      failureReason: reasonFromError(error),
       hint: "Call get_status, or launch_editor to open the project (it also installs the addon). Otherwise ask the person to do this step.",
     };
   }

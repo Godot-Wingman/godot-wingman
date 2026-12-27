@@ -47,7 +47,7 @@
 </p>
 
 <p align="center">
-  <sub>Anonyme Nutzungszahlen (welche Werkzeuge laufen, wie oft, mit Fehlern) werden nur gesendet, wenn du einmal in Godot Ja sagst. Nie dein Projekt, deine Dateien, Prompts oder deine IP-Adresse. <a href="docs/TELEMETRY.md">Genau, was gesendet wird</a></sub>
+  <sub>Anonyme Nutzungszahlen (welche Werkzeuge laufen, wie oft, mit welcher Art von Fehlern) werden nur gesendet, wenn du einmal in Godot Ja sagst. Nie dein Projekt, deine Dateien, Prompts oder deine IP-Adresse. <a href="docs/TELEMETRY.md">Genau, was gesendet wird</a></sub>
 </p>
 
 ## Schnell installieren
@@ -106,7 +106,7 @@ Die wichtigsten End-to-End-Tests laufen mit einem GDScript-Projekt. Jede Nacht u
 
 ## Datenschutz
 
-Godot Wingman läuft auf deinem Computer: keine Konten, keine Cloud. Das Einzige, was es senden kann, sind **anonyme Nutzungszahlen, und nur, wenn du einmal in Godot Ja sagst**: welche Werkzeuge wie oft und mit wie vielen Fehlern liefen, nie dein Projekt, deine Dateien oder Prompts. [Genau, was gesendet wird](docs/TELEMETRY.md).
+Godot Wingman läuft auf deinem Computer: keine Konten, keine Cloud. Das Einzige, was es senden kann, sind **anonyme Nutzungszahlen, und nur, wenn du einmal in Godot Ja sagst**: welche Werkzeuge wie oft und mit welcher Art von Fehlern liefen, nie dein Projekt, deine Dateien oder Prompts. [Genau, was gesendet wird](docs/TELEMETRY.md).
 
 Um dich über neue Versionen zu informieren, lädt es höchstens einmal am Tag die Liste der Godot-Wingman-Releases von GitHub herunter. Das ist wie das Öffnen der Releases-Seite im Browser; dabei wird nichts gesendet. Abschalten mit `--no-update-check`. Wenn eine neue Version erscheint, sagt dir die KI Bescheid und installiert sie auf Wunsch. Oder du führst `godot-wingman update` aus. Ist das Addon in deinem Projekt älter als das Programm, speichert die KI deine offenen Szenen und Skripte, aktualisiert das Addon, startet Godot neu und verbindet sich wieder.
 

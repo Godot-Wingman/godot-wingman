@@ -29,7 +29,7 @@
 | Tools | 130 in 20 toolsets, 5 toolsets on at the start. Full list: [docs/TOOLS.md](docs/TOOLS.md) |
 | Price, account | Free, no account |
 | License | AGPL-3.0. Games made with it can use any license |
-| Data sent | Anonymous usage counts, only if the person says yes once: [docs/TELEMETRY.md](docs/TELEMETRY.md). Once a day it asks GitHub for the list of releases (off with `--no-update-check`) |
+| Data sent | Anonymous usage counts and kinds of errors, only if the person says yes once: [docs/TELEMETRY.md](docs/TELEMETRY.md). Once a day it asks GitHub for the list of releases (off with `--no-update-check`) |
 | Status | Early development (0.x), can still change and break |
 | Links | [Website](https://wingman.albis.dev) · [Asset Store](https://store.godotengine.org/asset/albis0/godot-wingman/) · [Changelog](CHANGELOG.md) · [llms.txt](https://wingman.albis.dev/llms.txt) |
 
@@ -169,7 +169,7 @@ The main end-to-end tests use a GDScript project. Every night, and before each r
 
 ## Privacy
 
-Godot Wingman runs on your computer: no accounts, no cloud. The only thing it can send are **anonymous usage counts, and only if you say yes** once in Godot: which tools ran, how often and with how many errors, never your project, files or prompts. [Exactly what is sent](docs/TELEMETRY.md).
+Godot Wingman runs on your computer: no accounts, no cloud. The only thing it can send are **anonymous usage counts, and only if you say yes** once in Godot: which tools ran, how often, and which kinds of errors they had, never your project, files or prompts. [Exactly what is sent](docs/TELEMETRY.md).
 
 To tell you about new versions, it downloads the list of Godot Wingman releases from GitHub at most once a day, like opening the releases page in a browser. Nothing is sent with it. Turn it off with `--no-update-check`.
 

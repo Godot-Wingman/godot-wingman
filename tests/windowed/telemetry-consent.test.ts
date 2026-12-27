@@ -111,8 +111,9 @@ describe("telemetry question", () => {
     await Bun.sleep(500);
     const saved = JSON.parse(await Bun.file(join(editor.homeDirectory, "telemetry.json")).text()) as {
       enabled?: boolean;
+      errorReasons?: boolean;
     };
-    expect(saved.enabled).toBe(true);
+    expect(saved).toEqual({ enabled: true, errorReasons: true });
     expect(await runInEditor<boolean>(editor, IS_QUESTION_OPEN)).toBe(false);
   }, 60_000);
 
@@ -142,5 +143,36 @@ describe("telemetry question", () => {
     };
     expect(saved.enabled).toBe(false);
     expect(await boxState()).toEqual({ checked: false, disabled: false });
+  }, 60_000);
+
+  test("a yes from before the error reasons is asked about them once, and No keeps the counts", async () => {
+    if (!editor) return;
+    const file = join(editor.homeDirectory, "telemetry.json");
+    const consent = 'load("res://addons/godot_wingman/ui/telemetry_consent.gd")';
+    const isNeeded = () =>
+      runInEditor<boolean>(editor as TestEditor, `return ${consent}.is_question_needed()`);
+    await Bun.write(file, JSON.stringify({ enabled: false }));
+    expect(await isNeeded()).toBe(false);
+    await Bun.write(file, JSON.stringify({ enabled: true, installId: "kept" }));
+    expect(await isNeeded()).toBe(true);
+    const title = await runInEditor<string | null>(
+      editor,
+      [
+        `${consent}.ask_if_needed()`,
+        "for child in editor.get_base_control().get_children():",
+        '\tif child is ConfirmationDialog and child.is_in_group("godot_wingman_telemetry_question"):',
+        "\t\tvar title: String = child.title",
+        "\t\tchild.get_cancel_button().pressed.emit()",
+        "\t\treturn title",
+        "return null",
+      ].join("\n"),
+    );
+    expect(title).toBe("Also share why things fail?");
+    expect(JSON.parse(await Bun.file(file).text())).toEqual({
+      enabled: true,
+      installId: "kept",
+      errorReasons: false,
+    });
+    expect(await isNeeded()).toBe(false);
   }, 60_000);
 });

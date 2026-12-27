@@ -190,6 +190,8 @@ export const exportProjectTool = defineTool({
       return errorResult(
         `There is no export preset named "${input.preset}".`,
         `Presets: ${names}. Add one with add_export_preset.`,
+        undefined,
+        "PRESET_NOT_FOUND",
       );
     }
     // A pack holds only the game data, so it needs no templates.
@@ -198,6 +200,7 @@ export const exportProjectTool = defineTool({
         "The export templates for this Godot version are not installed.",
         "Install them in the editor: Editor > Manage Export Templates > Download and Install. Then try again.",
         { expected_folder: presetList.export_templates.folder },
+        "NO_EXPORT_TEMPLATES",
       );
     }
     const outputPath = input.output_path ?? preset.export_path;
@@ -205,6 +208,8 @@ export const exportProjectTool = defineTool({
       return errorResult(
         "The preset has no export path.",
         'Pass output_path, e.g. "build/windows/game.exe".',
+        undefined,
+        "NO_EXPORT_PATH",
       );
     }
     await context.editors.request("save_all_scenes");
@@ -258,6 +263,7 @@ export const exportProjectTool = defineTool({
         `The export did not finish within ${timeoutMilliseconds / 1000} seconds and was stopped.`,
         "Pass a larger timeout_seconds for big projects.",
         report,
+        "TIMEOUT",
       );
     }
     if (exitCode !== 0 || !outputExists) {
@@ -265,6 +271,7 @@ export const exportProjectTool = defineTool({
         "The export failed.",
         "Read errors and log_tail. Common causes: missing templates, a wrong preset option, or a script error.",
         report,
+        "EXPORT_FAILED",
       );
     }
     return jsonResult(report);

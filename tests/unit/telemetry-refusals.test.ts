@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import type { EditorConnection } from "../../server/src/godot/editor-connection.ts";
+import { type EditorConnection, EditorRequestError } from "../../server/src/godot/editor-connection.ts";
 import { createMcpServer } from "../../server/src/mcp/create-mcp-server.ts";
 import {
   TELEMETRY_URL_ENVIRONMENT_VARIABLE,
@@ -30,7 +30,7 @@ beforeAll(async () => {
     },
   });
   process.env[TELEMETRY_URL_ENVIRONMENT_VARIABLE] = `http://127.0.0.1:${receiver.port}/v1/usage`;
-  await writeTelemetryFile({ enabled: true });
+  await writeTelemetryFile({ enabled: true, errorReasons: true });
 });
 
 afterAll(async () => {
@@ -59,6 +59,46 @@ test("a refused change is not counted as an error", async () => {
   await telemetry.flush();
 
   expect(receivedReports[0]?.tools).toEqual({ add_node: { calls: 1, errors: 0, refused: 1 } });
+  connection.mockRestore();
+  editors.closeAll();
+  await client.close();
+});
+
+test("a call is counted with the reason it failed for, also when its input was refused", async () => {
+  receivedReports.length = 0;
+  const { server, editors, telemetry } = createMcpServer({
+    permissionMode: "full",
+    initialToolsets: ["scene"],
+  });
+  const failingEditor = {
+    isOpen: true,
+    request: async (method: string) => {
+      if (method === "add_node") {
+        throw new EditorRequestError("UNKNOWN_TYPE", "'SecretBoss' is not a class");
+      }
+      return { allowed: true, mode: "full", reason: "", activity_id: 1 };
+    },
+  } as unknown as EditorConnection;
+  const connection = spyOn(editors, "getConnection").mockResolvedValue(failingEditor);
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  await server.connect(serverTransport);
+  const client = new Client({ name: "reason-tests", version: "0.0.0" });
+  await client.connect(clientTransport);
+
+  // null and an empty text are read as "not given", so this reaches the editor.
+  await client.callTool({ name: "add_node", arguments: { type: "SecretBoss", name: "", index: null } });
+  await client.callTool({ name: "add_node", arguments: {} });
+  await client.callTool({ name: "add_node", arguments: { type: "Node", secret_field: 1 } });
+  await telemetry.flush();
+
+  expect(receivedReports[0]?.tools).toEqual({
+    add_node: {
+      calls: 3,
+      errors: 3,
+      reasons: { UNKNOWN_TYPE: 1, "INVALID_INPUT:missing:type": 1, "INVALID_INPUT:unknown_field": 1 },
+    },
+  });
+  expect(JSON.stringify(receivedReports)).not.toMatch(/secret/i);
   connection.mockRestore();
   editors.closeAll();
   await client.close();

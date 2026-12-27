@@ -23,6 +23,8 @@ export class EditorRequestError extends Error {
     message: string,
     readonly hint?: string,
     readonly details?: unknown,
+    /** Finer name for the usage counts, see telemetry/error-reasons.ts. */
+    readonly kind?: string,
   ) {
     super(message);
     this.name = "EditorRequestError";
@@ -67,7 +69,7 @@ interface ResponseMessage {
   id: number;
   ok: boolean;
   result?: unknown;
-  error?: { code?: string; message?: string; hint?: string; details?: unknown };
+  error?: { code?: string; message?: string; hint?: string; details?: unknown; kind?: string };
   notices?: EditorNotice[];
 }
 
@@ -239,6 +241,7 @@ export class EditorConnection {
         error.message ?? `The editor could not run '${pendingRequest.method}'.`,
         error.hint,
         error.details,
+        error.kind,
       ),
     );
   }

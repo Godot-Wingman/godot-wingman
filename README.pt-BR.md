@@ -47,7 +47,7 @@
 </p>
 
 <p align="center">
-  <sub>Contagens de uso anônimas (quais ferramentas rodam, quantas vezes, com erros) só são enviadas se você disser sim, uma vez, no Godot. Nunca seu projeto, arquivos, prompts ou endereço IP. <a href="docs/TELEMETRY.md">O que é enviado, exatamente</a></sub>
+  <sub>Contagens de uso anônimas (quais ferramentas rodam, quantas vezes, com que tipo de erros) só são enviadas se você disser sim, uma vez, no Godot. Nunca seu projeto, arquivos, prompts ou endereço IP. <a href="docs/TELEMETRY.md">O que é enviado, exatamente</a></sub>
 </p>
 
 ## Instalação rápida
@@ -106,7 +106,7 @@ Os testes principais de ponta a ponta usam um projeto em GDScript. Toda noite e 
 
 ## Privacidade
 
-O Godot Wingman roda no seu computador: não tem conta, não tem nuvem. A única coisa que ele pode enviar são **contagens de uso anônimas, e só se você disser sim** uma vez no Godot: quais ferramentas rodaram, quantas vezes e com quantos erros, nunca seu projeto, arquivos ou prompts. [O que é enviado exatamente](docs/TELEMETRY.md).
+O Godot Wingman roda no seu computador: não tem conta, não tem nuvem. A única coisa que ele pode enviar são **contagens de uso anônimas, e só se você disser sim** uma vez no Godot: quais ferramentas rodaram, quantas vezes e com que tipo de erros, nunca seu projeto, arquivos ou prompts. [O que é enviado exatamente](docs/TELEMETRY.md).
 
 Para avisar sobre novas versões, ele baixa no máximo uma vez por dia a lista de versões do Godot Wingman no GitHub. É como abrir a página de versões no navegador; nada é enviado. Pode ser desligado com `--no-update-check`. Quando sai uma versão nova, a IA avisa você e, se quiser, instala; ou você pode rodar `godot-wingman update`. Se o addon do seu projeto for mais antigo que o programa, a IA salva suas cenas e scripts abertos, atualiza o addon, reinicia o Godot e se conecta de novo.
 

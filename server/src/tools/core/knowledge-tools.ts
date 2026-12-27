@@ -32,6 +32,8 @@ export const getClassDocsTool = defineTool({
       return errorResult(
         `${input.class_name} has no member named '${input.member}' (also not inherited).`,
         `Call get_class_docs with only class_name "${input.class_name}" to see all members.`,
+        undefined,
+        "MEMBER_NOT_FOUND",
       );
     }
 
@@ -48,6 +50,8 @@ export const getClassDocsTool = defineTool({
         suggestions.length > 0
           ? `Did you mean: ${suggestions.join(", ")}?`
           : "Use search_docs to find the right name.",
+        undefined,
+        "UNKNOWN_TYPE",
       );
     }
   },

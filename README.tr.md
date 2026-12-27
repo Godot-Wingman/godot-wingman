@@ -47,7 +47,7 @@
 </p>
 
 <p align="center">
-  <sub>Anonim kullanım sayıları (hangi araçların kaç kez, hatalarla birlikte çalıştığı) yalnızca Godot'ta bir kez evet dersen gönderilir. Projen, dosyaların, prompt'ların ya da IP adresin asla gönderilmez. <a href="docs/TELEMETRY.md">Tam olarak ne gönderiliyor</a></sub>
+  <sub>Anonim kullanım sayıları (hangi araçların kaç kez çalıştığı, ne tür hatalar verdiği) yalnızca Godot'ta bir kez evet dersen gönderilir. Projen, dosyaların, prompt'ların ya da IP adresin asla gönderilmez. <a href="docs/TELEMETRY.md">Tam olarak ne gönderiliyor</a></sub>
 </p>
 
 ## Hızlı kurulum
@@ -106,7 +106,7 @@ Ana uçtan uca testler bir GDScript projesiyle yapılıyor. Her gece ve her sür
 
 ## Gizlilik
 
-Godot Wingman senin bilgisayarında çalışır: hesap yok, bulut yok. Gönderebileceği tek şey **anonim kullanım sayılarıdır, o da yalnızca Godot içinde bir kez evet dersen**: hangi araçların kaç kez ve kaç hatayla çalıştığı. Projen, dosyaların ve yazdıkların asla gönderilmez. [Tam olarak ne gönderiliyor](docs/TELEMETRY.md).
+Godot Wingman senin bilgisayarında çalışır: hesap yok, bulut yok. Gönderebileceği tek şey **anonim kullanım sayılarıdır, o da yalnızca Godot içinde bir kez evet dersen**: hangi araçların kaç kez çalıştığı ve ne tür hatalar verdiği. Projen, dosyaların ve yazdıkların asla gönderilmez. [Tam olarak ne gönderiliyor](docs/TELEMETRY.md).
 
 Yeni sürümleri haber vermek için günde en fazla bir kez GitHub'dan Godot Wingman sürüm listesini indirir; tarayıcıda sürümler sayfasını açmak gibidir, hiçbir şey gönderilmez. `--no-update-check` ile kapatılır. Yeni sürüm çıkınca AI sana söyler, istersen kurar; ya da `godot-wingman update` çalıştırırsın. Projendeki addon programdan eskiyse AI açık sahnelerini ve scriptlerini kaydeder, addon'u günceller, Godot'yu yeniden başlatır ve tekrar bağlanır.
 

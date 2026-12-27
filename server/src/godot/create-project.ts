@@ -39,6 +39,7 @@ export interface CreateProjectOptions {
 export class CreateProjectError extends Error {
   constructor(
     message: string,
+    readonly code: string,
     readonly hint: string,
   ) {
     super(message);
@@ -54,6 +55,7 @@ export async function createProject(
   if (existsSync(getProjectFilePath(projectPath))) {
     throw new CreateProjectError(
       `'${projectPath}' already contains a Godot project.`,
+      "ALREADY_EXISTS",
       "Open it with launch_editor instead.",
     );
   }
@@ -62,6 +64,7 @@ export async function createProject(
     if (entries.length > 0) {
       throw new CreateProjectError(
         `'${projectPath}' is not empty (${entries.slice(0, 5).join(", ")}${entries.length > 5 ? ", ..." : ""}).`,
+        "FOLDER_NOT_EMPTY",
         "Choose an empty or new folder. If the person wants the project in this folder anyway, pass allow_non_empty_folder: true.",
       );
     }

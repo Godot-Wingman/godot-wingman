@@ -6,6 +6,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { defineEditorTool, defineTool, jsonResult, type ToolContext } from "../../mcp/tool-definition.ts";
+import { describeParseProblems, noteReason } from "../../telemetry/error-reasons.ts";
 import { nodePathField, propertyValuesField, resourcePathField } from "../shared-schemas.ts";
 
 export const getPropertiesTool = defineEditorTool({
@@ -64,14 +65,27 @@ export const INSPECTOR_TOOLS = [getPropertiesTool, setPropertiesTool, resetPrope
  * "valid" field: C# is checked when the project is built.
  */
 async function writeScript(context: ToolContext, method: string, input: object): Promise<CallToolResult> {
-  const result = await context.editors.request<{ valid?: boolean; reverted?: boolean }>(method, input);
+  const result = await context.editors.request<{
+    valid?: boolean;
+    reverted?: boolean;
+    problems?: ({ message?: string } | string)[];
+  }>(method, input);
   if (result.valid !== false) {
     return jsonResult(result);
   }
   const note = result.reverted
     ? "The change was undone, because Godot cannot parse the new code. The file is as it was before."
     : "The file was written, but Godot cannot parse it. Fix it with edit_script.";
-  return { ...jsonResult({ note, ...result }), isError: true };
+  const messages = (result.problems ?? []).map((problem) =>
+    typeof problem === "string" ? problem : (problem.message ?? ""),
+  );
+  const advice = messages.some((message) =>
+    /not found in base self|not declared in the current scope/.test(message),
+  )
+    ? " If the missing part comes next, make such changes together: one edit_script call with edits."
+    : "";
+  const failure: CallToolResult = { ...jsonResult({ note: note + advice, ...result }), isError: true };
+  return noteReason(failure, `SCRIPT_HAS_ERRORS:${describeParseProblems(result.problems)}`);
 }
 
 export const createScriptTool = defineTool({
@@ -108,13 +122,19 @@ export const editScriptTool = defineTool({
   name: "edit_script",
   title: "Edit script",
   description:
-    "Changes a script and checks it with Godot's parser. Three ways: (1) old_text + new_text replaces an exact piece of text (must be unique unless replace_all); (2) start_line + end_line + new_text replaces those lines; (3) content replaces the whole file. The open Script editor is updated too. Read the script first so old_text matches exactly, including tabs. If Godot cannot parse the result, the call is an error and the file is kept, unless revert_on_error is true.",
+    "Changes a script and checks it with Godot's parser. Four ways: (1) old_text + new_text replaces an exact piece of text (must be unique unless replace_all); (2) edits does several of those in one call; (3) start_line + end_line + new_text replaces those lines; (4) content replaces the whole file. Changes that need each other, such as a new function and the line that calls it, belong in one call with edits: the script is checked after every call. The open Script editor is updated too. Read the script first so old_text matches exactly, including tabs. If Godot cannot parse the result, the call is an error and the file is kept, unless revert_on_error is true.",
   inputShape: {
     path: resourcePathField,
     old_text: z.string().optional(),
     new_text: z.string().optional(),
     replace_all: z.boolean().optional(),
-    start_line: z.number().int().min(1).optional(),
+    edits: z
+      .array(z.object({ old_text: z.string(), new_text: z.string(), replace_all: z.boolean().optional() }))
+      .optional()
+      .describe(
+        'Several replacements, made in this order and checked once. If one does not fit, none is made. Example: [{"old_text": "\tmove()", "new_text": "\tmove()\n\tjump()"}, {"old_text": "func move():", "new_text": "func jump():\n\tpass\n\n\nfunc move():"}].',
+      ),
+    start_line: z.number().int().min(0).optional().describe("First line to replace, counted from 1."),
     end_line: z.number().int().min(0).optional(),
     content: z.string().optional(),
     revert_on_error: z

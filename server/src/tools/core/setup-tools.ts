@@ -111,6 +111,8 @@ export const createProjectTool = defineTool({
       return errorResult(
         "Could not find Godot on this computer.",
         "Ask the person where Godot is and pass godot_executable, or tell them to download Godot 4.5 or newer from godotengine.org.",
+        undefined,
+        "GODOT_NOT_FOUND",
       );
     }
     try {
@@ -144,7 +146,7 @@ export const createProjectTool = defineTool({
       });
     } catch (error) {
       if (error instanceof CreateProjectError) {
-        return errorResult(error.message, error.hint);
+        return errorResult(error.message, error.hint, undefined, error.code);
       }
       throw error;
     }
@@ -235,6 +237,8 @@ export const installAddonTool = defineTool({
       return errorResult(
         "Godot is restarting this project for an addon update.",
         "Do not open it again. Call get_status in a moment.",
+        undefined,
+        "EDITOR_RESTARTING",
       );
     }
     if (runningEditor) {
@@ -244,6 +248,8 @@ export const installAddonTool = defineTool({
         return errorResult(
           "Nothing was updated: this project is open in a Godot editor that is not selected.",
           "Call select_editor with this project folder, then install_addon again.",
+          undefined,
+          "EDITOR_NOT_SELECTED",
         );
       }
     }
@@ -261,7 +267,12 @@ export const installAddonTool = defineTool({
           ? await prepareRestart(connection)
           : "Another editor was selected meanwhile. Call install_addon again.";
       if (obstacle !== null) {
-        return errorResult("The addon was not updated, because Godot has to restart for it.", obstacle);
+        return errorResult(
+          "The addon was not updated, because Godot has to restart for it.",
+          obstacle,
+          undefined,
+          "RESTART_BLOCKED",
+        );
       }
     }
 
@@ -302,12 +313,16 @@ export const installAddonTool = defineTool({
       return errorResult(
         "The addon files are updated, but Godot did not close. It probably shows a question.",
         "Ask the person to look at the Godot window, answer it and restart Godot.",
+        undefined,
+        "RESTART_BLOCKED",
       );
     }
     if (restartedEditor === "too slow") {
       return errorResult(
         "The addon files are updated, but Godot did not report back after the restart.",
         "Big projects need longer: call get_status in a moment.",
+        undefined,
+        "RESTART_TOO_SLOW",
       );
     }
     context.editors.dropNotices(OLD_ADDON_NOTICE_KIND);
@@ -361,6 +376,8 @@ export const selectEditorTool = defineTool({
       return errorResult(
         `No running editor has the project '${input.project_path}' open.`,
         "Call get_status to see the running editors, or launch_editor to open the project.",
+        undefined,
+        "NO_EDITOR_RUNNING",
       );
     }
     context.editors.selectProject(registration.projectPath);

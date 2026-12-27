@@ -10,7 +10,7 @@
  * live editor's ClassDB knows them (see the get_class_docs tool).
  */
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { getCacheDirectory } from "../paths.ts";
@@ -95,8 +95,10 @@ export interface SearchMatch {
 export const GLOBAL_SCOPE_NAME = "@GlobalScope";
 
 export class ApiDocumentation {
-  private classesByLowercaseName: Map<string, DumpClass> | null = null;
   private loadedVersion = "";
+  private classesByLowercaseName: Map<string, DumpClass> = new Map();
+  /** AIs ask several things at once; they wait for the same loading. */
+  private loading: Promise<Map<string, DumpClass>> | null = null;
 
   /**
    * `findGodot` returns the Godot executable and its version. It is a function so
@@ -249,7 +251,7 @@ export class ApiDocumentation {
         return `# ${classEntry.name}.${member.signature}${ownerNote}\n${member.kind}\n\n${bbcodeToMarkdown(member.description ?? "No description.", language)}`;
       }
       currentClass = currentClass.inherits
-        ? this.classesByLowercaseName?.get(currentClass.inherits.toLowerCase())
+        ? this.classesByLowercaseName.get(currentClass.inherits.toLowerCase())
         : undefined;
     }
     return null;
@@ -260,15 +262,20 @@ export class ApiDocumentation {
     let parentName = classEntry.inherits;
     while (parentName) {
       ancestors.push(parentName);
-      parentName = this.classesByLowercaseName?.get(parentName.toLowerCase())?.inherits;
+      parentName = this.classesByLowercaseName.get(parentName.toLowerCase())?.inherits;
     }
     return ancestors;
   }
 
-  private async loadClasses(): Promise<Map<string, DumpClass>> {
-    if (this.classesByLowercaseName) {
-      return this.classesByLowercaseName;
-    }
+  private loadClasses(): Promise<Map<string, DumpClass>> {
+    this.loading ??= this.readClasses().catch((error: unknown) => {
+      this.loading = null;
+      throw error;
+    });
+    return this.loading;
+  }
+
+  private async readClasses(): Promise<Map<string, DumpClass>> {
     const { executable, version } = await this.findGodot();
     const dumpFilePath = await ensureApiDumpFile(executable, version);
     const dump = JSON.parse(await readFile(dumpFilePath, "utf8")) as ApiDump;
@@ -428,8 +435,19 @@ async function ensureApiDumpFile(godotExecutable: string, godotVersion: string):
     if (!existsSync(producedFilePath)) {
       throw new Error(`Godot (${godotExecutable}) did not produce the API documentation file.`);
     }
-    // Copy instead of rename: the temp folder may be on another drive.
-    await copyFile(producedFilePath, dumpFilePath);
+    // Copy first: the temp folder may be on another drive. The rename makes the file appear whole,
+    // so nobody reads half of it while it is written.
+    const unfinishedFilePath = `${dumpFilePath}.${process.pid}-${Date.now()}`;
+    await copyFile(producedFilePath, unfinishedFilePath);
+    try {
+      await rename(unfinishedFilePath, dumpFilePath);
+    } catch (error) {
+      await rm(unfinishedFilePath, { force: true });
+      // Another Godot Wingman made the same file a moment ago and may be reading it.
+      if (!existsSync(dumpFilePath)) {
+        throw error;
+      }
+    }
   } finally {
     await rm(workingDirectory, { recursive: true, force: true });
   }

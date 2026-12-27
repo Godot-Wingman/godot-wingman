@@ -30,14 +30,23 @@ Cloudflare dashboard -> Workers & Pages -> Analytics Engine, or the SQL API. Col
 | blob4 | Godot version |
 | blob5 | AI app |
 | blob6 | tool name |
+| blob7 | why calls failed, for example `TEXT_NOT_FOUND:edits` (own rows, since 0.6.3) |
 | double1 | calls in this report |
 | double2 | errors in this report |
 | double3 | tools the AI could see |
 | double4 | calls the person did not allow (0 before 0.6.0) |
+| double5 | in rows with blob7: how often that happened |
 
 Example: calls and errors per tool.
 
 ```sql
 SELECT blob6 AS tool, SUM(double1) AS calls, SUM(double2) AS errors
 FROM wingman_usage GROUP BY tool ORDER BY calls DESC
+```
+
+Example: why tools fail. These rows have zero calls and errors, so the sums above stay right.
+
+```sql
+SELECT blob6 AS tool, blob7 AS reason, SUM(double5) AS times
+FROM wingman_usage WHERE blob7 != '' GROUP BY tool, reason ORDER BY times DESC
 ```

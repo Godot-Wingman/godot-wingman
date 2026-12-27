@@ -343,7 +343,7 @@ async function runBillingCommand(choice: string | undefined): Promise<void> {
 
 async function runTelemetryCommand(choice: string | undefined): Promise<void> {
   if (choice === "on" || choice === "off") {
-    await writeTelemetryFile({ enabled: choice === "on" });
+    await writeTelemetryFile({ enabled: choice === "on", errorReasons: choice === "on" });
   } else if (choice !== undefined) {
     console.error(`Usage: ${PRODUCT_NAME} telemetry [on|off]`);
     process.exit(1);
@@ -351,6 +351,9 @@ async function runTelemetryCommand(choice: string | undefined): Promise<void> {
   const file = await readTelemetryFile();
   const state = file.enabled === true ? "on" : file.enabled === false ? "off" : "not asked yet (off)";
   console.log(`Anonymous usage counts: ${state}`);
+  if (file.enabled === true) {
+    console.log(`Why tools failed, as fixed codes: ${file.errorReasons === true ? "on" : "off"}`);
+  }
   if (isTelemetryDisabledByEnvironment()) {
     console.log("Switched off by GODOT_WINGMAN_NO_TELEMETRY or DO_NOT_TRACK.");
   }
