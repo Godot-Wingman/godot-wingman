@@ -9,6 +9,7 @@
  * Classes added by GDExtensions (for example Rust code) are not in this file; the
  * live editor's ClassDB knows them (see the get_class_docs tool).
  */
+import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, readFile, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -410,6 +411,29 @@ function summarySuffix(description: string | undefined): string {
   return ` — ${firstSentence(bbcodeToMarkdown(description))}`;
 }
 
+/** On Windows a virus scanner can hold a new file for a moment. */
+const REMOVE_PATIENTLY = { recursive: true, force: true, maxRetries: 5, retryDelay: 100 };
+
+async function putInPlace(unfinishedFilePath: string, filePath: string): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await rename(unfinishedFilePath, filePath);
+      return;
+    } catch (error) {
+      // Another Godot Wingman may have made the same file a moment ago and be reading it.
+      const isThere = existsSync(filePath);
+      if (isThere || attempt === 5) {
+        await rm(unfinishedFilePath, REMOVE_PATIENTLY).catch(() => {});
+        if (isThere) {
+          return;
+        }
+        throw error;
+      }
+      await Bun.sleep(100 * attempt);
+    }
+  }
+}
+
 /** Creates the API dump for this Godot version once and returns its path. */
 async function ensureApiDumpFile(godotExecutable: string, godotVersion: string): Promise<string> {
   // "4.7.2-stable (official)" and "4.7.2.stable.official.ed1daf0bf" are the same version.
@@ -437,19 +461,11 @@ async function ensureApiDumpFile(godotExecutable: string, godotVersion: string):
     }
     // Copy first: the temp folder may be on another drive. The rename makes the file appear whole,
     // so nobody reads half of it while it is written.
-    const unfinishedFilePath = `${dumpFilePath}.${process.pid}-${Date.now()}`;
+    const unfinishedFilePath = `${dumpFilePath}.${randomUUID()}`;
     await copyFile(producedFilePath, unfinishedFilePath);
-    try {
-      await rename(unfinishedFilePath, dumpFilePath);
-    } catch (error) {
-      await rm(unfinishedFilePath, { force: true });
-      // Another Godot Wingman made the same file a moment ago and may be reading it.
-      if (!existsSync(dumpFilePath)) {
-        throw error;
-      }
-    }
+    await putInPlace(unfinishedFilePath, dumpFilePath);
   } finally {
-    await rm(workingDirectory, { recursive: true, force: true });
+    await rm(workingDirectory, REMOVE_PATIENTLY).catch(() => {});
   }
   return dumpFilePath;
 }
