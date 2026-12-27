@@ -59,7 +59,7 @@ for three months.
 ## Turn it on or off
 
 - In Godot: the gear icon of the Wingman tab, "Share anonymous usage counts" and "Also share why tools failed".
-- In a terminal: `godot-wingman telemetry on`, `godot-wingman telemetry off`, `godot-wingman telemetry` (shows the state).
+- In a terminal: `godot-wingman telemetry on` (the counts and why calls failed), `godot-wingman telemetry off`, `godot-wingman telemetry` (shows the state).
 - Environment variable `GODOT_WINGMAN_NO_TELEMETRY=1` or `DO_NOT_TRACK=1` switches it off whatever you answered.
 
 Your answer is stored in `telemetry.json` in the Godot Wingman data folder

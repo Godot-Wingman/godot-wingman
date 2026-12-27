@@ -33,6 +33,37 @@ describe("readForgivingly", () => {
     expect(readForgivingly({ text: "", export_path: "" }, fields)).toEqual({ text: "", export_path: "" });
   });
 
+  test("points are read in every way AIs write them", () => {
+    const fields = {
+      position: z.array(z.number()).length(3).optional(),
+      size: z.array(z.number()).optional(),
+    };
+    for (const position of [
+      "0, 3, 0.5",
+      "(0, 3, 0.5)",
+      "Vector3(0, 3, 0.5)",
+      "[0, 3, 0.5]",
+      ["0", "3", "0.5"],
+      { x: 0, y: 3, z: 0.5 },
+    ]) {
+      expect(readForgivingly({ position }, fields)).toEqual({ position: [0, 3, 0.5] });
+    }
+    // Nothing is guessed when a part is missing or is no number.
+    for (const position of ["0, up, 1", "0,,1", "Vector3.UP()", { x: 0, height: 3 }, ["a"], "", {}]) {
+      expect(readForgivingly({ position }, { position: z.array(z.number()) })).toEqual({ position });
+    }
+  });
+
+  test("one name for a list of names is a list with one name", () => {
+    const fields = { node_paths: z.array(z.string()), levels: z.array(z.enum(["error", "info"])) };
+    expect(readForgivingly({ node_paths: "Hud/Box", levels: "error" }, fields)).toEqual({
+      node_paths: ["Hud/Box"],
+      levels: ["error"],
+    });
+    expect(readForgivingly({ node_paths: "A, B" }, fields)).toEqual({ node_paths: "A, B" });
+    expect(readForgivingly({ node_paths: "" }, fields)).toEqual({ node_paths: "" });
+  });
+
   test("null for a needed field stays, so it is refused", () => {
     expect(readForgivingly({ path: null }, shape)).toEqual({ path: null });
   });

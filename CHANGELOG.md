@@ -21,11 +21,13 @@ Updating? Update the program too: `godot-wingman update`.
 
 - Values work the way AIs write them: `"100, 50"`, `"Vector2.ZERO"`, `"Color.RED"`, `"center"`, `"SIZE_EXPAND | SIZE_FILL"`, `position.x`, and lists or tables given as text.
 - A value of the wrong kind is refused. Before, `"Vector2(10, 20)"` for a number quietly became 0.
+- Points work as `"0, 3, 0"` or `{"x": 0, "y": 3, "z": 0}` in every tool, and one name works where a list of names is expected.
 - Fields an AI fills in without using them (`""`, `null`) no longer make a call fail.
 
 ### Files changed outside Godot
 
-- Scripts, new classes and scenes that an AI wrote with its own file tools are known at once. Before, Godot worked with the old ones until its window was clicked.
+- Scripts and new classes that an AI wrote with its own file tools are known at once. Before, Godot worked with the old ones until its window was clicked.
+- **Saving no longer undoes a change made to the scene file outside Godot.** `save_scene`, `run_game` and `export_project` stop and say so; `save_scene` with `overwrite: true` saves anyway.
 - `open_scene` loads a scene again when its file was changed outside. Changes that are not saved yet stay.
 - Looking up a newer script file leaves text alone that you typed in the Script editor and did not save.
 

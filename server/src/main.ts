@@ -55,7 +55,7 @@ Usage:
                                        (vscode also needs --project <Godot project folder>)
   ${PRODUCT_NAME} setup --status       Show which apps are set up, without changing anything
   ${PRODUCT_NAME} billing [api|subscription]   How you pay for your AI (api: AIs listen to the chat only when asked)
-  ${PRODUCT_NAME} telemetry [on|off]   Show or change anonymous usage counts (off until you say yes)
+  ${PRODUCT_NAME} telemetry [on|off]   Show or change what is shared: usage counts and why tools failed (off until you say yes)
   ${PRODUCT_NAME} --version
 
 Server options:

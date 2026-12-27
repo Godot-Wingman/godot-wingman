@@ -42,7 +42,10 @@ export const saveSceneTool = defineEditorTool({
   description: "Saves the open scene (Ctrl+S). Pass path to save it under a new name (Save As).",
   inputShape: {
     path: resourcePathField.optional(),
-    overwrite: z.boolean().optional().describe("Let path replace another existing file. Default: false."),
+    overwrite: z
+      .boolean()
+      .optional()
+      .describe("Replace another existing file, or a file that was changed outside Godot. Default: false."),
   },
   access: "write",
   editorMethod: "save_scene",

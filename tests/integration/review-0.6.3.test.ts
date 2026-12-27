@@ -372,7 +372,7 @@ describe("a third list", () => {
     expect(spaces.text).not.toContain("HANDLER_FAILED");
   });
 
-  test("replace_all gives every place its own indentation", async () => {
+  test("replace_all indents new code like the file", async () => {
     if (!editor) return;
     const source = "extends Node\n\nfunc one():\n\tpass\n\nfunc two():\n\tpass\n";
     const { file } = await edit(source, { old_text: "\tpass", new_text: "    print(1)", replace_all: true });
@@ -407,5 +407,96 @@ describe("a third list", () => {
     );
     await Bun.write(join(editor.projectPath, "half.gd"), "extends Node\n\nvar a := := 1\n");
     expect((await editor.callTool("validate_script", { path: "res://half.gd" })).text).toContain("not saved");
+  });
+});
+
+describe("saving over a scene file that was changed outside Godot", () => {
+  const PATH = "res://shared_scene.tscn";
+  const onDisk = () => Bun.file(join(editor?.projectPath ?? "", "shared_scene.tscn"));
+
+  beforeAll(async () => {
+    await editor?.callTool("toggle_toolsets", { enable: ["play", "filesystem"] });
+  });
+
+  async function openAndChangeOutside(): Promise<void> {
+    await editor?.callTool("create_scene", {
+      path: PATH,
+      root_type: "Node2D",
+      root_name: "Root",
+      overwrite: true,
+    });
+    await editor?.callTool("add_node", { type: "Node2D", name: "Theirs", properties: { position: [1, 1] } });
+    await editor?.callTool("add_node", { type: "Node2D", name: "Mine" });
+    expect((await editor?.callTool("save_scene"))?.isError).toBe(false);
+    const text = await onDisk().text();
+    expect(text).toContain("Vector2(1, 1)");
+    await Bun.write(
+      join(editor?.projectPath ?? "", "shared_scene.tscn"),
+      text.replace("Vector2(1, 1)", "Vector2(55, 1)"),
+    );
+  }
+
+  test("save_scene and run_game refuse, and overwrite is the way through", async () => {
+    if (!editor) return;
+    await openAndChangeOutside();
+    await editor.callTool("set_properties", { node_path: "Mine", properties: { position: [9, 9] } });
+    expect((await editor.callTool("save_scene")).text).toContain("SCENE_CHANGED_OUTSIDE");
+    expect((await editor.callTool("run_game", { scene: PATH })).text).toContain("SCENE_CHANGED_OUTSIDE");
+    expect(await onDisk().text()).toContain("Vector2(55, 1)");
+    expect((await editor.callTool("save_scene", { overwrite: true })).isError).toBe(false);
+    expect(await onDisk().text()).toContain("Vector2(9, 9)");
+    expect((await editor.callTool("save_scene")).isError).toBe(false);
+  }, 60_000);
+
+  test.each([
+    ["open_scene", () => editor?.callTool("open_scene", { path: PATH })],
+    [
+      "Godot itself",
+      () => runInEditor(`EditorInterface.reload_scene_from_path("${PATH}")\nawait tree.process_frame`),
+    ],
+    [
+      "write_file",
+      async () => editor?.callTool("write_file", { path: PATH, content: await onDisk().text() }),
+    ],
+    [
+      "another tab",
+      async () => {
+        await editor?.callTool("open_scene", { path: PATH });
+        await editor?.callTool("open_scene", { path: "res://review.tscn" });
+        await editor?.callTool("open_scene", { path: PATH });
+      },
+    ],
+  ])("after loading it again with %s, saving works", async (_name, load) => {
+    if (!editor) return;
+    await openAndChangeOutside();
+    await load();
+    await editor.callTool("set_properties", { node_path: "Mine", properties: { position: [9, 9] } });
+    const saved = await editor.callTool("save_scene");
+    expect(saved.text).not.toContain("SCENE_CHANGED_OUTSIDE");
+    const text = await onDisk().text();
+    expect(text).toContain("Vector2(55, 1)");
+    expect(text).toContain("Vector2(9, 9)");
+  });
+
+  test("moving a file the scene uses does not block saving", async () => {
+    if (!editor) return;
+    await editor.callTool("create_scene", {
+      path: PATH,
+      root_type: "Node2D",
+      root_name: "Root",
+      overwrite: true,
+    });
+    await editor.callTool("create_script", {
+      path: "res://moved.gd",
+      content: "extends Node2D\n",
+      attach_to: ".",
+    });
+    await editor.callTool("save_scene");
+    expect(
+      (await editor.callTool("move_file", { from: "res://moved.gd", to: "res://moved_here.gd" })).isError,
+    ).toBe(false);
+    await editor.callTool("add_node", { type: "Node2D", name: "After" });
+    expect((await editor.callTool("save_scene")).text).toContain('"saved"');
+    expect(await onDisk().text()).toContain("moved_here.gd");
   });
 });
